@@ -101,6 +101,30 @@ func (r *Registry) Create(now time.Time, lifetime time.Duration) (Endpoint, stri
 	}
 }
 
+// GetByID returns a public endpoint for webhook delivery without requiring its management token.
+func (r *Registry) GetByID(id string, now time.Time) (Endpoint, error) {
+	r.mu.RLock()
+	entry, exists := r.endpoints[id]
+	if !exists {
+		r.mu.RUnlock()
+		return Endpoint{}, ErrNotFound
+	}
+	if now.Before(entry.endpoint.ExpiresAt) {
+		endpoint := entry.endpoint
+		r.mu.RUnlock()
+		return endpoint, nil
+	}
+	r.mu.RUnlock()
+
+	r.mu.Lock()
+	current, stillExists := r.endpoints[id]
+	if stillExists && current.endpoint == entry.endpoint && !now.Before(current.endpoint.ExpiresAt) {
+		delete(r.endpoints, id)
+	}
+	r.mu.Unlock()
+	return Endpoint{}, ErrExpired
+}
+
 // GetAuthorized returns endpoint metadata only when the matching management token is valid.
 func (r *Registry) GetAuthorized(id, managementToken string, now time.Time) (Endpoint, error) {
 	if managementToken == "" {
