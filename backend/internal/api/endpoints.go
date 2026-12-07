@@ -74,18 +74,7 @@ func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry, limi
 			return
 		}
 
-		endpoint, err := registry.GetAuthorized(r.PathValue("id"), bearerToken(r), time.Now())
-		switch {
-		case errors.Is(err, webhook.ErrUnauthorized):
-			w.Header().Set("WWW-Authenticate", "Bearer")
-			writeAPIError(w, http.StatusUnauthorized, "unauthorized", "a valid management token is required")
-		case errors.Is(err, webhook.ErrNotFound):
-			writeAPIError(w, http.StatusNotFound, "endpoint_not_found", "endpoint not found")
-		case errors.Is(err, webhook.ErrExpired):
-			writeAPIError(w, http.StatusGone, "endpoint_expired", "endpoint has expired")
-		case err != nil:
-			writeAPIError(w, http.StatusInternalServerError, "endpoint_lookup_failed", "could not retrieve endpoint")
-		default:
+		if endpoint, ok := authorizeEndpoint(w, r, registry); ok {
 			writeJSON(w, http.StatusOK, getEndpointResponse{Endpoint: endpointMetadataFor(endpoint)})
 		}
 	})
@@ -95,6 +84,24 @@ func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry, limi
 		w.Header().Set("Cache-Control", "no-store")
 		writeAPIError(w, http.StatusNotFound, "endpoint_not_found", "endpoint not found")
 	})
+}
+
+func authorizeEndpoint(w http.ResponseWriter, r *http.Request, registry *webhook.Registry) (webhook.Endpoint, bool) {
+	endpoint, err := registry.GetAuthorized(r.PathValue("id"), bearerToken(r), time.Now())
+	switch {
+	case errors.Is(err, webhook.ErrUnauthorized):
+		w.Header().Set("WWW-Authenticate", "Bearer")
+		writeAPIError(w, http.StatusUnauthorized, "unauthorized", "a valid management token is required")
+	case errors.Is(err, webhook.ErrNotFound):
+		writeAPIError(w, http.StatusNotFound, "endpoint_not_found", "endpoint not found")
+	case errors.Is(err, webhook.ErrExpired):
+		writeAPIError(w, http.StatusGone, "endpoint_expired", "endpoint has expired")
+	case err != nil:
+		writeAPIError(w, http.StatusInternalServerError, "endpoint_lookup_failed", "could not retrieve endpoint")
+	default:
+		return endpoint, true
+	}
+	return webhook.Endpoint{}, false
 }
 
 func endpointMetadataFor(endpoint webhook.Endpoint) endpointMetadata {

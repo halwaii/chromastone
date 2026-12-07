@@ -28,8 +28,6 @@ Milestone 2 provides endpoint creation and management. Milestone 3 adds the publ
 
 ```bash
 created=$(curl -fsS -X POST http://localhost:8080/api/endpoints)
-printf '%s\n' "$created" | jq .
-
 endpoint_id=$(printf '%s' "$created" | jq -r '.endpoint.id')
 management_token=$(printf '%s' "$created" | jq -r '.management_token')
 curl -fsS -H "Authorization: Bearer $management_token" \
@@ -46,7 +44,28 @@ Endpoint creation is limited per transport peer to 5 requests per minute by defa
 
 Rate limiting is per process and is not distributed abuse protection. The limiter tracks at most 10,000 peers; while full, previously unseen peers receive `429` until an existing window expires. Endpoint revocation and registry-cleanup optimization remain future work.
 
-The receiver accepts bodies up to 256 KiB and returns `202 Accepted` with a request ID. `Authorization`, `Proxy-Authorization`, `Cookie`, and `Set-Cookie` headers are redacted before capture. In this milestone the default capture sink does not retain request records; request history/storage is a later milestone. Request bodies may contain sensitive data and are neither returned nor logged.
+The receiver accepts bodies up to 256 KiB and returns `202 Accepted` with a request ID. `Authorization`, `Proxy-Authorization`, `Cookie`, and `Set-Cookie` headers are redacted before capture. Captured bodies, custom headers, and query parameters can still contain sensitive information. The server exposes them to the endpoint's management token through the detail API and never logs captured payloads or management credentials.
+
+## Read request history
+
+Using the endpoint and management token from the example above, send a binary request and retrieve it in Git Bash:
+
+```bash
+base=http://localhost:8080
+history="$base/api/endpoints/$endpoint_id/requests"
+request_id=$(printf '\000\377\200\012' |
+  curl -fsS -H 'Content-Type: application/octet-stream' --data-binary @- "$base/webhooks/$endpoint_id" |
+  jq -r '.request_id')
+curl -fsS -H "Authorization: Bearer $management_token" "$history?limit=10&offset=0" | jq .
+curl -fsS -H "Authorization: Bearer $management_token" "$history/$request_id" |
+  jq -r '.raw_body' | base64 -d | od -An -tx1
+```
+
+The decoded bytes should be `00 ff 80 0a`. Both history routes require `Authorization: Bearer <management_token>` and return `Cache-Control: no-store`. The list returns a `requests` array of newest-first summaries with `id`, `method`, `received_at`, and `body_size_bytes`. Set `limit` from 1 to 50 (default 20) and `offset` from 0 to 50 (default 0). Use `next_offset` if present to advance. Live captures or eviction can shift results between pages.
+
+The detail route returns the capture, including headers, query parameters, and `raw_body` as a standard Base64 JSON string. An empty body is encoded as `""`. An unknown, evicted, or other endpoint's request ID returns `404`. An expired endpoint returns `410` when a valid token is presented while its registry entry still exists, and `404` after the entry is removed.
+
+The server retains up to 50 captures per endpoint under a shared retained-data budget of 32 MiB. Set `CHROMASTONE_HISTORY_MAX_BYTES` to a positive integer number of bytes to change it. The server evicts the oldest receipts to enforce both limits. A record that exceeds the whole budget returns `503`. An out-of-order receipt can be accepted and immediately fall outside the retained window. Expired endpoints lose access immediately, with stored data reclaimed on a once-per-minute sweep. Restarting the server clears history.
 
 ## Verify the backend
 

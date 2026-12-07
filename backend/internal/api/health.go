@@ -46,6 +46,17 @@ func NewHandlerWithCaptureSink(registry *webhook.Registry, sink webhook.CaptureS
 // NewHandlerWithDependencies builds the API handler with explicit registry,
 // rate-limiter, and request-capture sink dependencies.
 func NewHandlerWithDependencies(registry *webhook.Registry, limiter *CreationRateLimiter, sink webhook.CaptureSink) http.Handler {
+	return newMux(registry, limiter, sink)
+}
+
+// NewHandlerWithHistory wires capture and authenticated history to the same store.
+func NewHandlerWithHistory(registry *webhook.Registry, limiter *CreationRateLimiter, history *webhook.HistoryStore) http.Handler {
+	mux := newMux(registry, limiter, history)
+	registerHistoryRoutes(mux, registry, history)
+	return mux
+}
+
+func newMux(registry *webhook.Registry, limiter *CreationRateLimiter, sink webhook.CaptureSink) *http.ServeMux {
 	if sink == nil {
 		sink = discardCaptureSink()
 	}
