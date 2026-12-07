@@ -218,7 +218,7 @@ Milestone 9A — JSON Studio — implemented below under separate approval.
 
 ## Milestone 9A — JSON Studio
 
-**Status:** Implemented on `feat/json-studio`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #9](https://github.com/halwaii/chromastone/pull/9) was squash-merged to `main` at `90ed8d9` after external review.
 
 ### Decisions
 
@@ -230,11 +230,36 @@ Milestone 9A — JSON Studio — implemented below under separate approval.
 
 - Go formatting, tests, vet, and build passed locally. Frontend lint, strict type checking, 15 unit tests, and the build passed locally.
 - Desktop and mobile Chrome visual and automated accessibility checks passed. All five browser tests passed against both Vite and the Go-served production frontend, covering clipboard, download, file import, validation, precision, diffing, and the existing Webhook Inspector.
+- All six Go, frontend, and production CI runs passed on the [final PR head](https://github.com/halwaii/chromastone/pull/9/checks).
 
 ### Pending work
 
-Review and approve the PR before merging. Large documents use plain-text editing, and large comparisons show a bounded number of shortened previews.
+Large documents use plain-text editing, and large comparisons show a bounded number of shortened previews.
 
 ### Recommended next milestone
 
-Milestone 9B needs separate scope approval.
+Milestone 9B — JWT Debugger — implemented below under separate approval.
+
+## Milestone 9B — JWT Debugger
+
+**Status:** Implemented on `feat/jwt-debugger`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Decode compact Base64URL JWTs and inspect standard claims in the browser. Reuse the JSON engine and viewer to preserve numeric spelling. Reject ambiguous duplicate header or claim names.
+- Require an explicit, matching HS256, HS384, or HS512 selection for optional Web Crypto verification. Reject unsecured signatures and unsupported signing extensions. Report signature checks separately from application claim policy.
+- Retain tokens and secrets in page memory. Decode inputs up to 32 KiB and use UTF-8 signature secrets up to 4 KiB. Browser code uses neither a key-fetch flow nor a storage layer.
+
+### Verification
+
+- Frontend lint, strict type checking, build, and all 20 unit tests passed. Go tests, vet, build, and `git diff --check` passed locally.
+- All seven Chromium tests passed with both Vite and the Go-served production assets. They cover JWT decoding, privacy, clipboard, optional verification, invalid input, and the existing JSON Studio and Webhook Inspector.
+- Desktop and mobile visual checks and automated accessibility checks passed in Chrome.
+
+### Pending work
+
+Signature verification is limited to HMAC. Encrypted tokens and application claim policy are outside this milestone. External review and explicit approval are required before merging.
+
+### Recommended next milestone
+
+Milestone 9C needs separate scope approval.

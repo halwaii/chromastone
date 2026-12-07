@@ -251,3 +251,20 @@ export function runJsonJob({ operation, source, other, indentation }: JsonJob): 
     return { kind: 'error', side, message: error.message, line: lines.length, column: lines[lines.length - 1].length + 1 }
   }
 }
+
+// Inspect a JSON object without coercing its property values to JS numbers.
+export function inspectJsonObject(source: string) {
+  try {
+    const node = parse(source)
+    if (node.kind !== 'object') return null
+    return {
+      formatted: render(source, node, '  '),
+      entries: node.entries.map(({ key, value }) => ({
+        key, kind: value.kind, raw: source.slice(value.start, value.end),
+      })),
+    }
+  } catch (error) {
+    if (error instanceof JsonProblem) return null
+    throw error
+  }
+}
