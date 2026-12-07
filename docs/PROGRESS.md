@@ -87,11 +87,11 @@ Use a 256 KiB `http.MaxBytesReader` limit and preserve raw bytes without JSON as
 - `go vet ./...` — passed.
 - `go build ./...` — passed.
 - `git diff --check` — passed.
-- GitHub Actions — pending PR run.
+- GitHub Actions on Ubuntu — passed formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` for commit `9268cff`.
 
 ### Pending work
 
-Finish final diff review and open a PR for review. Confirm the Ubuntu race-detector CI result before reporting verification complete. Do not merge this milestone or begin Milestone 4 without approval.
+Await PR review and approval before merging. The local race-detector toolchain remains incompatible; Ubuntu CI provides race coverage. Do not merge this milestone or begin Milestone 4 without approval.
 
 ### Recommended next milestone
 
