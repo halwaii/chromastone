@@ -346,3 +346,11 @@ Added shared endpoint-creation and authenticated history limits. The application
 Local verification passed Go formatting, tests, vet and build, frontend lint, type checking, 36 unit tests, and all 13 Chromium tests in both Vite and Go-served production mode.
 
 Pending review and operator verification on Railway before public promotion. Live ingress and deployment settings were not verified by this implementation.
+
+## Privacy, retention and first-run experience
+
+PR #14 was squash-merged at `e24d679`. The privacy and first-run work adds a direct public privacy route, an up-front inspector notice, and a synthetic curl example that uses the generated webhook URL. The notice and recovery guidance explain what the server retains, how workspace-only removal works, and when to reconnect or create a new endpoint. The application and Railway logs are described separately.
+
+Local checks passed Go formatting, tests, vet and build, frontend lint, type checking, build, 36 unit tests, and 15 Chromium tests in both Vite and production mode. The landing page, privacy page, and inspector passed automated accessibility and viewport checks at 320, 390, and 1440 px.
+
+Pending external review. Live Railway settings and log retention remain unverified. SEO and favicon work are tracked separately.

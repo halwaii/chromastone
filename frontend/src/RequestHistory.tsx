@@ -39,7 +39,6 @@ export function RequestHistory({ session }: { session: EndpointSession }) {
         {problem ? (
           <div className="inspector-panel-content inspector-message">
             <p role="alert">{endpointProblemText[problem]}</p>
-            <p className="inspector-note">Create an endpoint or connect another endpoint to continue.</p>
           </div>
         ) : (
           <>
@@ -56,7 +55,7 @@ export function RequestHistory({ session }: { session: EndpointSession }) {
               <div className="empty-state inspector-empty">
                 <span className="tool-icon" aria-hidden="true"><Inbox size={20} /></span>
                 <h3>No captured requests</h3>
-                <p>Send a request to the webhook URL to see it here.</p>
+                <p>Try the synthetic example above. Your first request will appear here.</p>
               </div>
             )}
             {requests && count > 0 && (

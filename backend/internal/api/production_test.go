@@ -102,7 +102,7 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 		path string
 		code int
 	}{
-		{"/", 200}, {"/assets/index.js", 200}, {"/assets/", 404}, {"/assets/../index.html", 404},
+		{"/", 200}, {"/privacy", 200}, {"/privacy/extra", 418}, {"/assets/index.js", 200}, {"/assets/", 404}, {"/assets/../index.html", 404},
 		{"/assets/nonexistent.js", 404}, {"/api/endpoints/id/events", 418}, {"/webhooks/id", 418}, {"/health", 418},
 	} {
 		res := httptest.NewRecorder()

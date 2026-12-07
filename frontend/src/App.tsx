@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Landing } from './Landing'
+import { Privacy } from './Privacy'
 import { toolFromHash } from './tools'
 import { Workspace } from './Workspace'
 
 export function App() {
+  const privacy = window.location.pathname === '/privacy'
   const [tool, setTool] = useState(() => toolFromHash(window.location.hash))
   const previousTool = useRef(tool)
 
@@ -14,19 +16,20 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    if (privacy) return
     document.title = tool ? `${tool.name} · Chromastone` : 'Chromastone · Developer Toolkit'
     if (previousTool.current !== tool) {
       document.getElementById('main-content')?.focus()
       previousTool.current = tool
     }
-  }, [tool])
+  }, [privacy, tool])
 
   return (
     <>
       <button type="button" className="skip-link" onClick={() => document.getElementById('main-content')?.focus()}>
         Skip to content
       </button>
-      {tool ? <Workspace active={tool} /> : <Landing />}
+      {privacy ? <Privacy /> : tool ? <Workspace active={tool} /> : <Landing />}
     </>
   )
 }

@@ -12,7 +12,7 @@ export function Crystal({ className = '' }: { className?: string }) {
 
 export function Brand() {
   return (
-    <a className="brand inline-flex items-center gap-2.5" href="#/" aria-label="Chromastone home">
+    <a className="brand inline-flex items-center gap-2.5" href="/#/" aria-label="Chromastone home">
       <Crystal />
       <span>Chromastone<span className="brand-period">.</span></span>
     </a>
