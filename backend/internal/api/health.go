@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
@@ -63,7 +64,7 @@ func NewHandlerWithEvents(registry *webhook.Registry, limiter *CreationRateLimit
 
 func newHistoryMux(registry *webhook.Registry, limiter *CreationRateLimiter, history *webhook.HistoryStore) *http.ServeMux {
 	mux := newMux(registry, limiter, history)
-	registerHistoryRoutes(mux, registry, history)
+	registerHistoryRoutes(mux, registry, history, newHistoryReadLimits())
 	return mux
 }
 
@@ -73,7 +74,7 @@ func newMux(registry *webhook.Registry, limiter *CreationRateLimiter, sink webho
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", health)
-	registerEndpointRoutes(mux, registry, limiter)
+	registerEndpointRoutes(mux, registry, limiter, fixedRate(300, time.Hour, 1))
 	registerWebhookCaptureRoute(mux, registry, sink)
 	return mux
 }

@@ -35,7 +35,7 @@ type apiErrorDetail struct {
 	Message string `json:"message"`
 }
 
-func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry, limiter *CreationRateLimiter) {
+func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry, limiter, global *CreationRateLimiter) {
 	mux.HandleFunc("/api/endpoints", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if r.Method != http.MethodPost {
@@ -44,13 +44,19 @@ func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry, limi
 			return
 		}
 
-		if allowed, retryAfter := limiter.Allow(endpointCreationPeer(r), time.Now()); !allowed {
+		now := time.Now()
+		if allowed, retryAfter := limiter.Allow(endpointCreationPeer(r), now); !allowed {
 			w.Header().Set("Retry-After", retryAfterHeader(retryAfter))
 			writeAPIError(w, http.StatusTooManyRequests, "rate_limited", "endpoint creation rate limit exceeded")
 			return
 		}
 
-		endpoint, managementToken, err := registry.Create(time.Now(), webhook.DefaultEndpointLifetime)
+		if allowed, retryAfter := global.Allow("all", now); !allowed {
+			w.Header().Set("Retry-After", retryAfterHeader(retryAfter))
+			writeAPIError(w, http.StatusTooManyRequests, "rate_limited", "service endpoint creation is busy; try again later")
+			return
+		}
+		endpoint, managementToken, err := registry.Create(now, webhook.DefaultEndpointLifetime)
 		if errors.Is(err, webhook.ErrCapacityReached) {
 			writeAPIError(w, http.StatusServiceUnavailable, "registry_full", "endpoint capacity reached; try again later")
 			return

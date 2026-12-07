@@ -72,8 +72,8 @@ func requestClientIP(r *http.Request, proxies []netip.Prefix) string {
 
 // WithIngressLimits bounds webhook intake before the receiver allocates a body.
 func WithIngressLimits(next http.Handler, proxies []netip.Prefix) http.Handler {
-	perClient := &CreationRateLimiter{windows: make(map[string]creationRateWindow), requests: 120, window: time.Minute, maxClients: 10_000}
-	global := &CreationRateLimiter{windows: make(map[string]creationRateWindow), requests: 1200, window: time.Minute, maxClients: 1}
+	perClient := fixedRate(120, time.Minute, DefaultRateLimiterClientCapacity)
+	global := fixedRate(1200, time.Minute, 1)
 	return guardIngress(next, proxies, perClient, global, make(chan struct{}, maxConcurrentIngest))
 }
 
