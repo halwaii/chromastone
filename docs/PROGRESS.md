@@ -57,11 +57,11 @@ Use the Go standard library and a `sync.RWMutex`-protected map. IDs contain 128 
 - `go vet ./...` — passed.
 - `go build ./...` — passed.
 - `git diff --check` — passed.
-- GitHub Actions workflow added to run formatting, tests, race tests, vet, and build on Ubuntu using the Go version from `backend/go.mod`; push-triggered run is pending.
+- GitHub Actions on Ubuntu — passed formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` for commit `05f98c5`.
 
 ### Pending work
 
-Review CI results and approve the pull request before merging. Future work includes distributed abuse protection, endpoint revocation, optimizing the bounded registry's full-map expiry scan if contention is measured, and trusted-proxy support if deployed behind a proxy. The in-memory limiter rejects previously unseen peers while its bounded table is full. Do not start the next milestone until separately approved.
+Approve the pull request before merging. Future work includes distributed abuse protection, endpoint revocation, optimizing the bounded registry's full-map expiry scan if contention is measured, and trusted-proxy support if deployed behind a proxy. The in-memory limiter rejects previously unseen peers while its bounded table is full. Do not start the next milestone until separately approved.
 
 ### Recommended next milestone
 
