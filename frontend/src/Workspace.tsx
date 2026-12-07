@@ -5,6 +5,7 @@ import { Brand } from './Brand'
 import { EncodingToolkit } from './EncodingToolkit'
 import { JsonStudio } from './JsonStudio'
 import { JwtDebugger } from './JwtDebugger'
+import { RegexPlayground } from './RegexPlayground'
 import { toolHref, tools } from './tools'
 import type { Tool } from './tools'
 import { WebhookInspector } from './WebhookInspector'
@@ -48,6 +49,9 @@ export function Workspace({ active }: { active: Tool }) {
       break
     case 'encoding-toolkit':
       toolView = <EncodingToolkit />
+      break
+    case 'regex-playground':
+      toolView = <RegexPlayground />
       break
     default:
       toolView = (

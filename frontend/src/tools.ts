@@ -1,7 +1,7 @@
-import { Binary, Braces, Fingerprint, Terminal, Webhook } from 'lucide-react'
+import { Binary, Braces, Fingerprint, Regex, Terminal, Webhook } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'api-runner'
+type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'regex-playground' | 'api-runner'
 
 export interface Tool {
   id: ToolId
@@ -38,6 +38,13 @@ export const tools: Tool[] = [
     name: 'Encoding Toolkit',
     description: 'Convert text and generate SHA digests.',
     icon: Binary,
+    availability: 'Available',
+  },
+  {
+    id: 'regex-playground',
+    name: 'Regex Playground',
+    description: 'Test patterns, inspect matches, and preview replacements.',
+    icon: Regex,
     availability: 'Available',
   },
   {

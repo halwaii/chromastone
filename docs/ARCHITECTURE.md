@@ -60,6 +60,12 @@ The optional HMAC check uses Web Crypto on the original encoded header and paylo
 
 Encoding Toolkit runs conversions in a same-origin worker and uses native browser APIs for Base64, URL components, UTF-8, and SHA-2. The UI and worker enforce a 256 KiB UTF-8 input cap. The largest conversion expansion is percent encoding at three output bytes per input byte. Editing during processing terminates the outstanding worker so stale results cannot replace current input. The tool terminates its worker when the user leaves and keeps text in page memory. It has no API or persistent storage.
 
+## Regex Playground
+
+The playground sends bounded pattern, flags, test text, and replacement to a dedicated same-origin worker per run. The page owns a one-second deadline and terminates the worker after a result, timeout, input edit, cancellation, or navigation. The active worker's identity gates result delivery. The page never constructs a regular expression from user input. Text stays in page memory, and highlighting renders text slices as React children.
+
+The worker keeps native match offsets, advances the regex cursor after empty global matches, and stops after confirming that there are more than 1,000 matches. It caps capture data before posting results. Replacement strings are expanded using JavaScript's string replacement tokens and a bounded accumulator. This allows rejecting excessive output before allocating the full preview.
+
 ## Production boundary
 
 The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.

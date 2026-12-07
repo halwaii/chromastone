@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test'
+
+const route = '/#/workspace/regex-playground'
+
+test('finds and highlights Unicode, inspects captures, and copies an untrusted replacement preview locally', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.getByRole('link', { name: /Regex Playground.*Available/ }).click()
+  await expect(page.getByRole('heading', { name: 'Regex Playground', level: 1 })).toBeVisible()
+  const patternInput = page.getByRole('textbox', { name: /^Pattern/ })
+  const textInput = page.getByRole('textbox', { name: 'Test text' })
+  const run = page.getByRole('button', { name: 'Run pattern' })
+  await page.getByLabel('Example').selectOption('date')
+  await page.getByRole('button', { name: 'Load example' }).click()
+  await expect(page.getByText(/Calendar rules such as leap years/)).toBeVisible()
+  await expect(patternInput).toHaveValue(/\?<year>/)
+  await textInput.fill('🚀 雪 <img src="/regex-unexpected"> regex-private-sample')
+  const original = await textInput.inputValue()
+  const expression = '(?<symbol>🚀|雪)'
+  const replacement = 'private-$<symbol>-$1'
+  const unexpected: string[] = []
+  const origin = new URL(page.url()).origin
+  context.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.origin !== origin || url.pathname.startsWith('/api/') || url.pathname === '/health'
+      || url.pathname === '/regex-unexpected' || request.method() !== 'GET' || url.href.includes('regex-private-sample')) unexpected.push(url.href)
+  })
+  await patternInput.fill(expression)
+  await page.getByRole('checkbox', { name: 'u Unicode' }).check()
+  await page.getByRole('checkbox', { name: 'Find and replace' }).check()
+  await page.getByRole('textbox', { name: /^Replacement.*limit/ }).fill(replacement)
+  await run.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('2 matches', { exact: true })).toBeVisible()
+  const highlighted = page.getByLabel('Highlighted test text')
+  await expect(highlighted.locator('mark')).toHaveText(['🚀', '雪'])
+  await expect(highlighted.locator('img')).toHaveCount(0)
+  await expect(page.getByLabel('Inspect match').locator('option')).toHaveText(['#1 · 0–2', '#2 · 3–4'])
+  await page.getByLabel('Inspect match').selectOption('1')
+  await expect(page.locator('.regex-captures dt')).toHaveText(['1', 'symbol'])
+  await expect(page.locator('.regex-captures dd')).toHaveText(['雪', '雪'])
+  const preview = 'private-🚀-🚀 private-雪-雪 <img src="/regex-unexpected"> regex-private-sample'
+  await expect(page.getByRole('textbox', { name: 'Replacement preview' })).toHaveValue(preview)
+  await page.getByRole('button', { name: 'Copy results' }).click()
+  await expect(page.getByText('Results copied.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(preview)
+  expect(unexpected).toEqual([])
+  expect(await page.evaluate((inputs) => {
+    const state = JSON.stringify({ url: location.href, local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie })
+    return inputs.some((input) => state.includes(input))
+  }, [original, expression, replacement, 'regex-private-sample'])).toBe(false)
+  await page.reload()
+  await expect(patternInput).toHaveValue('')
+  await expect(textInput).toHaveValue('')
+})
+
+test('terminates a blocked worker, cancels stale runs, and recovers on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(route)
+  const pattern = page.getByRole('textbox', { name: /^Pattern/ })
+  const text = page.getByRole('textbox', { name: 'Test text' })
+  const run = page.getByRole('button', { name: 'Run pattern' })
+  const alert = page.getByRole('alert')
+  await pattern.fill('(')
+  await run.click()
+  await expect(alert).toContainText(/regular expression|unterminated/i)
+
+  await pattern.fill('^(?=(a+)+$)')
+  await text.fill('a'.repeat(4000) + '!')
+  await run.click()
+  await expect(alert).toContainText('exceeded the 1-second limit', { timeout: 4000 })
+  await expect(run).toBeEnabled()
+
+  await run.click()
+  await page.getByRole('button', { name: 'Cancel run' }).click()
+  await expect(page.getByText('Run cancelled.')).toBeVisible()
+  await run.click()
+  await expect(page.getByText('Running locally…')).toBeVisible()
+  await pattern.fill('(?:)')
+  await text.fill('🚀')
+  await page.getByRole('checkbox', { name: 'u Unicode' }).check()
+  await run.click()
+  await expect(page.getByText('2 matches', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Inspect match').locator('option')).toHaveText(['#1 · 0–0 (empty match)', '#2 · 2–2 (empty match)'])
+  await expect(alert).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(pattern).toHaveValue('')
+  await expect(text).toHaveValue('')
+})

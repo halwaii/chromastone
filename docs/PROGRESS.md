@@ -267,7 +267,7 @@ Milestone 9C was approved and is implemented below.
 
 ## Milestone 9C — Encoding Toolkit
 
-**Status:** Implemented on `feat/encoding-toolkit`, pending external review and explicit approval to merge.
+**Status:** Complete. [PR #11](https://github.com/halwaii/chromastone/pull/11) was squash-merged to `main` at `c4edefd` after external review.
 
 ### Decisions
 
@@ -280,6 +280,7 @@ Milestone 9C was approved and is implemented below.
 - Frontend lint, strict type checking, build, and all 24 unit tests passed locally.
 - All nine Chromium tests passed with both Vite and Go-served production assets. Coverage includes conversion, validation, keyboard activation, clipboard, mobile layout, privacy, and the existing workspace tools.
 - Go tests, vet, and build passed locally.
+- GitHub Actions passed Go, Frontend, and Production on both the branch push and final PR head `bd6ede3`.
 
 ### Pending work
 
@@ -287,4 +288,28 @@ Decoding supports valid UTF-8 text. Hashing requires a secure browser context. E
 
 ### Recommended next step
 
-Review the Encoding Toolkit pull request. Milestone 9D requires separate approval.
+Milestone 9D was approved and is implemented below.
+
+## Milestone 9D — Regex Playground
+
+**Status:** Implemented on `feat/regex-playground`, pending external review and explicit approval to merge.
+
+### Decisions
+
+- Use a dedicated worker per run and terminate it externally after one second. Cancel on edits, navigation, and user request. Reject stale worker replies by identity.
+- Use native JavaScript pattern matching and UTF-16 positions. Bound match, capture, and replacement data before posting. Render highlights, captures and previews as text.
+- Keep inputs in the current React workspace view with no network or storage layer. Reuse workspace panels, settings controls, and the clipboard workflow.
+
+### Verification
+
+- Frontend lint, strict type checking, build, and all 30 unit tests passed locally.
+- All 11 Chromium tests passed against both Vite and Go-served production assets. Coverage includes worker timeout, cancellation, recovery, Unicode, replacement, clipboard, privacy, and the existing tools.
+- Desktop and mobile visual and automated accessibility checks passed. Go tests, vet, and build passed locally.
+
+### Pending work
+
+The tool follows the browser's JavaScript regex semantics. Expensive patterns can time out, capture values may be omitted under the display budget, and incomplete or oversized replacements have no preview.
+
+### Recommended next step
+
+Review the Regex Playground pull request. Milestone 9E requires separate approval.
