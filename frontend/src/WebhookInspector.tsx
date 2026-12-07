@@ -1,4 +1,4 @@
-import { Copy, Link2, Plus, Webhook } from 'lucide-react'
+import { Copy, Eye, EyeOff, Link2, Plus, Webhook } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import { api, isEndpointId, isManagementToken } from './api'
@@ -37,6 +37,44 @@ function WebhookURL({ session }: { session: EndpointSession }) {
         </button>
       </div>
       <p className="inspector-note" role="status">{feedback}</p>
+    </div>
+  )
+}
+
+function ManagementToken({ token }: { token: string }) {
+  const [visible, setVisible] = useState(false)
+  const [feedback, setFeedback] = useState('')
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(token)
+      setFeedback('Management token copied.')
+    } catch {
+      setFeedback('Clipboard unavailable. Reveal the token to copy it manually.')
+    }
+  }
+
+  return (
+    <div>
+      <p className="inspector-label" id="active-token-label">Management token</p>
+      <div className="webhook-url">
+        <output className="inspector-input token-display" id="active-token" aria-labelledby="active-token-label">
+          {visible ? token : <><span aria-hidden="true">••••••••••••••••</span><span className="sr-only">Hidden</span></>}
+        </output>
+        <button type="button" className="button button-outline" aria-controls="active-token" aria-expanded={visible}
+          onClick={() => {
+            setVisible((previous) => !previous)
+            setFeedback('')
+          }}>
+          {visible ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+          {visible ? 'Hide token' : 'Reveal token'}
+        </button>
+        <button type="button" className="button button-outline" onClick={() => void copy()}>
+          <Copy size={15} aria-hidden="true" /> Copy token
+        </button>
+      </div>
+      <p className="inspector-note">Save the token somewhere secure if you need to reconnect. Reloading or leaving the workspace clears these credentials.</p>
+      {feedback && <p className="inspector-note" role="status">{feedback}</p>}
     </div>
   )
 }
@@ -177,10 +215,11 @@ export function WebhookInspector({ sessions, setSessions }: {
                 </button>
               </div>
             </div>
-            <WebhookURL key={active.endpoint.id} session={active} />
+            <WebhookURL key={`url:${active.endpoint.id}`} session={active} />
+            <ManagementToken key={`token:${active.endpoint.id}`} token={active.token} />
             <p className="inspector-note">
               Scheduled expiry <time dateTime={active.endpoint.expires_at}>{new Date(active.endpoint.expires_at).toLocaleString()}</time>.
-              Endpoint access stays in this workspace until you reload or leave the workspace.
+              Captures can contain secrets. History is kept in memory and is cleared on eviction, expiry, or restart.
             </p>
           </div>
         ) : (

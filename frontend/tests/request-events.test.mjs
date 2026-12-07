@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { InvalidResponse } from '../src/api.ts'
-import { displayBody, mergeRequests } from '../src/inspection.ts'
+import { displayBody, mergeRequests, prettyJSON } from '../src/inspection.ts'
 import { readRequestEvents } from '../src/request-events.ts'
 
 const summary = {
@@ -43,4 +43,16 @@ test('body rendering preserves text and exposes original Base64 for binary bytes
   const markup = '<img src=x onerror=alert(1)>'
   assert.deepEqual(displayBody(btoa(markup)), { text: markup, format: 'UTF-8' })
   assert.deepEqual(displayBody('AP8='), { text: 'AP8=', format: 'Base64' })
+})
+
+test('JSON formatting preserves duplicate keys, escaped strings, and large numbers', () => {
+  const raw = String.raw`{"n":12345678901234567890,"n":1, "text":"a\" b", "empty":[ ]}`
+  const expected = String.raw`{
+  "n": 12345678901234567890,
+  "n": 1,
+  "text": "a\" b",
+  "empty": []
+}`
+  assert.equal(prettyJSON(raw), expected)
+  assert.equal(prettyJSON('<b>invalid JSON</b>'), null)
 })

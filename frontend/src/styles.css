@@ -668,6 +668,14 @@ main:focus {
   flex: 1 1 220px;
 }
 
+.token-display {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .endpoint-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;

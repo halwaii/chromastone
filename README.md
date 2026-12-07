@@ -22,6 +22,21 @@ Invoke-RestMethod http://localhost:8080/health
 
 Expected response: `status: ok`.
 
+## Run the production container
+
+From the repository root, build the frontend and backend into one image and run it locally:
+
+```sh
+docker build -t chromastone:local .
+docker run --rm --read-only -p 127.0.0.1:8080:8080 chromastone:local
+```
+
+Open `http://127.0.0.1:8080`. Go serves the compiled workspace, API, webhook receiver, and SSE from the same origin. The container runs as an unprivileged user. `CHROMASTONE_ADDR` takes precedence over the hosting platform's numeric `PORT`, then the server falls back to `:8080`. For a different container port, set `-e PORT=8182` and map the container port accordingly.
+
+Without Docker, run `npm ci` and `npm run build` in `frontend/`, then run Go from `backend/` with `CHROMASTONE_STATIC_DIR` set to `../frontend/dist`. The regular Vite workflow below still works.
+
+Production hosting needs HTTPS termination at an edge that preserves streaming and disables buffering on the SSE route. Use a read timeout longer than the 15-second heartbeat. Only set `CHROMASTONE_TRUSTED_PROXY_CIDRS` to explicit CIDRs for proxies you control. That edge must overwrite `X-Forwarded-For` or append its verified client address, and the origin should accept traffic only from the edge. Keep request headers, URLs with query strings, credentials, and payloads out of proxy logs. See [architecture and remaining limits](docs/ARCHITECTURE.md#production-boundary).
+
 ## Run the frontend
 
 Keep the Go server running in its own terminal. In a second terminal, use Node.js 24 and npm from the repository root:
@@ -34,9 +49,9 @@ npm run dev
 
 Open `http://localhost:5173` and choose **Open Workspace**. Use **Create endpoint** or **Connect existing** with an endpoint ID and management token. Copy the webhook URL, send a request to it, and select the captured request to inspect its body, headers, or query parameters. The sidebar shows the Go health check. Use **Check backend connection** if you start or restart Go after opening the workspace.
 
-The Vite development server proxies `/health`, `/api`, and `/webhooks/` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. A production host will need to route those same-origin paths to Go and allow unbuffered streaming on the events route. A webhook URL copied from a local Vite server is reachable only from machines that can reach that server.
+The Vite development server proxies `/health`, `/api`, and `/webhooks/` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. A webhook URL copied from a local Vite server is reachable only from machines that can reach that server.
 
-The inspector keeps endpoint credentials in workspace memory until you reload or leave the workspace. **Forget locally** removes that connection without revoking the backend endpoint. To reconnect an endpoint after a reload, you need its original management token. The dashboard does not expose tokens created in the UI for later reuse. The remaining tools are marked **Coming Soon**.
+The inspector keeps endpoint credentials in workspace memory until you reload or leave the workspace. The token is masked by default. Use **Reveal token** or **Copy token** and save it in a secure place if you need to reconnect. **Forget locally** removes the connection without revoking the endpoint. Request details display valid JSON in a formatted view with a raw toggle. **Copy body** copies the original text, or Base64 for binary data. The remaining tools are marked **Coming Soon**.
 
 From `frontend/`, verify the app with:
 
@@ -67,7 +82,7 @@ curl -i -X PUT --data-binary 'plain text, not JSON' \
 
 The management token is disclosed only in the creation response. Keep it private and do not save it in source control or logs.
 
-Endpoint creation is limited per transport peer to 5 requests per minute by default. Configure `CHROMASTONE_ENDPOINT_CREATE_LIMIT` and `CHROMASTONE_ENDPOINT_CREATE_WINDOW` (Go duration syntax, such as `2m`) to change the limit. The limiter uses the connection's remote address and deliberately ignores `X-Forwarded-For` and similar headers. Behind a proxy, requests share that proxy's limit unless trusted-proxy support is deliberately added.
+Endpoint creation is limited to 5 requests per verified client per minute by default. Configure `CHROMASTONE_ENDPOINT_CREATE_LIMIT` and `CHROMASTONE_ENDPOINT_CREATE_WINDOW` (Go duration syntax, such as `2m`) to change the limit. The server uses the transport address by default and consults `X-Forwarded-For` only through [explicit proxy trust](docs/ARCHITECTURE.md#production-boundary).
 
 Rate limiting is per process and is not distributed abuse protection. The limiter tracks at most 10,000 peers; while full, previously unseen peers receive `429` until an existing window expires. Endpoint revocation and registry-cleanup optimization remain future work.
 

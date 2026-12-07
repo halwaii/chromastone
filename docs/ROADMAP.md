@@ -8,8 +8,10 @@ Milestones are completed in order and require explicit approval before starting 
 4. **Request history and storage (completed)** — retain bounded history in memory and expose authenticated summary and detail APIs.
 5. **Real-time SSE broadcasting (completed)** — stream retained request summaries to authenticated clients.
 6. **Frontend foundation (completed)** — landing, workspace navigation, and typed client with backend health verification.
-7. **Live webhook inspector dashboard (implemented)** — connect the dashboard to endpoint management, request inspection, and reconciling live updates.
-8. **Security review and public MVP deployment** — review the complete MVP and prepare its public deployment.
+7. **Live webhook inspector dashboard (completed)** — connect the dashboard to endpoint management, request inspection, and reconciling live updates.
+8. **Security review and public MVP deployment**
+   - **8A — Production readiness and pre-launch hardening (implemented)** — container packaging, same-origin Go serving, admission controls, and essential inspector usability.
+   - **8B — Public MVP deployment** — select and configure the approved host and verify the live deployment.
 9. **Client-side developer utilities** — add JSON and other browser-local developer tools after the webhook inspector.
 10. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements.
 11. **Secure API Runner** — execute HTTP requests with server-side request-forgery protections.

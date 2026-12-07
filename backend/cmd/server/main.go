@@ -28,9 +28,9 @@ func main() {
 }
 
 func run() error {
-	addr := os.Getenv("CHROMASTONE_ADDR")
-	if addr == "" {
-		addr = defaultAddr
+	addr, err := listenAddress()
+	if err != nil {
+		return err
 	}
 
 	rateLimitConfig, err := endpointCreationRateLimitConfigFromEnv()
@@ -49,10 +49,22 @@ func run() error {
 	events := webhook.NewBroadcaster()
 	defer events.Close()
 	history := webhook.NewHistoryStoreWithEvents(registry, historyMaxBytes, events)
+	proxies, err := api.TrustedProxyCIDRs(os.Getenv("CHROMASTONE_TRUSTED_PROXY_CIDRS"))
+	if err != nil {
+		return err
+	}
+	handler := api.WithIngressLimits(api.NewHandlerWithEvents(registry, limiter, history, events), proxies)
+	if dir := os.Getenv("CHROMASTONE_STATIC_DIR"); dir != "" {
+		handler, err = api.WithFrontend(handler, os.DirFS(dir))
+		if err != nil {
+			return err
+		}
+	}
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           api.NewHandlerWithEvents(registry, limiter, history, events),
+		Handler:           api.WithSecurityHeaders(handler),
+		MaxHeaderBytes:    32 << 10,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -95,6 +107,19 @@ func run() error {
 	}
 }
 
+func listenAddress() (string, error) {
+	if addr := os.Getenv("CHROMASTONE_ADDR"); addr != "" {
+		return addr, nil
+	}
+	if port := os.Getenv("PORT"); port != "" {
+		number, err := strconv.ParseUint(port, 10, 16)
+		if err != nil || number == 0 {
+			return "", errors.New("PORT must be an integer from 1 to 65535")
+		}
+		return ":" + strconv.FormatUint(number, 10), nil
+	}
+	return defaultAddr, nil
+}
 func historyMaxBytesFromEnv() (int64, error) {
 	raw := os.Getenv("CHROMASTONE_HISTORY_MAX_BYTES")
 	if raw == "" {
