@@ -124,7 +124,7 @@ Milestone 5 — Real-time SSE broadcasting — implemented below under separate 
 
 ## Milestone 5 — Real-Time SSE Broadcasting
 
-**Status:** Implemented on `feat/sse-broadcasting`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #4](https://github.com/halwaii/chromastone/pull/4) was squash-merged to `main` at `fcbabb1` after external review.
 
 ### Decisions
 
@@ -136,12 +136,35 @@ Milestone 5 — Real-time SSE broadcasting — implemented below under separate 
 
 - `gofmt -w ./cmd ./internal`, the read-only formatting check, `go test ./...`, `go vet ./...`, `go build ./...`, and `git diff --check` passed locally.
 - HTTP/1.1 and HTTP/2 tests verified that SSE outlives the ordinary write timeout. A production server smoke test received two heartbeats and a retained webhook event after the real 30-second timeout.
-- The [feature branch's Ubuntu CI](https://github.com/halwaii/chromastone/actions?query=branch%3Afeat%2Fsse-broadcasting) tracks formatting, tests, race detection, vet, and build.
+- Formatting, tests, race detection, vet, and build passed on the [final Ubuntu PR run](https://github.com/halwaii/chromastone/actions/runs/47810250669).
 
 ### Pending work
 
-Streams are process-local and support no replay. Missed events can be recovered only while the corresponding history is retained. External review and explicit approval are required before merging.
+Streams are process-local and support no replay. Missed events can be recovered only while the corresponding history is retained.
 
 ### Recommended next milestone
 
-Milestone 6 — Frontend foundation — after Milestone 5 is merged and separately approved.
+Milestone 6 — Frontend foundation — implemented below under separate approval.
+
+## Milestone 6 — Frontend Foundation
+
+**Status:** Implemented on `feat/frontend-foundation`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Use React, strict TypeScript, Vite, Tailwind, and Lucide in a separate `frontend/` app. Use hash navigation for the small set of tools and a shared workspace shell.
+- Start with the Webhook Inspector empty state and explicit Coming Soon pages. A typed client mirrors the Go API. The workspace calls only `GET /health`, using a same-origin development proxy that supports a configurable Go target.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` passed locally. Client tests cover health validation, Go errors, and bearer headers.
+- Desktop and mobile Chrome checks passed for workspace navigation, browser history, keyboard skip navigation, layout overflow, and automated accessibility checks. With the Go server stopped, the workspace reported it unavailable. After startup, retry confirmed `GET /health` through Vite. Endpoint creation and metadata requests also passed through the proxy in the local smoke test.
+- `git diff --check` passed. The [branch's GitHub Actions runs](https://github.com/halwaii/chromastone/actions?query=branch%3Afeat%2Ffrontend-foundation) track locked npm install, lint, type checking, client tests, production build, and the existing Go checks.
+
+### Pending work
+
+Webhook endpoint management, history, and live streaming still need to be wired into the workspace. The utility pages are placeholders. External review and explicit approval are required before merging.
+
+### Recommended next milestone
+
+Milestone 7 — Live webhook inspector dashboard — after Milestone 6 is merged and separately approved.

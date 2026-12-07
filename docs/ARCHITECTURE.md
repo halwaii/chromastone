@@ -36,6 +36,12 @@ The process-local broadcaster keys subscriber groups by endpoint identity and li
 
 Streaming is best-effort without replay. Clients open a new authenticated stream after a disconnect, then refresh retained history and reconcile by request ID. The future frontend needs fetch-based SSE streaming to set the authorization header. Credentials belong in the bearer header.
 
+## Frontend foundation
+
+The `frontend/` app uses React, strict TypeScript, Vite, Tailwind CSS, and Lucide. The landing and workspace use fragment URLs, so direct workspace links and browser navigation work on a static host without deep-route rewrites. The workspace shares its navigation and layout across the four tool pages.
+
+The typed client mirrors the Go health, endpoint, and history response shapes and accepts bearer tokens for management requests without persisting them. Only the health call is wired to the workspace UI. During development, Vite proxies same-origin `/health` and `/api` requests to Go. Production needs equivalent same-origin routing. The frontend workflow installs from the npm lockfile and runs lint, strict type checking, client tests, and the production build.
+
 ## Decisions and trade-offs
 
 - **Standard library HTTP stack:** avoids framework dependencies and keeps the initial service easy to understand. More routing machinery can be added only if actual requirements justify it.
