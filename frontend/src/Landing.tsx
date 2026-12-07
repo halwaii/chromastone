@@ -61,14 +61,14 @@ export function Landing() {
               <li key={tool.id}>
                 <a className="tool-card" href={toolHref(tool.id)}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`tool-icon ${tool.availability === 'Preview' ? 'tool-icon-accent' : ''}`}>
+                    <span className={`tool-icon ${tool.availability === 'Available' ? 'tool-icon-accent' : ''}`}>
                       <tool.icon size={19} strokeWidth={1.7} aria-hidden="true" />
                     </span>
                     <ArrowUpRight className="tool-arrow" size={16} aria-hidden="true" />
                   </div>
                   <h3>{tool.name}</h3>
                   <p>{tool.description}</p>
-                  <span className={`availability ${tool.availability === 'Preview' ? 'availability-preview' : ''}`}>
+                  <span className={`availability ${tool.availability === 'Available' ? 'availability-preview' : ''}`}>
                     {tool.availability}
                   </span>
                 </a>

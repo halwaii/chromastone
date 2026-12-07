@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '^/health(?:$|\\?)': target,
         '^/api(?:/|$)': target,
+        '^/webhooks/': target,
       },
     },
   }

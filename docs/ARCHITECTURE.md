@@ -34,13 +34,17 @@ The list and detail handlers authorize with the existing management token before
 
 The process-local broadcaster keys subscriber groups by endpoint identity and lifetime. It caps streams at eight per endpoint and 256 per process. It tries each 16-entry channel without waiting for the listener, signals a slow stream to exit when its queue fills, and retains that connection's slot until the handler exits. The handler also exits on request context cancellation or endpoint expiry. Shutdown closes the broadcaster before draining the HTTP server, preventing new subscriptions during the drain.
 
-Streaming is best-effort without replay. Clients open a new authenticated stream after a disconnect, then refresh retained history and reconcile by request ID. The future frontend needs fetch-based SSE streaming to set the authorization header. Credentials belong in the bearer header.
+Streaming is best-effort without replay. The dashboard uses fetch-based SSE to send the bearer header, reopen the stream after a disconnect, and reconcile retained history by request ID.
 
 ## Frontend foundation
 
 The `frontend/` app uses React, strict TypeScript, Vite, Tailwind CSS, and Lucide. The landing and workspace use fragment URLs, so direct workspace links and browser navigation work on a static host without deep-route rewrites. The workspace shares its navigation and layout across the four tool pages.
 
-The typed client mirrors the Go health, endpoint, and history response shapes and accepts bearer tokens for management requests without persisting them. Only the health call is wired to the workspace UI. During development, Vite proxies same-origin `/health` and `/api` requests to Go. Production needs equivalent same-origin routing. The frontend workflow installs from the npm lockfile and runs lint, strict type checking, client tests, and the production build.
+The client validates Go response shapes at runtime, including endpoint identity, matching public receiver paths, request IDs, pagination metadata, Base64 bodies, and SSE summaries. Credentials stay in workspace React state and are sent only in bearer headers. Vite proxies same-origin `/health`, `/api`, and `/webhooks/` requests to Go. Production needs equivalent same-origin routing and unbuffered SSE.
+
+The dashboard fetches one bounded snapshot of up to 50 retained summaries when a stream opens and pages that snapshot locally in tens. This avoids server offset drift while live captures arrive. It combines the snapshot with buffered live events, deduplicates by request ID, and replaces older local history. If an individual stream stalls, it reconnects with bounded exponential backoff and respects `Retry-After`. History remains available when a stream cannot connect. Endpoint changes, navigation, and expiry cancel the active stream. The Go retention budget and best-effort delivery still determine what history can be recovered.
+
+The inspector renders captured headers, queries, and body as text. It shows valid printable UTF-8 directly and otherwise retains the original Base64. The frontend workflow runs lint, strict type checking, client tests, the production build, and Playwright dashboard regressions with the real Go backend and mocked failure cases.
 
 ## Decisions and trade-offs
 

@@ -37,3 +37,12 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Set up Go for dashboard tests
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache: false
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Dashboard regression tests
+        run: npm run test:e2e
