@@ -51,7 +51,15 @@ Open `http://localhost:5173` and choose **Open Workspace**. Use **Create endpoin
 
 The Vite development server proxies `/health`, `/api`, and `/webhooks/` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. A webhook URL copied from a local Vite server is reachable only from machines that can reach that server.
 
-The inspector keeps endpoint credentials in workspace memory until you reload or leave the workspace. The token is masked by default. Use **Reveal token** or **Copy token** and save it in a secure place if you need to reconnect. **Forget locally** removes the connection without revoking the endpoint. Request details display valid JSON in a formatted view with a raw toggle. **Copy body** copies the original text, or Base64 for binary data. The remaining tools are marked **Coming Soon**.
+The inspector keeps endpoint credentials in workspace memory until you reload or leave the workspace. The token is masked by default. Use **Reveal token** or **Copy token** and save it in a secure place if you need to reconnect. **Forget locally** removes the connection without revoking the endpoint. Request details display valid JSON in a formatted view with a raw toggle. **Copy body** copies the original text, or Base64 for binary data.
+
+### JSON Studio
+
+Open **JSON Studio** in the workspace. Paste JSON, import a UTF-8 file, or load the example. Choose **Format**, **Minify**, or **Validate**. The formatted or minified result can be copied or downloaded as `chromastone.json`. Use **Compare** to inspect structural changes between two inputs. The workspace displays input and output sizes in UTF-8 bytes.
+
+JSON Studio processes data in a local browser worker and keeps the editor in memory. It works with the backend stopped. Formatting preserves numeric spelling and precision. Comparison ignores object key order and compares duplicate keys by occurrence. Arrays are compared by index, strings by their decoded value, and numbers by their original spelling, so `1` and `1.0` differ.
+
+Each input can be up to 256 KiB, with at most 128 levels of nesting and 30,000 values. Formatting stops if the output exceeds 524,288 UTF-16 code units. Large editors display plain text to keep typing responsive. Comparison shows up to 300 changed paths, with shortened previews for large values.
 
 From `frontend/`, verify the app with:
 
@@ -62,7 +70,7 @@ npm test
 npm run build
 ```
 
-To run the dashboard browser tests, use `npx playwright install chromium` once, then `npm run test:e2e`. The tests start isolated Go and Vite servers. The browser tests use ports 15174 and 18082.
+To run the workspace browser tests, use `npx playwright install chromium` once, then `npm run test:e2e`. The tests start isolated Go and Vite servers on ports 18082 and 15174. To test JSON Studio only, run `npm run test:e2e -- json-studio.spec.ts`.
 
 ## Generate and send a webhook request
 

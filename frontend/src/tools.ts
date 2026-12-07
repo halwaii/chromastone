@@ -24,7 +24,7 @@ export const tools: Tool[] = [
     name: 'JSON Studio',
     description: 'Format, validate, and compare JSON.',
     icon: Braces,
-    availability: 'Coming Soon',
+    availability: 'Available',
   },
   {
     id: 'jwt-debugger',

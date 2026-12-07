@@ -16,4 +16,4 @@ The webhook inspector is the flagship workflow: generate an endpoint, inspect in
 
 ## Current scope
 
-Milestones 2 and 3 provide secure endpoint generation and a public receiver for bounded requests. Milestones 4 and 5 add authenticated retained history and live summaries. Milestone 6 introduces the landing page and workspace. Milestone 7 connects the Webhook Inspector to endpoint creation, retained request inspection, and live updates. The other tools, accounts, and deployment remain future work.
+The workspace includes the live Webhook Inspector and the browser-local JSON Studio. JSON Studio formats, validates, minifies, and compares JSON. JWT Debugger, API Runner, and accounts remain future work.
