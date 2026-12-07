@@ -10,6 +10,8 @@ The backend is a Go modular monolith using the standard `net/http` server and ro
 
 Endpoints expire after 24 hours. The registry caps active entries at 10,000 and removes expired entries when creating endpoints or when an expired endpoint is accessed. A full registry returns `503 Service Unavailable`. The metadata API is live, but the returned `/webhooks/{id}` path is reserved for the request-capture milestone and does not receive requests yet. Registry state and token hashes are process-local and are lost on restart.
 
+Endpoint creation uses a separate mutex-protected fixed-window limiter keyed by the transport peer IP from `Request.RemoteAddr`; client-provided forwarding headers are ignored. Defaults are 5 creations per minute and at most 10,000 tracked peers. The request limit and window can be configured with `CHROMASTONE_ENDPOINT_CREATE_LIMIT` and `CHROMASTONE_ENDPOINT_CREATE_WINDOW`; invalid values fail server startup. A full limiter table rejects untracked peers with `429` and `Retry-After`, and expired windows are reclaimed when the table reaches capacity. Behind a reverse proxy, all clients appear as the proxy unless an explicit trusted-proxy design is added. This is a per-process abuse guard, not distributed protection; distributed abuse controls remain future work.
+
 The listen address is controlled by `CHROMASTONE_ADDR` and defaults to `:8080`. The server sets read-header, read, write, and idle timeouts and handles interrupt/termination signals with a bounded graceful-shutdown period. Logs use `log/slog`'s JSON handler for structured output.
 
 ## Decisions and trade-offs
@@ -20,5 +22,7 @@ The listen address is controlled by `CHROMASTONE_ADDR` and defaults to `:8080`. 
 - **Canonical module path:** `github.com/halwaii/chromastone/backend` matches the public repository and supports external imports.
 - **Bounded in-memory registry:** avoids adding persistence before requirements are known; capacity bounds memory, expiry cleanup reclaims stale entries, and restart loss is accepted for this milestone.
 - **Separate endpoint ID and management token:** IDs identify webhook paths but do not grant management access. High-entropy tokens are returned once and stored only as hashes.
+- **Bounded local creation limiter:** uses the server-observed peer address rather than spoofable forwarding headers. State is capped and expired windows are reclaimed under lock; this intentionally favors bounded memory and simple deployment assumptions over distributed fairness.
+- **Deferred lifecycle and cleanup improvements:** endpoint revocation is not yet available. Registry expiry cleanup scans the bounded endpoint map while holding the write lock; replace this with an indexed or periodic strategy only if measured contention justifies the added complexity.
 
 See [decisions/0001-backend-foundation.md](decisions/0001-backend-foundation.md) for the initial decision record.

@@ -35,12 +35,18 @@ type apiErrorDetail struct {
 	Message string `json:"message"`
 }
 
-func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry) {
+func registerEndpointRoutes(mux *http.ServeMux, registry *webhook.Registry, limiter *CreationRateLimiter) {
 	mux.HandleFunc("/api/endpoints", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", http.MethodPost)
 			writeAPIError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+			return
+		}
+
+		if allowed, retryAfter := limiter.Allow(endpointCreationPeer(r), time.Now()); !allowed {
+			w.Header().Set("Retry-After", retryAfterHeader(retryAfter))
+			writeAPIError(w, http.StatusTooManyRequests, "rate_limited", "endpoint creation rate limit exceeded")
 			return
 		}
 

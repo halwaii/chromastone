@@ -35,11 +35,11 @@ No additional implementation is included in this milestone. The next milestone r
 
 ### Recommended next milestone
 
-Implement Milestone 2 — Webhook Endpoint Generation — as the approved current milestone. No implementation beyond the backend foundation is recorded here yet.
+Milestone 2 — Webhook Endpoint Generation — is implemented below. Do not start Milestone 3 without separate approval.
 
 ## Milestone 2 — Webhook Endpoint Generation
 
-**Status:** Implemented — feature branch prepared for external pull-request review; not merged.
+**Status:** Implemented with review hardening — feature branch updated; pending CI and review, not merged.
 
 ### Scope
 
@@ -47,19 +47,21 @@ Create secure public endpoint IDs and separate management tokens, retain only to
 
 ### Decisions
 
-Use the Go standard library and a `sync.RWMutex`-protected map. IDs contain 128 random bits; management tokens contain 256 random bits. The registry stores SHA-256 token hashes, defaults to a 24-hour lifetime and 10,000 active endpoints, removes expired entries on creation/access, and returns `503` at capacity. Registry data is process-local and is lost on restart. The returned relative webhook path is reserved for the request-capture milestone.
+Use the Go standard library and a `sync.RWMutex`-protected map. IDs contain 128 random bits; management tokens contain 256 random bits. The registry stores SHA-256 token hashes, defaults to a 24-hour lifetime and 10,000 active endpoints, removes expired entries on creation/access, and returns `503` at capacity. Registry data is process-local and is lost on restart. The returned relative webhook path is reserved for the request-capture milestone. Endpoint creation is limited to 5 requests per transport peer per minute by default; limit and window are configurable with environment variables. The fixed-window limiter uses `RemoteAddr`, ignores forwarding headers, and caps tracked peers at 10,000.
 
 ### Verification
 
 - `gofmt -w ./cmd ./internal` — passed.
 - `go test ./...` — passed (`cmd/server`, `internal/api`, and `internal/webhook`).
-- `go test -race ./...` — unavailable in the current Windows environment: configured `/c/MinGW/bin/gcc` 6.3.0 cannot compile 64-bit C (`cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`).
+- `go test -race ./...` — attempted; unavailable in the current Windows environment because configured `/c/MinGW/bin/gcc` cannot compile 64-bit C (`cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`). The added Ubuntu GitHub Actions workflow runs this check.
 - `go vet ./...` — passed.
 - `go build ./...` — passed.
+- `git diff --check` — passed.
+- GitHub Actions workflow added to run formatting, tests, race tests, vet, and build on Ubuntu using the Go version from `backend/go.mod`; push-triggered run is pending.
 
 ### Pending work
 
-The race detector remains unavailable with the local MinGW compiler; re-run it in CI or on a machine with a compatible 64-bit C compiler. Review and approve the pull request before merging. Do not start the next milestone until separately approved.
+Review CI results and approve the pull request before merging. Future work includes distributed abuse protection, endpoint revocation, optimizing the bounded registry's full-map expiry scan if contention is measured, and trusted-proxy support if deployed behind a proxy. The in-memory limiter rejects previously unseen peers while its bounded table is full. Do not start the next milestone until separately approved.
 
 ### Recommended next milestone
 

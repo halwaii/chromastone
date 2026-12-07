@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -148,6 +149,42 @@ func TestCreateEndpointReturnsCapacityError(t *testing.T) {
 		t.Fatalf("second create status = %d, want %d", second.Code, http.StatusServiceUnavailable)
 	}
 	assertJSONError(t, second, "registry_full")
+}
+
+func TestCreateEndpointRateLimitAndIgnoresForwardedHeaders(t *testing.T) {
+	handler, err := NewHandlerWithConfig(webhook.NewRegistry(10), CreationRateLimitConfig{
+		Requests:   1,
+		Window:     time.Minute,
+		MaxClients: 10,
+	})
+	if err != nil {
+		t.Fatalf("NewHandlerWithConfig() error = %v", err)
+	}
+
+	for i, forwardedFor := range []string{"198.51.100.1", "203.0.113.99"} {
+		req := httptest.NewRequest(http.MethodPost, "/api/endpoints", nil)
+		req.RemoteAddr = "192.0.2.50:4321"
+		req.Header.Set("X-Forwarded-For", forwardedFor)
+		req.Header.Set("X-Real-IP", forwardedFor)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+
+		if i == 0 {
+			if rec.Code != http.StatusCreated {
+				t.Fatalf("first create status = %d, want %d", rec.Code, http.StatusCreated)
+			}
+			continue
+		}
+		if rec.Code != http.StatusTooManyRequests {
+			t.Fatalf("second create status = %d, want %d", rec.Code, http.StatusTooManyRequests)
+		}
+		if got := rec.Header().Get("Retry-After"); got == "" {
+			t.Fatal("rate-limited response has no Retry-After header")
+		} else if seconds, err := strconv.Atoi(got); err != nil || seconds < 1 {
+			t.Errorf("Retry-After = %q, want positive integer seconds", got)
+		}
+		assertJSONError(t, rec, "rate_limited")
+	}
 }
 
 func TestEndpointRoutesRejectUnsupportedMethodsAsJSON(t *testing.T) {

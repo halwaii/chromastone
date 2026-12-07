@@ -19,9 +19,24 @@ func NewHandler() http.Handler {
 // NewHandlerWithRegistry builds the API handler with a supplied endpoint registry.
 // It is primarily useful for deterministic tests and custom in-process limits.
 func NewHandlerWithRegistry(registry *webhook.Registry) http.Handler {
+	return NewHandlerWithRegistryAndLimiter(registry, newDefaultCreationRateLimiter())
+}
+
+// NewHandlerWithConfig builds the API handler using the supplied endpoint registry
+// and endpoint-creation rate-limit configuration.
+func NewHandlerWithConfig(registry *webhook.Registry, config CreationRateLimitConfig) (http.Handler, error) {
+	limiter, err := NewCreationRateLimiter(config)
+	if err != nil {
+		return nil, err
+	}
+	return NewHandlerWithRegistryAndLimiter(registry, limiter), nil
+}
+
+// NewHandlerWithRegistryAndLimiter builds the API handler with explicit dependencies.
+func NewHandlerWithRegistryAndLimiter(registry *webhook.Registry, limiter *CreationRateLimiter) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", health)
-	registerEndpointRoutes(mux, registry)
+	registerEndpointRoutes(mux, registry, limiter)
 	return mux
 }
 
