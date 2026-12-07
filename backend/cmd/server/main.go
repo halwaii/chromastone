@@ -8,10 +8,12 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
 	"github.com/halwaii/chromastone/backend/internal/api"
+	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
 
 const defaultAddr = ":8080"
@@ -31,9 +33,18 @@ func run() error {
 		addr = defaultAddr
 	}
 
+	rateLimitConfig, err := endpointCreationRateLimitConfigFromEnv()
+	if err != nil {
+		return err
+	}
+	handler, err := api.NewHandlerWithConfig(webhook.NewRegistry(webhook.DefaultRegistryCapacity), rateLimitConfig)
+	if err != nil {
+		return fmt.Errorf("configure endpoint creation rate limit: %w", err)
+	}
+
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           api.NewHandler(),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -72,4 +83,26 @@ func run() error {
 		slog.Info("HTTP server stopped")
 		return nil
 	}
+}
+
+func endpointCreationRateLimitConfigFromEnv() (api.CreationRateLimitConfig, error) {
+	rateLimitConfig := api.DefaultCreationRateLimitConfig()
+	if rawLimit := os.Getenv("CHROMASTONE_ENDPOINT_CREATE_LIMIT"); rawLimit != "" {
+		limit, err := strconv.Atoi(rawLimit)
+		if err != nil {
+			return api.CreationRateLimitConfig{}, fmt.Errorf("parse CHROMASTONE_ENDPOINT_CREATE_LIMIT: %w", err)
+		}
+		rateLimitConfig.Requests = limit
+	}
+	if rawWindow := os.Getenv("CHROMASTONE_ENDPOINT_CREATE_WINDOW"); rawWindow != "" {
+		window, err := time.ParseDuration(rawWindow)
+		if err != nil {
+			return api.CreationRateLimitConfig{}, fmt.Errorf("parse CHROMASTONE_ENDPOINT_CREATE_WINDOW: %w", err)
+		}
+		rateLimitConfig.Window = window
+	}
+	if _, err := api.NewCreationRateLimiter(rateLimitConfig); err != nil {
+		return api.CreationRateLimitConfig{}, fmt.Errorf("validate endpoint creation rate limit: %w", err)
+	}
+	return rateLimitConfig, nil
 }
