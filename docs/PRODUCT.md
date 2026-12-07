@@ -16,4 +16,4 @@ The webhook inspector is the flagship workflow: generate an endpoint, inspect in
 
 ## Current scope
 
-The workspace includes the live Webhook Inspector and the browser-local JSON Studio. JSON Studio formats, validates, minifies, and compares JSON. JWT Debugger, API Runner, and accounts remain future work.
+The workspace includes the live Webhook Inspector, browser-local JSON Studio, and JWT Debugger. JSON Studio formats, validates, minifies, and compares JSON. JWT Debugger inspects signed JWTs and can check HMAC signatures locally. API Runner and accounts remain future work.

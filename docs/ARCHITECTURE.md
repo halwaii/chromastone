@@ -50,6 +50,12 @@ The inspector renders captured headers, queries, and bodies as text. It formats 
 
 JSON Studio has no API or persistence layer. It passes bounded editor text to a same-origin Web Worker for validation, formatting, minification, and structural diffing. The parser tracks source spans and uses the original number and string tokens in formatted output. It decodes strings for comparisons and groups object keys by decoded name and occurrence. Array items align by index and numbers compare by spelling. The UI uses native textareas and a bounded React text highlight layer. Inputs, recursion, value count, formatted output, and diff rows all have caps so large inputs remain manageable. Production CSP permits the same-origin worker.
 
+## JWT Debugger
+
+The debugger reads bounded compact JWTs as strict, unpadded Base64URL and UTF-8. It reuses JSON Studio's parser, formatter, and text output so decoded JSON retains source numeric spelling. It rejects duplicate top-level JOSE header and claim names to avoid ambiguous interpretation. Standard claim checks cover types and clock-relative status. Dates use browser milliseconds for display, and expiration comparisons use the original decimal NumericDate so values close to the clock boundary keep their order.
+
+The optional HMAC check uses Web Crypto on the original encoded header and payload. Verification requires the explicitly chosen algorithm to match the protected header. It rejects `alg:none`, unsupported algorithms, and unsupported signing extensions. The only key material is the user-entered UTF-8 secret. The tool does not retrieve remote keys, store inputs, or act as an authentication or claim-policy validator. [JWT claims](https://www.rfc-editor.org/rfc/rfc7519.html) · [JWT best practices](https://www.rfc-editor.org/rfc/rfc8725.html)
+
 ## Production boundary
 
 The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.

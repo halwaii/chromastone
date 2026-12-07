@@ -31,7 +31,7 @@ export const tools: Tool[] = [
     name: 'JWT Debugger',
     description: 'Decode tokens and inspect their claims.',
     icon: Fingerprint,
-    availability: 'Coming Soon',
+    availability: 'Available',
   },
   {
     id: 'api-runner',

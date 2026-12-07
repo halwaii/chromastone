@@ -61,6 +61,14 @@ JSON Studio processes data in a local browser worker and keeps the editor in mem
 
 Each input can be up to 256 KiB, with at most 128 levels of nesting and 30,000 values. Formatting stops if the output exceeds 524,288 UTF-16 code units. Large editors display plain text to keep typing responsive. Comparison shows up to 300 changed paths, with shortened previews for large values.
 
+### JWT Debugger
+
+Open **JWT Debugger** in the workspace. Paste a compact three-segment JWT or load the dummy example, then inspect the syntax-highlighted header, payload, and standard claims. Temporal claims show UTC timestamps and relative status according to the browser clock. The decoded JSON preserves the original numeric tokens, including large integers.
+
+For optional signature verification, explicitly select **HS256**, **HS384**, or **HS512**, enter the shared UTF-8 secret, and choose **Verify signature**. Web Crypto needs a secure context such as HTTPS or localhost. An unsecured token can be decoded for inspection, but `alg:none` is rejected for verification. A signature match establishes that the entered secret matches the signature. Issuer, audience, permissions, time claims, and key strength still require application policy.
+
+The debugger keeps up to 32 KiB of compact token text and 4 KiB of UTF-8 secret in page memory. It clears them when the debugger is left or the page reloads. It never contacts a token-supplied URL or sends input to Go. Copying decoded JSON is an explicit clipboard action. Encrypted JWTs and asymmetric signature verification are outside the current scope.
+
 From `frontend/`, verify the app with:
 
 ```sh

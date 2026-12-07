@@ -1005,6 +1005,85 @@ textarea.json-editor-layer:focus-visible {
 .json-diff .json-diff-before { background: #2a1c25; color: #f2c4ce; }
 .json-diff .json-diff-after { background: #1b2824; color: #b5e1c5; }
 
+.jwt-token-controls, .jwt-verification {
+  display: grid;
+  gap: 11px;
+}
+
+.jwt-input {
+  min-height: 96px;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+.jwt-structure, .jwt-verification-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.jwt-structure {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block-end: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.jwt-structure dt {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.jwt-structure dd {
+  color: var(--color-ink);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.jwt-verification-fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: end;
+}
+
+.jwt-secret-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.jwt-secret-field .icon-button {
+  height: 40px;
+  width: 40px;
+}
+
+.jwt-verification-match { color: #99dbb1; }
+.jwt-verification-mismatch, .jwt-verification-error, .jwt-warning-badge, .jwt-claim-issue { color: #f1b7c6; }
+
+.jwt-debugger .json-editor {
+  min-height: 14rem;
+  height: clamp(14rem, 34vh, 26rem);
+}
+
+.jwt-claims > div {
+  display: grid;
+  grid-template-columns: minmax(3.25rem, 0.16fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 17px;
+  font-size: 0.84rem;
+}
+
+.jwt-claims > div + div {
+  border-top: 1px solid var(--color-line);
+}
+
+.jwt-claims dt { color: var(--color-violet-ink); }
+.jwt-claims dd { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.jwt-claim-value { white-space: pre-wrap; }
+
+@media (max-width: 760px) {
+  .jwt-structure { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jwt-verification-fields { grid-template-columns: minmax(0, 1fr); }
+  .jwt-verification-fields > button { justify-self: start; }
+}
+
 @media (max-width: 940px) {
   .json-panels { grid-template-columns: minmax(0, 1fr); }
 }
