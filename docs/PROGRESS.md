@@ -35,11 +35,11 @@ No additional implementation is included in this milestone. The next milestone r
 
 ### Recommended next milestone
 
-Milestone 2 — Webhook Endpoint Generation — is implemented below. Do not start Milestone 3 without separate approval.
+Milestone 2 — Webhook Endpoint Generation — is complete below. Milestone 3 is implemented on its feature branch. Milestone 4 requires separate approval.
 
 ## Milestone 2 — Webhook Endpoint Generation
 
-**Status:** Implemented with review hardening — feature branch updated; pending CI and review, not merged.
+**Status:** Complete — merged to `main` on 2026-12-07.
 
 ### Scope
 
@@ -61,8 +61,38 @@ Use the Go standard library and a `sync.RWMutex`-protected map. IDs contain 128 
 
 ### Pending work
 
-Approve the pull request before merging. Future work includes distributed abuse protection, endpoint revocation, optimizing the bounded registry's full-map expiry scan if contention is measured, and trusted-proxy support if deployed behind a proxy. The in-memory limiter rejects previously unseen peers while its bounded table is full. Do not start the next milestone until separately approved.
+Future work includes distributed abuse protection, endpoint revocation, optimizing the bounded registry's full-map expiry scan if contention is measured, and trusted-proxy support if deployed behind a proxy. The in-memory limiter rejects previously unseen peers while its bounded table is full.
 
 ### Recommended next milestone
 
-Milestone 3 — HTTP request capture — after Milestone 2 has been reviewed and separately approved.
+Milestone 3 — HTTP request capture — is implemented. See its verification below.
+
+## Milestone 3 — HTTP Request Capture
+
+**Status:** Implemented on `feat/request-capture`. External source review passed, and the merge was approved pending documentation corrections and verification.
+
+### Scope
+
+Receive requests at `/webhooks/{id}`, validate active endpoints without management credentials, parse bounded request data into `CapturedRequest`, and pass records through a minimal capture sink. Persistent storage, request-history APIs, SSE, Redis, PostgreSQL, and frontend work are out of scope.
+
+### Decisions
+
+Use a 256 KiB `http.MaxBytesReader` limit and preserve raw bytes without JSON assumptions. Generate an independent random request ID; copy headers and query parameters; record a UTC receive time. Redact authorization and cookie headers before the sink. The default sink is non-retaining until request history/storage is implemented in Milestone 4. Never log or echo request bodies.
+
+### Verification
+
+- `gofmt -l ./cmd ./internal` — passed.
+- `go test ./...` — passed (`cmd/server`, `internal/api`, and `internal/webhook`).
+- `go test -race ./...` — unavailable locally: MinGW reports `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`; Ubuntu GitHub Actions provides race coverage.
+- `go vet ./...` — passed.
+- `go build ./...` — passed.
+- `git diff --check` — passed.
+- GitHub Actions on Ubuntu — formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` passed for `9268cff` and for `b36a8e8` on both [PR](https://github.com/halwaii/chromastone/actions/runs/47804052584) and [push](https://github.com/halwaii/chromastone/actions/runs/47804043728) runs. The [PR checks](https://github.com/halwaii/chromastone/pull/2/checks) track verification of the documentation follow-up.
+
+### Pending work
+
+Verify CI for the documentation follow-up before the approved squash merge. The local race-detector toolchain remains incompatible. Milestone 4 requires separate approval.
+
+### Recommended next milestone
+
+Milestone 4 — Request history and storage — after the Milestone 3 merge and separate explicit approval.

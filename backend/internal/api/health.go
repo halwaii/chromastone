@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 
@@ -29,15 +30,34 @@ func NewHandlerWithConfig(registry *webhook.Registry, config CreationRateLimitCo
 	if err != nil {
 		return nil, err
 	}
-	return NewHandlerWithRegistryAndLimiter(registry, limiter), nil
+	return NewHandlerWithDependencies(registry, limiter, discardCaptureSink()), nil
 }
 
 // NewHandlerWithRegistryAndLimiter builds the API handler with explicit dependencies.
 func NewHandlerWithRegistryAndLimiter(registry *webhook.Registry, limiter *CreationRateLimiter) http.Handler {
+	return NewHandlerWithDependencies(registry, limiter, discardCaptureSink())
+}
+
+// NewHandlerWithCaptureSink builds the API handler with a supplied request-capture sink.
+func NewHandlerWithCaptureSink(registry *webhook.Registry, sink webhook.CaptureSink) http.Handler {
+	return NewHandlerWithDependencies(registry, newDefaultCreationRateLimiter(), sink)
+}
+
+// NewHandlerWithDependencies builds the API handler with explicit registry,
+// rate-limiter, and request-capture sink dependencies.
+func NewHandlerWithDependencies(registry *webhook.Registry, limiter *CreationRateLimiter, sink webhook.CaptureSink) http.Handler {
+	if sink == nil {
+		sink = discardCaptureSink()
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", health)
 	registerEndpointRoutes(mux, registry, limiter)
+	registerWebhookCaptureRoute(mux, registry, sink)
 	return mux
+}
+
+func discardCaptureSink() webhook.CaptureSink {
+	return webhook.CaptureSinkFunc(func(context.Context, webhook.CapturedRequest) error { return nil })
 }
 
 func health(w http.ResponseWriter, r *http.Request) {

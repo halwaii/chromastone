@@ -16,4 +16,4 @@ The webhook inspector is the flagship workflow: generate an endpoint, inspect in
 
 ## Current scope
 
-Milestone 2 adds endpoint generation and management only: a secure public ID, a separate one-time management token, bounded in-memory storage, and an authenticated metadata API. Request capture, request history, SSE, the frontend, persistence, accounts, and deployment remain future milestones.
+Milestone 2 provides secure endpoint generation and management. Milestone 3 adds the public webhook receiver and parses bounded requests into capture records. Request history APIs, persistent storage, SSE, the frontend, accounts, and deployment remain future milestones.

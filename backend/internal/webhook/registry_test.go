@@ -87,6 +87,45 @@ func TestGetAuthorizedEndpoint(t *testing.T) {
 	}
 }
 
+func TestGetByIDDoesNotRequireManagementToken(t *testing.T) {
+	registry := NewRegistry(1)
+	want, _, err := registry.Create(time.Now(), time.Hour)
+	if err != nil {
+		t.Fatalf("Create() error = %v", err)
+	}
+
+	got, err := registry.GetByID(want.ID, time.Now())
+	if err != nil {
+		t.Fatalf("GetByID() error = %v", err)
+	}
+	if got != want {
+		t.Errorf("GetByID() = %#v, want %#v", got, want)
+	}
+}
+
+func TestGetByIDRejectsAtExactExpirationBoundary(t *testing.T) {
+	registry := NewRegistry(1)
+	createdAt := time.Date(2026, time.December, 7, 12, 0, 0, 0, time.UTC)
+	endpoint, _, err := registry.Create(createdAt, time.Hour)
+	if err != nil {
+		t.Fatalf("Create() error = %v", err)
+	}
+
+	if _, err := registry.GetByID(endpoint.ID, endpoint.ExpiresAt); !errors.Is(err, ErrExpired) {
+		t.Fatalf("GetByID() at expiration error = %v, want %v", err, ErrExpired)
+	}
+	if len(registry.endpoints) != 0 {
+		t.Errorf("registry entries = %d, want expired entry removed", len(registry.endpoints))
+	}
+}
+
+func TestGetByIDRejectsUnknownEndpoint(t *testing.T) {
+	registry := NewRegistry(1)
+	if _, err := registry.GetByID("unknown", time.Now()); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("GetByID() error = %v, want %v", err, ErrNotFound)
+	}
+}
+
 func TestGetAuthorizedRejectsMissingOrInvalidToken(t *testing.T) {
 	registry := NewRegistry(1)
 	endpoint, token, err := registry.Create(time.Now(), time.Hour)
