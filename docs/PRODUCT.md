@@ -16,4 +16,4 @@ The webhook inspector is the flagship workflow: generate an endpoint, inspect in
 
 ## Current scope
 
-The workspace includes the live Webhook Inspector, JSON Studio, JWT Debugger, and Encoding Toolkit. JSON Studio formats, validates, minifies, and compares JSON. JWT Debugger inspects signed JWTs and can check HMAC signatures. Encoding Toolkit converts UTF-8 text between common encodings and generates SHA-2 digests. These three utilities work locally in the browser. API Runner and accounts remain future work.
+The workspace includes the live Webhook Inspector, JSON Studio, JWT Debugger, Encoding Toolkit, and Regex Playground. JSON Studio formats, validates, minifies, and compares JSON. JWT Debugger inspects signed JWTs and can check HMAC signatures. Encoding Toolkit converts UTF-8 text and generates SHA-2 digests. Regex Playground highlights JavaScript regex matches, shows capture groups, and previews replacements. These utilities work locally in the browser. API Runner and accounts remain future work.

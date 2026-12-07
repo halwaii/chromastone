@@ -77,6 +77,16 @@ Base64 needs standard padding where required. Base64URL produces unpadded output
 
 Select **SHA-256**, **SHA-384**, or **SHA-512** to generate a lowercase hexadecimal digest using Web Crypto on HTTPS or localhost. Hashes cannot be reversed. Encoding changes representation, and encryption protects data using a key.
 
+### Regex Playground
+
+Open **Regex Playground**, enter a pattern without surrounding slashes, select flags, and choose **Run pattern**. Inspect highlighted matches, zero-based UTF-16 positions with exclusive ends, and numbered or named capture groups. Enable **Find and replace** to preview JavaScript replacement strings such as `$&`, `$1`, `$<name>`, `$$`, and the prefix and suffix tokens. **Copy results** copies the preview in replace mode or the displayed matches as newline-separated text in find mode. [JavaScript `exec()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/exec) · [Replacement syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace)
+
+The playground uses the browser's JavaScript regex engine with `g`, `i`, `m`, `s`, `u`, and `y`. Without `g`, it returns at most one match. With `y`, the first match must start at position zero, and with `gy`, later matches must start at the previous match's end, advancing after an empty match. Empty matches advance by a Unicode code point with `u` and by a UTF-16 code unit otherwise. Other regex engines can interpret the same pattern differently.
+
+The examples find common ASCII email shapes, hyphenated UUIDs, dates in YYYY-MM-DD form, and dotted IPv4 shapes. They do not establish deliverability, validate UUID version or variant bits, check calendar dates, or enforce the 0–255 IPv4 group range.
+
+Processing stays in a browser worker with a one-second timeout. The tool accepts 4 KiB of pattern text and 64 KiB each for test text and replacement, measured in UTF-8. It shows up to 1,000 matches, can omit capture values when their display budget is exhausted, and withholds previews for incomplete results or output above 256 KiB. Clipboard writes require an explicit copy action.
+
 ### Frontend verification
 
 From `frontend/`, verify the app with:
