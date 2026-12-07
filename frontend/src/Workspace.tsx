@@ -2,6 +2,7 @@ import { ChevronRight, PanelTop } from 'lucide-react'
 import { useState } from 'react'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
+import { CronBuilder } from './CronBuilder'
 import { EncodingToolkit } from './EncodingToolkit'
 import { JsonStudio } from './JsonStudio'
 import { JwtDebugger } from './JwtDebugger'
@@ -52,6 +53,9 @@ export function Workspace({ active }: { active: Tool }) {
       break
     case 'regex-playground':
       toolView = <RegexPlayground />
+      break
+    case 'cron-builder':
+      toolView = <CronBuilder />
       break
     default:
       toolView = (

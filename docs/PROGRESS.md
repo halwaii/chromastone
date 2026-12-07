@@ -292,7 +292,7 @@ Milestone 9D was approved and is implemented below.
 
 ## Milestone 9D — Regex Playground
 
-**Status:** Implemented on `feat/regex-playground`, pending external review and explicit approval to merge.
+**Status:** Complete. [PR #12](https://github.com/halwaii/chromastone/pull/12) was squash-merged to `main` at `5daf2fe` after external review.
 
 ### Decisions
 
@@ -305,6 +305,7 @@ Milestone 9D was approved and is implemented below.
 - Frontend lint, strict type checking, build, and all 30 unit tests passed locally.
 - All 11 Chromium tests passed against both Vite and Go-served production assets. Coverage includes worker timeout, cancellation, recovery, Unicode, replacement, clipboard, privacy, and the existing tools.
 - Desktop and mobile visual and automated accessibility checks passed. Go tests, vet, and build passed locally.
+- GitHub Actions passed Go, Frontend, and Production on both the branch push and final PR head `06a71f2`.
 
 ### Pending work
 
@@ -312,4 +313,28 @@ The tool follows the browser's JavaScript regex semantics. Expensive patterns ca
 
 ### Recommended next step
 
-Review the Regex Playground pull request. Milestone 9E requires separate approval.
+Milestone 9E was approved and is implemented below.
+
+## Milestone 9E — Cron Builder
+
+**Status:** Implemented on `feat/cron-builder`, pending external review and explicit approval to merge.
+
+### Decisions
+
+- Support five Unix fields, numeric and named values, wildcards, lists, ascending ranges, and steps. Follow the wildcard-origin day rule. Describe and validate expressions locally.
+- Use a same-origin worker with a two-second timeout and a search horizon of 18,300 days. UTC and browser-local preview results show up to ten executions after the current time.
+- Check browser-local previews against real instants so skipped minutes are omitted and repeated minutes appear with distinct UTC offsets.
+
+### Verification
+
+- Frontend lint, strict type checking, build, and all 36 unit tests passed locally.
+- All 13 Chromium tests passed against both Vite and Go-served production assets. Coverage includes cron syntax and calendar behavior, DST, clipboard, privacy, and existing workspace tools.
+- Desktop and mobile visual and automated accessibility checks passed. Go tests, vet, and build passed locally.
+
+### Pending work
+
+Preview behavior follows the browser's timezone data. Production schedulers may use a different daylight-saving policy. Quartz-specific fields and syntax are unsupported.
+
+### Recommended next step
+
+Review the Cron Builder pull request. Milestone 9E completes the initial utility scope.

@@ -66,6 +66,12 @@ The playground sends bounded pattern, flags, test text, and replacement to a ded
 
 The worker keeps native match offsets, advances the regex cursor after empty global matches, and stops after confirming that there are more than 1,000 matches. It caps capture data before posting results. Replacement strings are expanded using JavaScript's string replacement tokens and a bounded accumulator. This allows rejecting excessive output before allocating the full preview.
 
+## Cron Builder
+
+Cron Builder parses at most 256 characters for field validation and descriptions. It runs time previews in a dedicated same-origin worker with a two-second deadline. The page cancels the worker on input or timezone changes and navigation, and accepts messages only from the active worker. The tool has no network or storage layer.
+
+UTC previews step over calendar days and combine selected hours and minutes only on matching dates. Browser-local previews skip UTC days whose possible local calendar dates cannot match, then check real minute instants on the remaining days. This avoids constructing a local time that may be ambiguous or absent during a clock change. Preview ends at ten results or 18,300 days.
+
 ## Production boundary
 
 The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.

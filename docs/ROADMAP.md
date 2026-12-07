@@ -16,7 +16,8 @@ Milestones are completed in order and require explicit approval before starting 
    - **9A — JSON Studio (completed)** — browser-local formatting, validation, minification, and comparison.
    - **9B — JWT Debugger (completed)** — browser-local decoding, claim inspection, and optional HMAC signature verification.
    - **9C — Encoding Toolkit (completed)** — browser-local UTF-8 conversions and SHA-2 digests.
-   - **9D — Regex Playground (implemented)** — browser-local JavaScript matches, capture inspection, and replacement previews.
+   - **9D — Regex Playground (completed)** — browser-local JavaScript matches, capture inspection, and replacement previews.
+   - **9E — Cron Builder (implemented)** — visual and manual Unix cron editing with UTC and browser-local previews. This is the final utility in the initial launch scope.
 10. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements.
 11. **Secure API Runner** — execute HTTP requests with server-side request-forgery protections.
 12. **Monetization** — define and implement premium capabilities after product validation.
