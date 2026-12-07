@@ -37,14 +37,20 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	handler, err := api.NewHandlerWithConfig(webhook.NewRegistry(webhook.DefaultRegistryCapacity), rateLimitConfig)
+	limiter, err := api.NewCreationRateLimiter(rateLimitConfig)
 	if err != nil {
 		return fmt.Errorf("configure endpoint creation rate limit: %w", err)
 	}
+	historyMaxBytes, err := historyMaxBytesFromEnv()
+	if err != nil {
+		return err
+	}
+	registry := webhook.NewRegistry(webhook.DefaultRegistryCapacity)
+	history := webhook.NewHistoryStore(registry, historyMaxBytes)
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           handler,
+		Handler:           api.NewHandlerWithHistory(registry, limiter, history),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -53,6 +59,7 @@ func run() error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	go history.RunCleanup(ctx)
 
 	serverErrors := make(chan error, 1)
 	go func() {
@@ -83,6 +90,18 @@ func run() error {
 		slog.Info("HTTP server stopped")
 		return nil
 	}
+}
+
+func historyMaxBytesFromEnv() (int64, error) {
+	raw := os.Getenv("CHROMASTONE_HISTORY_MAX_BYTES")
+	if raw == "" {
+		return webhook.DefaultHistoryMaxBytes, nil
+	}
+	maxBytes, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || maxBytes <= 0 {
+		return 0, errors.New("CHROMASTONE_HISTORY_MAX_BYTES must be a positive integer")
+	}
+	return maxBytes, nil
 }
 
 func endpointCreationRateLimitConfigFromEnv() (api.CreationRateLimitConfig, error) {

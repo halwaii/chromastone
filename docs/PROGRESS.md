@@ -35,7 +35,7 @@ No additional implementation is included in this milestone. The next milestone r
 
 ### Recommended next milestone
 
-Milestone 2 — Webhook Endpoint Generation — is complete below. Milestone 3 is implemented on its feature branch. Milestone 4 requires separate approval.
+Milestone 2 — Webhook Endpoint Generation — is complete below.
 
 ## Milestone 2 — Webhook Endpoint Generation
 
@@ -69,7 +69,7 @@ Milestone 3 — HTTP request capture — is implemented. See its verification be
 
 ## Milestone 3 — HTTP Request Capture
 
-**Status:** Implemented on `feat/request-capture`. External source review passed, and the merge was approved pending documentation corrections and verification.
+**Status:** Complete. [PR #2](https://github.com/halwaii/chromastone/pull/2) was squash-merged to `main` at `f2a6b06` after external review.
 
 ### Scope
 
@@ -87,12 +87,37 @@ Use a 256 KiB `http.MaxBytesReader` limit and preserve raw bytes without JSON as
 - `go vet ./...` — passed.
 - `go build ./...` — passed.
 - `git diff --check` — passed.
-- GitHub Actions on Ubuntu — formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` passed for `9268cff` and for `b36a8e8` on both [PR](https://github.com/halwaii/chromastone/actions/runs/47804052584) and [push](https://github.com/halwaii/chromastone/actions/runs/47804043728) runs. The [PR checks](https://github.com/halwaii/chromastone/pull/2/checks) track verification of the documentation follow-up.
+- GitHub Actions on Ubuntu — formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` passed on the [final PR head](https://github.com/halwaii/chromastone/actions/runs/47806245328) before merge.
 
 ### Pending work
 
-Verify CI for the documentation follow-up before the approved squash merge. The local race-detector toolchain remains incompatible. Milestone 4 requires separate approval.
+The local Windows race-detector toolchain remains incompatible. Ubuntu CI provides race coverage.
 
 ### Recommended next milestone
 
-Milestone 4 — Request history and storage — after the Milestone 3 merge and separate explicit approval.
+Milestone 4 — Request history and storage — implemented below under separate approval.
+
+## Milestone 4 — Request History and In-Memory Storage
+
+**Status:** Implemented on `feat/request-history`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Use the existing capture sink with a mutex-protected in-memory store. Keep up to 50 captures per endpoint, with a global default of 32 MiB in estimated retained data. Use receive time for oldest-first eviction and a minute sweep to reclaim expired history.
+- Reuse management-token authorization for both history routes. Scope every lookup to one endpoint and send `Cache-Control: no-store`. Summaries omit payloads. Details encode raw bytes as Base64 and may contain sensitive bodies, custom headers, and query values.
+
+### Verification
+
+- `gofmt -w ./cmd ./internal` and `gofmt -l ./cmd ./internal` passed.
+- `go test ./...`, `go vet ./...`, and `go build ./...` passed for all backend packages.
+- `git diff --check` passed.
+- A local server smoke test passed for endpoint creation, binary webhook delivery, history listing, authorized detail retrieval, and the `no-store` response header.
+- The [feature branch's Ubuntu CI](https://github.com/halwaii/chromastone/actions?query=branch%3Afeat%2Frequest-history) tracks formatting, tests, race detection, vet, and build.
+
+### Pending work
+
+History is process-local and is cleared on restart. The retained-data budget does not measure total process memory. Offset pagination can shift as new receipts arrive or old ones are evicted. External review and explicit approval are required before merging.
+
+### Recommended next milestone
+
+Milestone 5 — Real-time SSE broadcasting — after Milestone 4 is merged and separately approved.

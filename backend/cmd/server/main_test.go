@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/halwaii/chromastone/backend/internal/api"
+	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
 
 func TestEndpointCreationRateLimitConfigFromEnvDefaults(t *testing.T) {
@@ -18,6 +19,28 @@ func TestEndpointCreationRateLimitConfigFromEnvDefaults(t *testing.T) {
 	want := api.DefaultCreationRateLimitConfig()
 	if got != want {
 		t.Errorf("config = %+v, want %+v", got, want)
+	}
+}
+
+func TestHistoryMaxBytesFromEnv(t *testing.T) {
+	for _, test := range []struct {
+		value string
+		want  int64
+	}{
+		{value: "", want: webhook.DefaultHistoryMaxBytes},
+		{value: "10000", want: 10000},
+		{value: "0"},
+		{value: "-1"},
+		{value: "32MiB"},
+		{value: "9223372036854775808"},
+	} {
+		t.Run(test.value, func(t *testing.T) {
+			t.Setenv("CHROMASTONE_HISTORY_MAX_BYTES", test.value)
+			got, err := historyMaxBytesFromEnv()
+			if (err != nil) != (test.want == 0) || got != test.want {
+				t.Fatalf("historyMaxBytesFromEnv() = %d, %v; want %d", got, err, test.want)
+			}
+		})
 	}
 }
 
