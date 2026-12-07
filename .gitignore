@@ -1,0 +1,31 @@
+# Go build and test outputs
+/backend/bin/
+/backend/build/
+/backend/dist/
+/backend/server
+/backend/*.exe
+/backend/*.test
+/backend/coverage.out
+*.test
+
+# Frontend dependency/build outputs (when introduced)
+**/node_modules/
+**/dist/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/.secrets/
+**/credentials.json
+**/secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
