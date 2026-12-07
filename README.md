@@ -22,6 +22,31 @@ Invoke-RestMethod http://localhost:8080/health
 
 Expected response: `status: ok`.
 
+## Run the frontend
+
+Keep the Go server running in its own terminal. In a second terminal, use Node.js 24 and npm from the repository root:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173` and choose **Open Workspace**. The sidebar shows the result of the real Go `GET /health` check. If you start or restart the backend after opening the workspace, use **Check backend connection** to retry.
+
+The Vite development server proxies `/health` and `/api` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. This setting is read by Vite's server configuration. Frontend API calls use relative, same-origin paths. A production host will need to route those paths to Go while serving the built frontend assets.
+
+The Webhook Inspector is an empty-state preview. The remaining tools are marked **Coming Soon**. Only the health check is connected to the UI.
+
+From `frontend/`, verify the app with:
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
 ## Generate and send a webhook request
 
 Milestone 2 provides endpoint creation and management. Milestone 3 adds the public receiver at the returned `/webhooks/{id}` path. The examples below use Git Bash and `jq`:

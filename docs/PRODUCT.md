@@ -16,4 +16,4 @@ The webhook inspector is the flagship workflow: generate an endpoint, inspect in
 
 ## Current scope
 
-Milestones 2 and 3 provide secure endpoint generation and a public receiver for bounded requests. Milestone 4 adds authenticated request history with bounded in-memory retention. Milestone 5 adds an authenticated live stream of request summaries. Persistent storage, the frontend, accounts, and deployment remain future milestones.
+Milestones 2 and 3 provide secure endpoint generation and a public receiver for bounded requests. Milestone 4 adds authenticated request history with bounded in-memory retention. Milestone 5 adds an authenticated live stream of request summaries. Milestone 6 introduces the landing page and navigable workspace. The Webhook Inspector shows an empty-state preview and checks backend health. Endpoint management in the workspace, the other tools, accounts, and deployment remain future work.
