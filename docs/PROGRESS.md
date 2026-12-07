@@ -27,12 +27,12 @@ Use the Go standard library and keep route handling isolated for in-process test
 
 ### Git setup status
 
-The project directory was not a Git repository. Git is installed and local author identity is configured. GitHub CLI (`gh`) is not installed, so authenticated account verification, remote repository creation, and push are blocked pending CLI installation and authentication.
+The public repository is [github.com/halwaii/chromastone](https://github.com/halwaii/chromastone). The Go module uses `github.com/halwaii/chromastone/backend`. The verified Milestone 1 history is published on the `main` branch.
 
 ### Pending work
 
-No additional implementation is included in this milestone. Confirm the canonical repository/module path before external publication.
+No additional implementation is included in this milestone. The next milestone requires separate explicit approval.
 
 ### Recommended next milestone
 
-Validate the JSON Studio product scope and implement its client-side workflows as a separately approved milestone. Do not start it without approval.
+Validate the JSON Studio product scope and, if approved, implement its client-side workflows as a separate milestone. No next-milestone work has started.

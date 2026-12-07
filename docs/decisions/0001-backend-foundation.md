@@ -14,5 +14,5 @@ Use Go's standard `net/http` package and `ServeMux`, isolate route handlers in `
 ## Consequences
 
 - The service has no runtime dependencies beyond Go and is easy to test in-process.
-- The current `chromastone/backend` module path is suitable for local work but must be replaced with the canonical repository path before external publication.
+- The module uses `github.com/halwaii/chromastone/backend`, matching the public repository and allowing external imports.
 - A fixed write timeout is appropriate for the health endpoint but must be revisited before adding long-lived SSE streams.

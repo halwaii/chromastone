@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"chromastone/backend/internal/api"
+	"github.com/halwaii/chromastone/backend/internal/api"
 )
 
 const defaultAddr = ":8080"

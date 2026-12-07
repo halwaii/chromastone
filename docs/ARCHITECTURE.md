@@ -11,6 +11,6 @@ The listen address is controlled by `CHROMASTONE_ADDR` and defaults to `:8080`. 
 - **Standard library HTTP stack:** avoids framework dependencies and keeps the initial service easy to understand. More routing machinery can be added only if actual requirements justify it.
 - **Separate handler package:** makes HTTP behavior testable with `httptest` without starting a network listener.
 - **Explicit server timeouts:** protects against slow or idle clients. The 30-second write timeout is appropriate for this initial synchronous endpoint; long-lived SSE connections will require revisiting it (for example, route-specific servers or a different timeout strategy) before webhook streaming is implemented.
-- **Provisional module path:** `chromastone/backend` works locally. Switch it to the canonical repository path before publishing/importing the module externally.
+- **Canonical module path:** `github.com/halwaii/chromastone/backend` matches the public repository and supports external imports.
 
 See [decisions/0001-backend-foundation.md](decisions/0001-backend-foundation.md) for the initial decision record.
