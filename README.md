@@ -69,6 +69,16 @@ For optional signature verification, explicitly select **HS256**, **HS384**, or 
 
 The debugger keeps up to 32 KiB of compact token text and 4 KiB of UTF-8 secret in page memory. It clears them when the debugger is left or the page reloads. It never contacts a token-supplied URL or sends input to Go. Copying decoded JSON is an explicit clipboard action. Encrypted JWTs and asymmetric signature verification are outside the current scope.
 
+### Encoding Toolkit
+
+Open **Encoding Toolkit** to convert UTF-8 text with Base64, Base64URL, URL component escapes, or hexadecimal. Choose **Encode** or **Decode**, then copy the result or select **Swap** to reverse the direction. The editor accepts up to 256 KiB, shows UTF-8 byte counts, and keeps input and output in page memory. Conversions run in a local worker and work with the backend stopped. Clipboard writes require an explicit copy action.
+
+Base64 needs standard padding where required. Base64URL produces unpadded output and accepts correctly padded input. Both reject whitespace and require decoded bytes to be valid UTF-8. Hexadecimal accepts pairs of digits without spaces or prefixes. URL decoding treats `+` as a literal plus.
+
+Select **SHA-256**, **SHA-384**, or **SHA-512** to generate a lowercase hexadecimal digest using Web Crypto on HTTPS or localhost. Hashes cannot be reversed. Encoding changes representation, and encryption protects data using a key.
+
+### Frontend verification
+
 From `frontend/`, verify the app with:
 
 ```sh

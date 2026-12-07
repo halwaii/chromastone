@@ -56,7 +56,7 @@ export function Landing() {
               View workspace <ArrowRight size={15} aria-hidden="true" />
             </a>
           </div>
-          <ul className="tool-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="tool-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {tools.map((tool) => (
               <li key={tool.id}>
                 <a className="tool-card" href={toolHref(tool.id)}>
