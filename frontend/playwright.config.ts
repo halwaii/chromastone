@@ -7,6 +7,7 @@ const production = process.env.PLAYWRIGHT_PRODUCTION === '1'
 
 export default defineConfig({
   testDir: './e2e',
+  workers: 1,
   use: {
     baseURL: production ? backend : frontend,
     browserName: 'chromium',

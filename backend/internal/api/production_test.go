@@ -107,7 +107,8 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 	} {
 		res := httptest.NewRecorder()
 		handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, test.path, nil))
-		if res.Code != test.code || !strings.Contains(res.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") ||
+		policy := res.Header().Get("Content-Security-Policy")
+		if res.Code != test.code || !strings.Contains(policy, "frame-ancestors 'none'") || !strings.Contains(policy, "worker-src 'self'") ||
 			res.Header().Get("X-Content-Type-Options") != "nosniff" || res.Header().Get("Referrer-Policy") != "no-referrer" {
 			t.Errorf("%s: got status %d and headers %v", test.path, res.Code, res.Header())
 		}

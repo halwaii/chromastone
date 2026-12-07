@@ -194,7 +194,7 @@ Milestone 8A — Production readiness and pre-launch hardening — implemented b
 
 ## Milestone 8A — Production Readiness and Pre-launch Hardening
 
-**Status:** Implemented on `feat/production-readiness`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #8](https://github.com/halwaii/chromastone/pull/8) was squash-merged to `main` at `4ad0c11` after external review.
 
 ### Decisions
 
@@ -206,12 +206,35 @@ Milestone 8A — Production readiness and pre-launch hardening — implemented b
 
 - Go formatting, tests, vet, and build passed locally, along with frontend lint, strict type checks, 9 unit tests, and build. All 3 Chromium regressions passed against both Vite and the Go-served frontend, including mobile layout, keyboard token reveal, and original-body copying.
 - The smoke script passed against a local Go production server using platform `PORT`. It verified static assets and headers, endpoint creation, authenticated history, redaction, and SSE delivery after the normal 30-second write timeout.
-- Docker is unavailable locally. The [production CI workflow](../.github/workflows/production.yml) builds the image and runs the same smoke script against the non-root, read-only container.
+- Docker was unavailable locally. Both Ubuntu production runs built the image and passed the smoke script against the non-root, read-only container. [Final PR checks](https://github.com/halwaii/chromastone/pull/8/checks)
 
 ### Pending work
 
-Deployment requires a host, HTTPS and HSTS, explicitly configured proxy trust if applicable, connection and resource limits at the edge, and log redaction. Run one instance because state and live streams are process-local. No external deployment or provisioning has been started.
+The project reports that the live Webhook Inspector runs on Railway. Continue to use one instance while endpoint state and live streams are process-local.
 
 ### Recommended next milestone
 
-Milestone 8B — Public MVP deployment — after Milestone 8A is reviewed, merged, and deployment is explicitly approved.
+Milestone 9A — JSON Studio — implemented below under separate approval.
+
+## Milestone 9A — JSON Studio
+
+**Status:** Implemented on `feat/json-studio`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Use a same-origin browser worker for parsing and transformation with source spans to preserve numeric precision and original token spelling. Use native textareas and bounded syntax highlighting without a new dependency.
+- Compare decoded strings and object keys, match duplicate keys by occurrence, align arrays by index, and compare numeric spellings. Show additions, removals, and modifications in paired columns.
+- Keep editor data in memory and cap input, nesting, value count, output, and diff rows. Clipboard, file import, and download are explicit user actions.
+
+### Verification
+
+- Go formatting, tests, vet, and build passed locally. Frontend lint, strict type checking, 15 unit tests, and the build passed locally.
+- Desktop and mobile Chrome visual and automated accessibility checks passed. All five browser tests passed against both Vite and the Go-served production frontend, covering clipboard, download, file import, validation, precision, diffing, and the existing Webhook Inspector.
+
+### Pending work
+
+Review and approve the PR before merging. Large documents use plain-text editing, and large comparisons show a bounded number of shortened previews.
+
+### Recommended next milestone
+
+Milestone 9B needs separate scope approval.

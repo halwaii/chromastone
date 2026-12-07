@@ -46,6 +46,10 @@ The dashboard fetches one bounded snapshot of up to 50 retained summaries when a
 
 The inspector renders captured headers, queries, and bodies as text. It formats JSON by reflowing whitespace without changing integer values or duplicate keys. The raw view and copy action preserve the original text or original Base64 for binary bodies. The frontend workflow runs lint, strict type checking, client tests, the production build, and Playwright dashboard regressions.
 
+## JSON Studio
+
+JSON Studio has no API or persistence layer. It passes bounded editor text to a same-origin Web Worker for validation, formatting, minification, and structural diffing. The parser tracks source spans and uses the original number and string tokens in formatted output. It decodes strings for comparisons and groups object keys by decoded name and occurrence. Array items align by index and numbers compare by spelling. The UI uses native textareas and a bounded React text highlight layer. Inputs, recursion, value count, formatted output, and diff rows all have caps so large inputs remain manageable. Production CSP permits the same-origin worker.
+
 ## Production boundary
 
 The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.

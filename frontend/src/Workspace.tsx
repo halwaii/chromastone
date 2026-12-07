@@ -2,6 +2,7 @@ import { ChevronRight, PanelTop } from 'lucide-react'
 import { useState } from 'react'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
+import { JsonStudio } from './JsonStudio'
 import { toolHref, tools } from './tools'
 import type { Tool } from './tools'
 import { WebhookInspector } from './WebhookInspector'
@@ -25,7 +26,7 @@ function Sidebar({ active }: { active: Tool }) {
           ))}
         </ul>
       </nav>
-      <BackendStatus />
+      {active.id !== 'json-studio' && <BackendStatus />}
     </aside>
   )
 }
@@ -56,7 +57,7 @@ export function Workspace({ active }: { active: Tool }) {
             </div>
           </div>
 
-          {isInspector ? <WebhookInspector sessions={sessions} setSessions={setSessions} /> : (
+          {isInspector ? <WebhookInspector sessions={sessions} setSessions={setSessions} /> : active.id === 'json-studio' ? <JsonStudio /> : (
             <section className="workspace-panel" aria-labelledby="workspace-panel-title">
               <div className="empty-state">
                 <span className="empty-icon tool-icon tool-icon-accent">
