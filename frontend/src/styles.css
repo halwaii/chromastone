@@ -1078,6 +1078,19 @@ textarea.json-editor-layer:focus-visible {
 .jwt-claims dd { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .jwt-claim-value { white-space: pre-wrap; }
 
+.encoding-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.encoding-actions { align-self: end; }
+
+.encoding-toolkit textarea.encoding-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 760px) {
   .jwt-structure { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jwt-verification-fields { grid-template-columns: minmax(0, 1fr); }

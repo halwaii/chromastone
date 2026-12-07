@@ -2,6 +2,7 @@ import { ChevronRight, PanelTop } from 'lucide-react'
 import { useState } from 'react'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
+import { EncodingToolkit } from './EncodingToolkit'
 import { JsonStudio } from './JsonStudio'
 import { JwtDebugger } from './JwtDebugger'
 import { toolHref, tools } from './tools'
@@ -27,14 +28,39 @@ function Sidebar({ active }: { active: Tool }) {
           ))}
         </ul>
       </nav>
-      {active.id !== 'json-studio' && active.id !== 'jwt-debugger' && <BackendStatus />}
+      {(active.id === 'webhook-inspector' || active.id === 'api-runner') && <BackendStatus />}
     </aside>
   )
 }
 
 export function Workspace({ active }: { active: Tool }) {
-  const isInspector = active.id === 'webhook-inspector'
   const [sessions, setSessions] = useState<InspectorSessions>({ entries: [], activeId: null })
+  let toolView
+  switch (active.id) {
+    case 'webhook-inspector':
+      toolView = <WebhookInspector sessions={sessions} setSessions={setSessions} />
+      break
+    case 'json-studio':
+      toolView = <JsonStudio />
+      break
+    case 'jwt-debugger':
+      toolView = <JwtDebugger />
+      break
+    case 'encoding-toolkit':
+      toolView = <EncodingToolkit />
+      break
+    default:
+      toolView = (
+        <section className="workspace-panel" aria-labelledby="workspace-panel-title">
+          <div className="empty-state">
+            <span className="empty-icon tool-icon tool-icon-accent">
+              <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+            <h2 id="workspace-panel-title">Coming Soon</h2>
+          </div>
+        </section>
+      )
+  }
 
   return (
     <div className="workspace">
@@ -58,18 +84,7 @@ export function Workspace({ active }: { active: Tool }) {
             </div>
           </div>
 
-          {isInspector ? <WebhookInspector sessions={sessions} setSessions={setSessions} />
-            : active.id === 'json-studio' ? <JsonStudio />
-              : active.id === 'jwt-debugger' ? <JwtDebugger /> : (
-            <section className="workspace-panel" aria-labelledby="workspace-panel-title">
-              <div className="empty-state">
-                <span className="empty-icon tool-icon tool-icon-accent">
-                  <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
-                </span>
-                <h2 id="workspace-panel-title">Coming Soon</h2>
-              </div>
-            </section>
-          )}
+          {toolView}
         </main>
       </div>
     </div>

@@ -1,7 +1,7 @@
-import { Braces, Fingerprint, Terminal, Webhook } from 'lucide-react'
+import { Binary, Braces, Fingerprint, Terminal, Webhook } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'api-runner'
+type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'api-runner'
 
 export interface Tool {
   id: ToolId
@@ -31,6 +31,13 @@ export const tools: Tool[] = [
     name: 'JWT Debugger',
     description: 'Decode tokens and inspect their claims.',
     icon: Fingerprint,
+    availability: 'Available',
+  },
+  {
+    id: 'encoding-toolkit',
+    name: 'Encoding Toolkit',
+    description: 'Convert text and generate SHA digests.',
+    icon: Binary,
     availability: 'Available',
   },
   {

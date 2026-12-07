@@ -56,6 +56,10 @@ The debugger reads bounded compact JWTs as strict, unpadded Base64URL and UTF-8.
 
 The optional HMAC check uses Web Crypto on the original encoded header and payload. Verification requires the explicitly chosen algorithm to match the protected header. It rejects `alg:none`, unsupported algorithms, and unsupported signing extensions. The only key material is the user-entered UTF-8 secret. The tool does not retrieve remote keys, store inputs, or act as an authentication or claim-policy validator. [JWT claims](https://www.rfc-editor.org/rfc/rfc7519.html) · [JWT best practices](https://www.rfc-editor.org/rfc/rfc8725.html)
 
+## Encoding Toolkit
+
+Encoding Toolkit runs conversions in a same-origin worker and uses native browser APIs for Base64, URL components, UTF-8, and SHA-2. The UI and worker enforce a 256 KiB UTF-8 input cap. The largest conversion expansion is percent encoding at three output bytes per input byte. Editing during processing terminates the outstanding worker so stale results cannot replace current input. The tool terminates its worker when the user leaves and keeps text in page memory. It has no API or persistent storage.
+
 ## Production boundary
 
 The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.

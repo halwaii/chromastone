@@ -242,7 +242,7 @@ Milestone 9B — JWT Debugger — implemented below under separate approval.
 
 ## Milestone 9B — JWT Debugger
 
-**Status:** Implemented on `feat/jwt-debugger`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #10](https://github.com/halwaii/chromastone/pull/10) was squash-merged to `main` at `e13ff65` after external review.
 
 ### Decisions
 
@@ -255,11 +255,36 @@ Milestone 9B — JWT Debugger — implemented below under separate approval.
 - Frontend lint, strict type checking, build, and all 20 unit tests passed. Go tests, vet, build, and `git diff --check` passed locally.
 - All seven Chromium tests passed with both Vite and the Go-served production assets. They cover JWT decoding, privacy, clipboard, optional verification, invalid input, and the existing JSON Studio and Webhook Inspector.
 - Desktop and mobile visual checks and automated accessibility checks passed in Chrome.
+- GitHub Actions passed Go, Frontend, and Production for both push and pull request on the final PR head `d3d51dd`.
 
 ### Pending work
 
-Signature verification is limited to HMAC. Encrypted tokens and application claim policy are outside this milestone. External review and explicit approval are required before merging.
+Signature verification is limited to HMAC. Encrypted tokens and application claim policy are outside this milestone.
 
 ### Recommended next milestone
 
-Milestone 9C needs separate scope approval.
+Milestone 9C was approved and is implemented below.
+
+## Milestone 9C — Encoding Toolkit
+
+**Status:** Implemented on `feat/encoding-toolkit`, pending external review and explicit approval to merge.
+
+### Decisions
+
+- Run Base64, Base64URL, URL component and hexadecimal conversions in a same-origin worker. Use native Web Crypto for SHA-256, SHA-384 and SHA-512.
+- Cap input at 256 KiB in both editor and worker. Validate alphabets, padding and UTF-8 on decode. Keep data in page memory and copy only on a user action.
+- Reuse workspace panels and native controls. The landing page and sidebar link to the tool.
+
+### Verification
+
+- Frontend lint, strict type checking, build, and all 24 unit tests passed locally.
+- All nine Chromium tests passed with both Vite and Go-served production assets. Coverage includes conversion, validation, keyboard activation, clipboard, mobile layout, privacy, and the existing workspace tools.
+- Go tests, vet, and build passed locally.
+
+### Pending work
+
+Decoding supports valid UTF-8 text. Hashing requires a secure browser context. Expanded output can exceed the input limit, which disables swapping it back into the input.
+
+### Recommended next step
+
+Review the Encoding Toolkit pull request. Milestone 9D requires separate approval.

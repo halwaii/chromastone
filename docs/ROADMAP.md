@@ -14,8 +14,9 @@ Milestones are completed in order and require explicit approval before starting 
    - **8B — Public MVP deployment** — the live Webhook Inspector is hosted on Railway.
 9. **Client-side developer utilities**
    - **9A — JSON Studio (completed)** — browser-local formatting, validation, minification, and comparison.
-   - **9B — JWT Debugger (implemented)** — browser-local decoding, claim inspection, and optional HMAC signature verification.
-   - **9C — Additional utilities** — requires separate scope approval.
+   - **9B — JWT Debugger (completed)** — browser-local decoding, claim inspection, and optional HMAC signature verification.
+   - **9C — Encoding Toolkit (implemented)** — browser-local UTF-8 conversions and SHA-2 digests.
+   - **9D — Additional utilities** — requires separate scope approval.
 10. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements.
 11. **Secure API Runner** — execute HTTP requests with server-side request-forgery protections.
 12. **Monetization** — define and implement premium capabilities after product validation.
