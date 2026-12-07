@@ -4,6 +4,12 @@
 
 The backend is a Go modular monolith using the standard `net/http` server and router. The executable is in `backend/cmd/server`; HTTP route handling begins in `backend/internal/api`. The health route is deliberately small and has no database, cache, or other service dependencies.
 
+## Webhook endpoint generation
+
+`backend/internal/webhook` owns the endpoint model and a bounded in-memory registry. Endpoint IDs are generated from 16 cryptographically random bytes; each endpoint also receives an independent 32-byte management token. Only a SHA-256 hash of the token is retained, and authorization compares fixed-size hashes in constant time. The token is returned only during `POST /api/endpoints`; management reads use `Authorization: Bearer …`.
+
+Endpoints expire after 24 hours. The registry caps active entries at 10,000 and removes expired entries when creating endpoints or when an expired endpoint is accessed. A full registry returns `503 Service Unavailable`. The metadata API is live, but the returned `/webhooks/{id}` path is reserved for the request-capture milestone and does not receive requests yet. Registry state and token hashes are process-local and are lost on restart.
+
 The listen address is controlled by `CHROMASTONE_ADDR` and defaults to `:8080`. The server sets read-header, read, write, and idle timeouts and handles interrupt/termination signals with a bounded graceful-shutdown period. Logs use `log/slog`'s JSON handler for structured output.
 
 ## Decisions and trade-offs
@@ -12,5 +18,7 @@ The listen address is controlled by `CHROMASTONE_ADDR` and defaults to `:8080`. 
 - **Separate handler package:** makes HTTP behavior testable with `httptest` without starting a network listener.
 - **Explicit server timeouts:** protects against slow or idle clients. The 30-second write timeout is appropriate for this initial synchronous endpoint; long-lived SSE connections will require revisiting it (for example, route-specific servers or a different timeout strategy) before webhook streaming is implemented.
 - **Canonical module path:** `github.com/halwaii/chromastone/backend` matches the public repository and supports external imports.
+- **Bounded in-memory registry:** avoids adding persistence before requirements are known; capacity bounds memory, expiry cleanup reclaims stale entries, and restart loss is accepted for this milestone.
+- **Separate endpoint ID and management token:** IDs identify webhook paths but do not grant management access. High-entropy tokens are returned once and stored only as hashes.
 
 See [decisions/0001-backend-foundation.md](decisions/0001-backend-foundation.md) for the initial decision record.

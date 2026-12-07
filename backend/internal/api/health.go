@@ -3,6 +3,8 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
 
 type healthResponse struct {
@@ -11,8 +13,15 @@ type healthResponse struct {
 
 // NewHandler returns the HTTP handler for the public API routes.
 func NewHandler() http.Handler {
+	return NewHandlerWithRegistry(webhook.NewRegistry(webhook.DefaultRegistryCapacity))
+}
+
+// NewHandlerWithRegistry builds the API handler with a supplied endpoint registry.
+// It is primarily useful for deterministic tests and custom in-process limits.
+func NewHandlerWithRegistry(registry *webhook.Registry) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", health)
+	registerEndpointRoutes(mux, registry)
 	return mux
 }
 

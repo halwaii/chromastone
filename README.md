@@ -22,6 +22,22 @@ Invoke-RestMethod http://localhost:8080/health
 
 Expected response: `status: ok`.
 
+## Generate a webhook endpoint
+
+Milestone 2 provides endpoint creation and management. The relative `/webhooks/{id}` path is returned for the later request-capture milestone; it does not accept webhook requests yet. The examples below use Git Bash and `jq`:
+
+```bash
+created=$(curl -fsS -X POST http://localhost:8080/api/endpoints)
+printf '%s\n' "$created" | jq .
+
+endpoint_id=$(printf '%s' "$created" | jq -r '.endpoint.id')
+management_token=$(printf '%s' "$created" | jq -r '.management_token')
+curl -fsS -H "Authorization: Bearer $management_token" \
+	"http://localhost:8080/api/endpoints/$endpoint_id" | jq .
+```
+
+The management token is disclosed only in the creation response. Keep it private and do not save it in source control or logs.
+
 ## Verify the backend
 
 From `backend/`:
