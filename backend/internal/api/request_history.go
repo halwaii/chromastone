@@ -14,21 +14,7 @@ type requestHistoryResponse struct {
 }
 
 func registerHistoryRoutes(mux *http.ServeMux, registry *webhook.Registry, history *webhook.HistoryStore) {
-	authorizedGET := func(handler func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
-		return func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Cache-Control", "no-store")
-			if r.Method != http.MethodGet {
-				w.Header().Set("Allow", http.MethodGet)
-				writeAPIError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
-				return
-			}
-			if endpoint, ok := authorizeEndpoint(w, r, registry); ok {
-				handler(w, r, endpoint.ID)
-			}
-		}
-	}
-
-	mux.HandleFunc("/api/endpoints/{id}/requests", authorizedGET(func(w http.ResponseWriter, r *http.Request, endpointID string) {
+	mux.HandleFunc("/api/endpoints/{id}/requests", authorizedEndpointGET(registry, func(w http.ResponseWriter, r *http.Request, endpoint webhook.Endpoint) {
 		query, err := url.ParseQuery(r.URL.RawQuery)
 		limit, validLimit := historyPageValue(query["limit"], 20, 1)
 		offset, validOffset := historyPageValue(query["offset"], 0, 0)
@@ -37,7 +23,7 @@ func registerHistoryRoutes(mux *http.ServeMux, registry *webhook.Registry, histo
 			return
 		}
 
-		requests, hasMore := history.List(endpointID, offset, limit)
+		requests, hasMore := history.List(endpoint.ID, offset, limit)
 		response := requestHistoryResponse{Requests: requests}
 		if hasMore {
 			next := offset + len(requests)
@@ -46,8 +32,8 @@ func registerHistoryRoutes(mux *http.ServeMux, registry *webhook.Registry, histo
 		writeJSON(w, http.StatusOK, response)
 	}))
 
-	mux.HandleFunc("/api/endpoints/{id}/requests/{requestId}", authorizedGET(func(w http.ResponseWriter, r *http.Request, endpointID string) {
-		request, found := history.Get(endpointID, r.PathValue("requestId"))
+	mux.HandleFunc("/api/endpoints/{id}/requests/{requestId}", authorizedEndpointGET(registry, func(w http.ResponseWriter, r *http.Request, endpoint webhook.Endpoint) {
+		request, found := history.Get(endpoint.ID, r.PathValue("requestId"))
 		if !found {
 			writeAPIError(w, http.StatusNotFound, "request_not_found", "request not found")
 			return

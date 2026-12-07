@@ -28,11 +28,19 @@ A mutex protects the store's indexes and accounting. Each endpoint keeps a bound
 
 The list and detail handlers authorize with the existing management token before reading the endpoint's records. Unknown or evicted request IDs return `404`, including IDs that belong to a different endpoint. History responses use `Cache-Control: no-store`. List responses contain summaries only. Detail responses encode `raw_body` as standard Base64 in JSON for lossless binary retrieval. Both endpoints and their history are process-local and are lost on restart.
 
+## Live webhook events
+
+`GET /api/endpoints/{id}/events` checks the management bearer token before subscribing. It sends `text/event-stream` with `Cache-Control: no-store`, flushes each frame, and sends a heartbeat comment every 15 seconds. The payload is the same summary as the history list. The store publishes after a capture enters both retention indexes, so rejected captures and deliveries outside the retained window emit no event.
+
+The process-local broadcaster keys subscriber groups by endpoint identity and lifetime. It caps streams at eight per endpoint and 256 per process. It tries each 16-entry channel without waiting for the listener, signals a slow stream to exit when its queue fills, and retains that connection's slot until the handler exits. The handler also exits on request context cancellation or endpoint expiry. Shutdown closes the broadcaster before draining the HTTP server, preventing new subscriptions during the drain.
+
+Streaming is best-effort without replay. Clients open a new authenticated stream after a disconnect, then refresh retained history and reconcile by request ID. The future frontend needs fetch-based SSE streaming to set the authorization header. Credentials belong in the bearer header.
+
 ## Decisions and trade-offs
 
 - **Standard library HTTP stack:** avoids framework dependencies and keeps the initial service easy to understand. More routing machinery can be added only if actual requirements justify it.
 - **Separate handler package:** makes HTTP behavior testable with `httptest` without starting a network listener.
-- **Explicit server timeouts:** protects against slow or idle clients. The 30-second write timeout is appropriate for this initial synchronous endpoint; long-lived SSE connections will require revisiting it (for example, route-specific servers or a different timeout strategy) before webhook streaming is implemented.
+- **Explicit server timeouts:** normal responses keep the server's 30-second write timeout. The authenticated SSE handler uses `http.ResponseController` to replace that absolute deadline with a five-second write-and-flush deadline per frame, capped at endpoint expiry. Idle periods between frames have no write deadline. A short deadline bounds final response framing when the handler exits.
 - **Canonical module path:** `github.com/halwaii/chromastone/backend` matches the public repository and supports external imports.
 - **Bounded in-memory registry:** avoids adding persistence before requirements are known; capacity bounds memory, expiry cleanup reclaims stale entries, and restart loss is accepted for this milestone.
 - **Separate endpoint ID and management token:** IDs identify webhook paths but do not grant management access. High-entropy tokens are returned once and stored only as hashes.

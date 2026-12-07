@@ -99,7 +99,7 @@ Milestone 4 — Request history and storage — implemented below under separate
 
 ## Milestone 4 — Request History and In-Memory Storage
 
-**Status:** Implemented on `feat/request-history`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #3](https://github.com/halwaii/chromastone/pull/3) was squash-merged to `main` at `e55ea2c` after external review.
 
 ### Decisions
 
@@ -116,8 +116,32 @@ Milestone 4 — Request history and storage — implemented below under separate
 
 ### Pending work
 
-History is process-local and is cleared on restart. The retained-data budget does not measure total process memory. Offset pagination can shift as new receipts arrive or old ones are evicted. External review and explicit approval are required before merging.
+History is process-local and is cleared on restart. The retained-data budget does not measure total process memory. Offset pagination can shift as new receipts arrive or old ones are evicted.
 
 ### Recommended next milestone
 
-Milestone 5 — Real-time SSE broadcasting — after Milestone 4 is merged and separately approved.
+Milestone 5 — Real-time SSE broadcasting — implemented below under separate approval.
+
+## Milestone 5 — Real-Time SSE Broadcasting
+
+**Status:** Implemented on `feat/sse-broadcasting`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Broadcast metadata summaries only after the history store retains a capture. Keep streams scoped to one authorized endpoint lifetime and use bounded subscriber channels with nonblocking sends. End slow streams and release their slots when the handler exits.
+- Keep the normal server write timeout at 30 seconds. Apply five-second per-frame write deadlines only to SSE and send a heartbeat every 15 seconds. End streams on client cancellation, expiry, or shutdown.
+- Treat events as live notifications. On reconnect, refresh retained history and deduplicate by request ID. The future frontend should use fetch-based SSE to send the bearer header.
+
+### Verification
+
+- `gofmt -w ./cmd ./internal`, the read-only formatting check, `go test ./...`, `go vet ./...`, `go build ./...`, and `git diff --check` passed locally.
+- HTTP/1.1 and HTTP/2 tests verified that SSE outlives the ordinary write timeout. A production server smoke test received two heartbeats and a retained webhook event after the real 30-second timeout.
+- The [feature branch's Ubuntu CI](https://github.com/halwaii/chromastone/actions?query=branch%3Afeat%2Fsse-broadcasting) tracks formatting, tests, race detection, vet, and build.
+
+### Pending work
+
+Streams are process-local and support no replay. Missed events can be recovered only while the corresponding history is retained. External review and explicit approval are required before merging.
+
+### Recommended next milestone
+
+Milestone 6 — Frontend foundation — after Milestone 5 is merged and separately approved.

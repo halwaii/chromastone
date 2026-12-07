@@ -51,6 +51,17 @@ func NewHandlerWithDependencies(registry *webhook.Registry, limiter *CreationRat
 
 // NewHandlerWithHistory wires capture and authenticated history to the same store.
 func NewHandlerWithHistory(registry *webhook.Registry, limiter *CreationRateLimiter, history *webhook.HistoryStore) http.Handler {
+	return newHistoryMux(registry, limiter, history)
+}
+
+// NewHandlerWithEvents adds live streams to the capture and history API.
+func NewHandlerWithEvents(registry *webhook.Registry, limiter *CreationRateLimiter, history *webhook.HistoryStore, events *webhook.Broadcaster) http.Handler {
+	mux := newHistoryMux(registry, limiter, history)
+	registerEventRoute(mux, registry, events, streamHeartbeat)
+	return mux
+}
+
+func newHistoryMux(registry *webhook.Registry, limiter *CreationRateLimiter, history *webhook.HistoryStore) *http.ServeMux {
 	mux := newMux(registry, limiter, history)
 	registerHistoryRoutes(mux, registry, history)
 	return mux

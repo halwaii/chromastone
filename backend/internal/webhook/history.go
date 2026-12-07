@@ -36,6 +36,7 @@ type RequestSummary struct {
 type HistoryStore struct {
 	mu         sync.RWMutex
 	registry   *Registry
+	events     *Broadcaster
 	now        func() time.Time
 	maxBytes   int64
 	usedBytes  int64
@@ -57,8 +58,13 @@ type historyRecord struct {
 }
 
 func NewHistoryStore(registry *Registry, maxBytes int64) *HistoryStore {
+	return NewHistoryStoreWithEvents(registry, maxBytes, nil)
+}
+
+func NewHistoryStoreWithEvents(registry *Registry, maxBytes int64, events *Broadcaster) *HistoryStore {
 	return &HistoryStore{
 		registry:   registry,
+		events:     events,
 		now:        time.Now,
 		maxBytes:   maxBytes,
 		byEndpoint: make(map[string]*endpointHistory),
@@ -112,6 +118,9 @@ func (s *HistoryStore) Capture(_ context.Context, request CapturedRequest) error
 	bucket.records = slices.Insert(bucket.records, position, record)
 	heap.Push(&s.oldest, record)
 	s.usedBytes += size
+	if s.events != nil {
+		s.events.publish(endpoint, record.request.summary())
+	}
 	return nil
 }
 
@@ -127,11 +136,7 @@ func (s *HistoryStore) List(endpointID string, offset, limit int) ([]RequestSumm
 	end := offset + min(limit, len(bucket.records)-offset)
 	summaries := make([]RequestSummary, 0, end-offset)
 	for _, record := range bucket.records[offset:end] {
-		request := record.request
-		summaries = append(summaries, RequestSummary{
-			ID: request.ID, Method: request.Method, ReceivedAt: request.ReceivedAt,
-			BodySizeBytes: len(request.RawBody),
-		})
+		summaries = append(summaries, record.request.summary())
 	}
 	return summaries, end < len(bucket.records)
 }

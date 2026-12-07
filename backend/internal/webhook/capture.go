@@ -25,6 +25,12 @@ type CapturedRequest struct {
 	ReceivedAt time.Time   `json:"received_at"`
 }
 
+func (r CapturedRequest) summary() RequestSummary {
+	return RequestSummary{
+		ID: r.ID, Method: r.Method, ReceivedAt: r.ReceivedAt, BodySizeBytes: len(r.RawBody),
+	}
+}
+
 // NewCapturedRequest assigns an unguessable request ID and copies request data
 // so a sink can retain the record independently of the live HTTP request.
 func NewCapturedRequest(endpointID, method string, headers http.Header, query url.Values, body []byte, receivedAt time.Time) (CapturedRequest, error) {

@@ -46,11 +46,13 @@ func run() error {
 		return err
 	}
 	registry := webhook.NewRegistry(webhook.DefaultRegistryCapacity)
-	history := webhook.NewHistoryStore(registry, historyMaxBytes)
+	events := webhook.NewBroadcaster()
+	defer events.Close()
+	history := webhook.NewHistoryStoreWithEvents(registry, historyMaxBytes, events)
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           api.NewHandlerWithHistory(registry, limiter, history),
+		Handler:           api.NewHandlerWithEvents(registry, limiter, history, events),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -75,6 +77,7 @@ func run() error {
 		return fmt.Errorf("serve HTTP: %w", err)
 	case <-ctx.Done():
 		slog.Info("shutdown signal received")
+		events.Close()
 
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
