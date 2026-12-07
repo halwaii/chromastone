@@ -104,6 +104,20 @@ func authorizeEndpoint(w http.ResponseWriter, r *http.Request, registry *webhook
 	return webhook.Endpoint{}, false
 }
 
+func authorizedEndpointGET(registry *webhook.Registry, handler func(http.ResponseWriter, *http.Request, webhook.Endpoint)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", http.MethodGet)
+			writeAPIError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+			return
+		}
+		if endpoint, ok := authorizeEndpoint(w, r, registry); ok {
+			handler(w, r, endpoint)
+		}
+	}
+}
+
 func endpointMetadataFor(endpoint webhook.Endpoint) endpointMetadata {
 	return endpointMetadata{
 		ID:          endpoint.ID,

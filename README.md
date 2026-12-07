@@ -67,6 +67,25 @@ The detail route returns the capture, including headers, query parameters, and `
 
 The server retains up to 50 captures per endpoint under a shared retained-data budget of 32 MiB. Set `CHROMASTONE_HISTORY_MAX_BYTES` to a positive integer number of bytes to change it. The server evicts the oldest receipts to enforce both limits. A record that exceeds the whole budget returns `503`. An out-of-order receipt can be accepted and immediately fall outside the retained window. Expired endpoints lose access immediately, with stored data reclaimed on a once-per-minute sweep. Restarting the server clears history.
 
+## Stream live webhook events
+
+Using the endpoint and token created above, open the stream in Git Bash:
+
+```bash
+curl -fsS -N -H "Authorization: Bearer $management_token" \
+  "http://localhost:8080/api/endpoints/$endpoint_id/events"
+```
+
+Send a webhook to that endpoint from another terminal using its ID. The public webhook receiver requires only the endpoint ID:
+
+```bash
+curl -fsS --data-binary 'hello SSE' "http://localhost:8080/webhooks/<endpoint_id>"
+```
+
+The stream emits `event: request` with the same JSON summary as the history list after a capture is retained. A heartbeat comment arrives every 15 seconds. Each endpoint can have up to eight streams, with 256 streams per process and 16 queued events per stream. The API returns `429` with `Retry-After` when all applicable slots are occupied. A stream closes on client disconnect, endpoint expiration, server shutdown, or when its queue fills.
+
+Live events are best-effort. There is no replay or `Last-Event-ID` resumption. After a dropped connection, reconnect with the bearer header and a backoff, respecting `Retry-After` if present. Once reconnected, fetch the retained history from `GET /api/endpoints/{id}/requests`, buffer incoming live events during that fetch, and deduplicate the combined results by request ID. Older events may already have been evicted. The future frontend should use a fetch-based SSE reader so it can set the `Authorization` header. Keep credentials out of URLs.
+
 ## Verify the backend
 
 From `backend/`:
