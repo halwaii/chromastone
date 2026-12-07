@@ -1,7 +1,7 @@
-import { Binary, Braces, Fingerprint, Regex, Terminal, Webhook } from 'lucide-react'
+import { Binary, Braces, CalendarClock, Fingerprint, Regex, Terminal, Webhook } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'regex-playground' | 'api-runner'
+type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'regex-playground' | 'cron-builder' | 'api-runner'
 
 export interface Tool {
   id: ToolId
@@ -45,6 +45,13 @@ export const tools: Tool[] = [
     name: 'Regex Playground',
     description: 'Test patterns, inspect matches, and preview replacements.',
     icon: Regex,
+    availability: 'Available',
+  },
+  {
+    id: 'cron-builder',
+    name: 'Cron Builder',
+    description: 'Build cron expressions and preview upcoming runs.',
+    icon: CalendarClock,
     availability: 'Available',
   },
   {

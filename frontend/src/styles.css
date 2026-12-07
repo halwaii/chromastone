@@ -1174,6 +1174,93 @@ textarea.json-editor-layer:focus-visible {
 .regex-captures dt { color: var(--color-violet-ink); }
 .regex-error { overflow-wrap: anywhere; }
 
+.cron-controls, .cron-preview-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.cron-controls { gap: 16px; }
+
+.cron-mode-row, .cron-expression-row, .cron-zone-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cron-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px;
+}
+
+.cron-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 9px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: #100f13;
+}
+
+.cron-field label { margin-bottom: 0; }
+.cron-field select { font-size: 0.8rem; }
+.cron-token, .cron-times { font-family: var(--font-mono); }
+
+.cron-expression {
+  flex: 1 1 15rem;
+  min-width: 0;
+  resize: vertical;
+  color: var(--color-violet-ink);
+}
+
+#cron-syntax, .cron-description { margin-top: 7px; }
+#cron-validation { margin-top: 8px; }
+.cron-description { font-size: 0.88rem; overflow-wrap: anywhere; }
+
+.cron-zone-options { justify-content: flex-start; }
+
+.cron-zone-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.cron-zone-options input { accent-color: var(--color-violet-ink); }
+
+.cron-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 7px;
+  font-size: 0.81rem;
+}
+
+.cron-times li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.cron-times li > span { color: var(--color-violet-ink); }
+
+.cron-guide { padding: 12px 14px; }
+.cron-guide summary { cursor: pointer; font-size: 0.87rem; font-weight: 620; }
+.cron-guide dl { margin-block: 10px; font-size: 0.83rem; }
+.cron-guide dl > div { display: grid; grid-template-columns: minmax(6rem, 0.25fr) minmax(0, 1fr); gap: 8px; padding: 5px 0; }
+.cron-guide dd { color: var(--color-muted); }
+
 @media (max-width: 760px) {
   .jwt-structure { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jwt-verification-fields { grid-template-columns: minmax(0, 1fr); }

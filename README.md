@@ -87,6 +87,14 @@ The examples find common ASCII email shapes, hyphenated UUIDs, dates in YYYY-MM-
 
 Processing stays in a browser worker with a one-second timeout. The tool accepts 4 KiB of pattern text and 64 KiB each for test text and replacement, measured in UTF-8. It shows up to 1,000 matches, can omit capture values when their display budget is exhausted, and withholds previews for incomplete results or output above 256 KiB. Clipboard writes require an explicit copy action.
 
+### Cron Builder
+
+Open **Cron Builder** to edit a schedule visually, enter a five-field expression, or start from a preset. The fields are minute (0–59), hour (0–23), day of month (1–31), month (1–12), and day of week (0–7). Sunday is both 0 and 7. Month and weekday names use case-insensitive three-letter abbreviations. Use `*` for all values, commas for lists, ascending hyphenated ranges, and slash steps on wildcards or ranges. Steps start at the first value of the wildcard or range and must be positive and within the field width. Wildcards mixed into lists, wrapping ranges, macros, Quartz modifiers, seconds, and year fields are unsupported. [Unix crontab syntax](https://man7.org/linux/man-pages/man5/crontab.5.html)
+
+When day of month and day of week are both explicit, either day field can match. When either starts with `*`, including a step such as `*/2`, both fields must match. Minute, hour, and month must always match. Real calendar dates govern month lengths and leap years.
+
+**Preview schedule** shows up to ten executions strictly after the current time, in UTC or the browser's timezone. In local time, missing wall-clock minutes are skipped and repeated minutes are shown at both offsets. A deployed scheduler may apply its own DST policy. The preview searches 18,300 days and has a two-second worker deadline. Expressions are limited to 256 ASCII characters. Processing stays in the current browser view.
+
 ### Frontend verification
 
 From `frontend/`, verify the app with:
