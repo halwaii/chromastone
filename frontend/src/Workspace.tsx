@@ -1,8 +1,11 @@
-import { ArrowUpRight, ChevronRight, PanelTop } from 'lucide-react'
+import { ChevronRight, PanelTop } from 'lucide-react'
+import { useState } from 'react'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
 import { toolHref, tools } from './tools'
 import type { Tool } from './tools'
+import { WebhookInspector } from './WebhookInspector'
+import type { InspectorSessions } from './WebhookInspector'
 
 function Sidebar({ active }: { active: Tool }) {
   return (
@@ -29,6 +32,7 @@ function Sidebar({ active }: { active: Tool }) {
 
 export function Workspace({ active }: { active: Tool }) {
   const isInspector = active.id === 'webhook-inspector'
+  const [sessions, setSessions] = useState<InspectorSessions>({ entries: [], activeId: null })
 
   return (
     <div className="workspace">
@@ -52,28 +56,16 @@ export function Workspace({ active }: { active: Tool }) {
             </div>
           </div>
 
-          <section className="workspace-panel" aria-labelledby="workspace-panel-title">
-            {isInspector && (
-              <div className="panel-heading flex flex-wrap items-center justify-between gap-3">
-                <span>Endpoints</span>
-                <span className="availability availability-preview">Preview</span>
+          {isInspector ? <WebhookInspector sessions={sessions} setSessions={setSessions} /> : (
+            <section className="workspace-panel" aria-labelledby="workspace-panel-title">
+              <div className="empty-state">
+                <span className="empty-icon tool-icon tool-icon-accent">
+                  <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <h2 id="workspace-panel-title">Coming Soon</h2>
               </div>
-            )}
-            <div className="empty-state">
-              <span className="empty-icon tool-icon tool-icon-accent">
-                <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <h2 id="workspace-panel-title">{isInspector ? 'No endpoints connected' : 'Coming Soon'}</h2>
-              {isInspector && (
-                <>
-                  <p>Endpoint creation and request inspection will be available in the next milestone.</p>
-                  <a className="button button-outline" href="https://github.com/halwaii/chromastone#generate-and-send-a-webhook-request">
-                    Backend setup guide <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
-                </>
-              )}
-            </div>
-          </section>
+            </section>
+          )}
         </main>
       </div>
     </div>

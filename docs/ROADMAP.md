@@ -7,8 +7,8 @@ Milestones are completed in order and require explicit approval before starting 
 3. **HTTP request capture (completed)** — receive and safely capture requests sent to generated webhook paths.
 4. **Request history and storage (completed)** — retain bounded history in memory and expose authenticated summary and detail APIs.
 5. **Real-time SSE broadcasting (completed)** — stream retained request summaries to authenticated clients.
-6. **Frontend foundation (implemented)** — landing, workspace navigation, and typed client with backend health verification.
-7. **Live webhook inspector dashboard** — connect the dashboard to endpoint management, request history, and live events.
+6. **Frontend foundation (completed)** — landing, workspace navigation, and typed client with backend health verification.
+7. **Live webhook inspector dashboard (implemented)** — connect the dashboard to endpoint management, request inspection, and reconciling live updates.
 8. **Security review and public MVP deployment** — review the complete MVP and prepare its public deployment.
 9. **Client-side developer utilities** — add JSON and other browser-local developer tools after the webhook inspector.
 10. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements.

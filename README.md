@@ -32,11 +32,11 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` and choose **Open Workspace**. The sidebar shows the result of the real Go `GET /health` check. If you start or restart the backend after opening the workspace, use **Check backend connection** to retry.
+Open `http://localhost:5173` and choose **Open Workspace**. Use **Create endpoint** or **Connect existing** with an endpoint ID and management token. Copy the webhook URL, send a request to it, and select the captured request to inspect its body, headers, or query parameters. The sidebar shows the Go health check. Use **Check backend connection** if you start or restart Go after opening the workspace.
 
-The Vite development server proxies `/health` and `/api` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. This setting is read by Vite's server configuration. Frontend API calls use relative, same-origin paths. A production host will need to route those paths to Go while serving the built frontend assets.
+The Vite development server proxies `/health`, `/api`, and `/webhooks/` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. A production host will need to route those same-origin paths to Go and allow unbuffered streaming on the events route. A webhook URL copied from a local Vite server is reachable only from machines that can reach that server.
 
-The Webhook Inspector is an empty-state preview. The remaining tools are marked **Coming Soon**. Only the health check is connected to the UI.
+The inspector keeps endpoint credentials in workspace memory until you reload or leave the workspace. **Forget locally** removes that connection without revoking the backend endpoint. To reconnect an endpoint after a reload, you need its original management token. The dashboard does not expose tokens created in the UI for later reuse. The remaining tools are marked **Coming Soon**.
 
 From `frontend/`, verify the app with:
 
@@ -46,6 +46,8 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+To run the dashboard browser tests, use `npx playwright install chromium` once, then `npm run test:e2e`. The tests start isolated Go and Vite servers. The browser tests use ports 15174 and 18082.
 
 ## Generate and send a webhook request
 
@@ -109,7 +111,7 @@ curl -fsS --data-binary 'hello SSE' "http://localhost:8080/webhooks/<endpoint_id
 
 The stream emits `event: request` with the same JSON summary as the history list after a capture is retained. A heartbeat comment arrives every 15 seconds. Each endpoint can have up to eight streams, with 256 streams per process and 16 queued events per stream. The API returns `429` with `Retry-After` when all applicable slots are occupied. A stream closes on client disconnect, endpoint expiration, server shutdown, or when its queue fills.
 
-Live events are best-effort. There is no replay or `Last-Event-ID` resumption. After a dropped connection, reconnect with the bearer header and a backoff, respecting `Retry-After` if present. Once reconnected, fetch the retained history from `GET /api/endpoints/{id}/requests`, buffer incoming live events during that fetch, and deduplicate the combined results by request ID. Older events may already have been evicted. The future frontend should use a fetch-based SSE reader so it can set the `Authorization` header. Keep credentials out of URLs.
+Live events are best-effort. The dashboard opens a fetch-based stream with the bearer header, reconnects with backoff, and refreshes history after each connection. It combines the retained snapshot with events received during that fetch and deduplicates by request ID. The stream provides no replay, so requests can be recovered only while the backend retains them. Credentials stay out of URLs.
 
 ## Verify the backend
 

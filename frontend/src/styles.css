@@ -591,7 +591,7 @@ main:focus {
   outline-offset: 5px;
 }
 
-.empty-state h2 {
+.empty-state h2, .empty-state h3 {
   font-size: 1.15rem;
   font-weight: 630;
   letter-spacing: -0.025em;
@@ -607,6 +607,206 @@ main:focus {
 
 .empty-state .button {
   margin-top: 17px;
+}
+
+.inspector-stack, .inspector-history, .endpoint-controls {
+  display: grid;
+  gap: 14px;
+}
+
+.inspector-history {
+  align-items: start;
+}
+
+.inspector-history-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.inspector-panel-content {
+  min-width: 0;
+  padding: 16px 17px;
+}
+
+.inspector-note, .inspector-message {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.inspector-message .button {
+  margin-top: 10px;
+}
+
+.inspector-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #d6cedf;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.inspector-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #40394b;
+  border-radius: 6px;
+  background: #100f13;
+  padding: 7px 9px;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.endpoint-select, .webhook-url {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.endpoint-select select, .webhook-url input {
+  flex: 1 1 220px;
+}
+
+.endpoint-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.endpoint-feedback, .history-notice {
+  border-bottom: 1px solid var(--color-line);
+  background: #1c1824;
+  color: #dfd5ea;
+  font-size: 0.85rem;
+}
+
+.history-notice, .history-pagination {
+  padding: 9px 15px;
+}
+
+.endpoint-controls .inspector-note[role="status"] {
+  margin-top: 4px;
+}
+
+.button:not(:disabled), .request-row {
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+}
+
+.stream-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.stream-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a298ad;
+}
+
+.stream-live > span { background: #88d6a5; }
+.stream-reconnecting > span { background: #dcc08b; }
+.stream-stopped > span { background: #e9a695; }
+
+.inspector-empty { min-height: 170px; }
+.inspector-empty h3 { margin-top: 10px; }
+
+.request-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 84px) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.request-row:focus-visible, .detail-view:focus-visible {
+  outline-offset: -3px;
+}
+
+.request-row:hover, .request-row[aria-pressed="true"], .detail-view[aria-pressed="true"] {
+  background: #251e30;
+}
+
+.method-label {
+  overflow: hidden;
+  color: #d2b7ff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.request-row time, .request-size {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+}
+
+.request-arrow { color: #a398ae; }
+.request-detail { min-width: 0; }
+
+.detail-identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.detail-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 12px;
+}
+
+.detail-view {
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.request-body, .request-fields {
+  max-height: min(48vh, 520px);
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: #100f13;
+  padding: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.request-body { white-space: pre-wrap; }
+.body-format { margin-bottom: 5px; }
+.request-fields > div + div { margin-top: 8px; }
+.request-fields dt { color: #d2b7ff; }
+.request-fields dd { color: var(--color-muted); white-space: pre-wrap; }
+
+@media (max-width: 1030px) {
+  .inspector-history-split, .endpoint-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .endpoint-form .button { justify-self: start; }
 }
 
 @media (max-width: 800px) {

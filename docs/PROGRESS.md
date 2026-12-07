@@ -148,7 +148,7 @@ Milestone 6 — Frontend foundation — implemented below under separate approva
 
 ## Milestone 6 — Frontend Foundation
 
-**Status:** Implemented on `feat/frontend-foundation`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #5](https://github.com/halwaii/chromastone/pull/5) was squash-merged to `main` at `e47850d` after external review.
 
 ### Decisions
 
@@ -159,12 +159,35 @@ Milestone 6 — Frontend foundation — implemented below under separate approva
 
 - `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` passed locally. Client tests cover health validation, Go errors, and bearer headers.
 - Desktop and mobile Chrome checks passed for workspace navigation, browser history, keyboard skip navigation, layout overflow, and automated accessibility checks. With the Go server stopped, the workspace reported it unavailable. After startup, retry confirmed `GET /health` through Vite. Endpoint creation and metadata requests also passed through the proxy in the local smoke test.
-- `git diff --check` passed. The [branch's GitHub Actions runs](https://github.com/halwaii/chromastone/actions?query=branch%3Afeat%2Ffrontend-foundation) track locked npm install, lint, type checking, client tests, production build, and the existing Go checks.
+- `git diff --check` passed. [Frontend CI](https://github.com/halwaii/chromastone/actions/runs/47814773568) and [Go CI](https://github.com/halwaii/chromastone/actions/runs/47814773579) passed on the final PR head.
 
 ### Pending work
 
-Webhook endpoint management, history, and live streaming still need to be wired into the workspace. The utility pages are placeholders. External review and explicit approval are required before merging.
+The utility pages remain placeholders. Milestone 7 connects webhook management, history, and live streaming.
 
 ### Recommended next milestone
 
-Milestone 7 — Live webhook inspector dashboard — after Milestone 6 is merged and separately approved.
+Milestone 7 — Live webhook inspector dashboard — implemented below under separate approval.
+
+## Milestone 7 — Live Webhook Inspector Dashboard
+
+**Status:** Implemented on `feat/live-webhook-inspector`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Create new endpoints or connect existing ones with an ID and token. Hold access in workspace memory, verify metadata on demand, and allow a connection to be removed locally. The Go registry still owns expiry and retention.
+- Validate HTTP and SSE responses at runtime. Route management credentials through bearer headers only. Render captured content as text and show binary bodies in their original Base64 representation.
+- Open the fetch-based SSE connection before taking a snapshot, deduplicate buffered and retained rows by request ID, and display the bounded 50-record snapshot in pages of ten. Reconnect with backoff and cancel streams when the endpoint or view changes.
+
+### Verification
+
+- Frontend lint, strict type checking, 8 client tests, production build, and 3 Chromium dashboard regressions passed locally. The browser suite covers the real Go capture and streaming flow, endpoint switching, clipboard, pagination, request details, credential isolation, reconnect deduplication, invalid responses, and expired endpoints.
+- `go test ./...`, `go vet ./...`, `go build ./...`, and `git diff --check` passed locally. [GitHub Actions](https://github.com/halwaii/chromastone/actions?query=branch%3Afeat%2Flive-webhook-inspector) tracks the Linux verification, including race detection and Playwright.
+
+### Pending work
+
+Reloading or leaving the workspace drops session credentials. The dashboard can reconnect an existing endpoint when its original token is supplied. The Go API has no revocation endpoint. Gaps older than retained history cannot be recovered. External review and explicit approval are required before merging.
+
+### Recommended next milestone
+
+Milestone 8 — Security review and public MVP deployment — after Milestone 7 is merged and separately approved.

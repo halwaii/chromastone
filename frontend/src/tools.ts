@@ -8,7 +8,7 @@ export interface Tool {
   name: string
   description: string
   icon: LucideIcon
-  availability: 'Preview' | 'Coming Soon'
+  availability: 'Available' | 'Coming Soon'
 }
 
 export const tools: Tool[] = [
@@ -17,7 +17,7 @@ export const tools: Tool[] = [
     name: 'Webhook Inspector',
     description: 'Inspect incoming requests, headers, and payloads.',
     icon: Webhook,
-    availability: 'Preview',
+    availability: 'Available',
   },
   {
     id: 'json-studio',
