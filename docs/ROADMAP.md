@@ -3,8 +3,8 @@
 Milestones are completed in order and require explicit approval before starting the next one.
 
 1. **Backend foundation (completed)** — Go HTTP server, configurable listen address, JSON health endpoint, server timeouts, graceful shutdown, structured logs, handler test, and initial documentation.
-2. **Webhook endpoint generation** — secure endpoint IDs and management tokens, bounded in-memory registry, and authenticated metadata management.
-3. **HTTP request capture** — receive and safely capture requests sent to generated webhook paths.
+2. **Webhook endpoint generation (completed)** — secure endpoint IDs and management tokens, bounded in-memory registry, and authenticated metadata management.
+3. **HTTP request capture (implemented)** — receive and safely capture requests sent to generated webhook paths.
 4. **Request history and storage** — retain and retrieve captured request history.
 5. **Real-time SSE broadcasting** — stream incoming request events to connected clients.
 6. **Frontend foundation** — establish the client application and its core structure.

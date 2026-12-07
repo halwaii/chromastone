@@ -36,7 +36,7 @@ curl -fsS -H "Authorization: Bearer $management_token" \
 	"http://localhost:8080/api/endpoints/$endpoint_id" | jq .
 
 curl -i -X PUT --data-binary 'plain text, not JSON' \
-	-H 'Content-Type: text/plain' \\
+	-H 'Content-Type: text/plain' \
 	"http://localhost:8080/webhooks/$endpoint_id?source=manual&source=git-bash"
 ```
 
@@ -46,7 +46,7 @@ Endpoint creation is limited per transport peer to 5 requests per minute by defa
 
 Rate limiting is per process and is not distributed abuse protection. The limiter tracks at most 10,000 peers; while full, previously unseen peers receive `429` until an existing window expires. Endpoint revocation and registry-cleanup optimization remain future work.
 
-The receiver accepts bodies up to 256 KiB and returns `202 Accepted` with a request ID. Authorization, proxy-authorization, and cookie headers are redacted before capture. In this milestone the default capture sink does not retain request records; request history/storage is a later milestone. Request bodies may contain sensitive data and are neither returned nor logged.
+The receiver accepts bodies up to 256 KiB and returns `202 Accepted` with a request ID. `Authorization`, `Proxy-Authorization`, `Cookie`, and `Set-Cookie` headers are redacted before capture. In this milestone the default capture sink does not retain request records; request history/storage is a later milestone. Request bodies may contain sensitive data and are neither returned nor logged.
 
 ## Verify the backend
 

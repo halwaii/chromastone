@@ -35,7 +35,7 @@ No additional implementation is included in this milestone. The next milestone r
 
 ### Recommended next milestone
 
-Milestone 2 — Webhook Endpoint Generation — is complete below. Milestone 3 is the current approved work; do not start Milestone 4 without separate approval.
+Milestone 2 — Webhook Endpoint Generation — is complete below. Milestone 3 is implemented on its feature branch. Milestone 4 requires separate approval.
 
 ## Milestone 2 — Webhook Endpoint Generation
 
@@ -65,11 +65,11 @@ Future work includes distributed abuse protection, endpoint revocation, optimizi
 
 ### Recommended next milestone
 
-Milestone 3 — HTTP request capture — is in progress under the current approval.
+Milestone 3 — HTTP request capture — is implemented. See its verification below.
 
 ## Milestone 3 — HTTP Request Capture
 
-**Status:** In progress — implementation and verification underway on `feat/request-capture`.
+**Status:** Implemented on `feat/request-capture`. External source review passed, and the merge was approved pending documentation corrections and verification.
 
 ### Scope
 
@@ -83,16 +83,16 @@ Use a 256 KiB `http.MaxBytesReader` limit and preserve raw bytes without JSON as
 
 - `gofmt -l ./cmd ./internal` — passed.
 - `go test ./...` — passed (`cmd/server`, `internal/api`, and `internal/webhook`).
-- `go test -race ./...` — unavailable locally: MinGW reports `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`; the existing Ubuntu GitHub Actions workflow will run the race suite after push.
+- `go test -race ./...` — unavailable locally: MinGW reports `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`; Ubuntu GitHub Actions provides race coverage.
 - `go vet ./...` — passed.
 - `go build ./...` — passed.
 - `git diff --check` — passed.
-- GitHub Actions on Ubuntu — passed formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` for commit `9268cff`.
+- GitHub Actions on Ubuntu — formatting, `go test ./...`, `go test -race ./...`, `go vet ./...`, and `go build ./...` passed for `9268cff` and for `b36a8e8` on both [PR](https://github.com/halwaii/chromastone/actions/runs/47804052584) and [push](https://github.com/halwaii/chromastone/actions/runs/47804043728) runs. The [PR checks](https://github.com/halwaii/chromastone/pull/2/checks) track verification of the documentation follow-up.
 
 ### Pending work
 
-Await PR review and approval before merging. The local race-detector toolchain remains incompatible; Ubuntu CI provides race coverage. Do not merge this milestone or begin Milestone 4 without approval.
+Verify CI for the documentation follow-up before the approved squash merge. The local race-detector toolchain remains incompatible. Milestone 4 requires separate approval.
 
 ### Recommended next milestone
 
-Milestone 4 — Request history and storage — after Milestone 3 review and explicit approval.
+Milestone 4 — Request history and storage — after the Milestone 3 merge and separate explicit approval.
