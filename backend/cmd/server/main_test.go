@@ -8,6 +8,23 @@ import (
 	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
 
+func TestListenAddressPrecedence(t *testing.T) {
+	for _, test := range []struct{ address, port, want string }{
+		{"", "", ":8080"},
+		{"", "8182", ":8182"},
+		{"127.0.0.1:9000", "invalid", "127.0.0.1:9000"},
+		{"", "0", ""},
+		{"", "65536", ""},
+	} {
+		t.Setenv("CHROMASTONE_ADDR", test.address)
+		t.Setenv("PORT", test.port)
+		got, err := listenAddress()
+		if got != test.want || (err != nil) != (test.want == "") {
+			t.Errorf("listenAddress(%q, %q) = %q, %v; want %q", test.address, test.port, got, err, test.want)
+		}
+	}
+}
+
 func TestEndpointCreationRateLimitConfigFromEnvDefaults(t *testing.T) {
 	t.Setenv("CHROMASTONE_ENDPOINT_CREATE_LIMIT", "")
 	t.Setenv("CHROMASTONE_ENDPOINT_CREATE_WINDOW", "")

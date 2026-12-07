@@ -68,3 +68,48 @@ export function displayBody(base64: string): { text: string; format: 'UTF-8' | '
     return { text: base64, format: 'Base64' }
   }
 }
+
+export function prettyJSON(raw: string): string | null {
+  try {
+    JSON.parse(raw)
+  } catch {
+    return null
+  }
+
+  // Reflow whitespace without reserializing values such as large integers.
+  const parts: string[] = []
+  let depth = 0
+  let inString = false
+  let escaped = false
+  const newline = () => '\n' + '  '.repeat(Math.min(depth, 60))
+  for (let index = 0; index < raw.length; index++) {
+    const character = raw[index]
+    if (inString) {
+      parts.push(character)
+      if (escaped) escaped = false
+      else if (character === '\\') escaped = true
+      else if (character === '"') inString = false
+      continue
+    }
+    if (character === '"') inString = true
+    if (/\s/.test(character)) continue
+    if (character === '{' || character === '[') {
+      parts.push(character)
+      while (/\s/.test(raw[index + 1] ?? '')) index++
+      if ((character === '{' && raw[index + 1] === '}') || (character === '[' && raw[index + 1] === ']')) {
+        parts.push(raw[++index])
+      } else {
+        depth++
+        parts.push(newline())
+      }
+      continue
+    }
+    if (character === '}' || character === ']') {
+      depth--
+      parts.push(newline(), character)
+    } else if (character === ',') parts.push(character, newline())
+    else if (character === ':') parts.push(': ')
+    else parts.push(character)
+  }
+  return parts.join('')
+}

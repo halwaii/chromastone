@@ -1,8 +1,8 @@
-import { X } from 'lucide-react'
+import { Copy, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError } from './api'
 import type { RequestDetail } from './api'
-import { displayBody, inspectionError } from './inspection'
+import { displayBody, inspectionError, prettyJSON } from './inspection'
 import type { EndpointSession } from './inspection'
 
 const views = ['Body', 'Headers', 'Query'] as const
@@ -37,6 +37,8 @@ export function RequestDetails({ session, requestId, onClose }: {
   const { endpoint: { id }, token } = session
   const [state, setState] = useState<DetailState>({ status: 'loading' })
   const [view, setView] = useState<View>('Body')
+  const [showRaw, setShowRaw] = useState(false)
+  const [copyFeedback, setCopyFeedback] = useState('')
   const [attempt, setAttempt] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -62,6 +64,17 @@ export function RequestDetails({ session, requestId, onClose }: {
   const body = useMemo(() => state.status === 'ready' && view === 'Body'
     ? displayBody(state.detail.raw_body)
     : null, [state, view])
+  const formatted = useMemo(() => body?.format === 'UTF-8' ? prettyJSON(body.text) : null, [body])
+
+  async function copyBody(text: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyFeedback('Raw body copied.')
+    } catch {
+      setShowRaw(true)
+      setCopyFeedback('Clipboard unavailable. Select the raw body to copy it manually.')
+    }
+  }
 
   return (
     <section className="workspace-panel request-detail" aria-labelledby="request-detail-title">
@@ -97,8 +110,21 @@ export function RequestDetails({ session, requestId, onClose }: {
             </div>
             {body && (body.text ? (
               <div>
-                <p className="inspector-note body-format">{body.format}</p>
-                <pre className="request-body" aria-label="Captured body">{body.text}</pre>
+                <div className="body-format flex flex-wrap items-center justify-between gap-2">
+                  <p className="inspector-note">{formatted !== null && !showRaw ? 'Formatted JSON' : body.format}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {formatted !== null && (
+                      <button type="button" className="button button-outline" onClick={() => setShowRaw((previous) => !previous)}>
+                        {showRaw ? 'Show formatted' : 'Show raw'}
+                      </button>
+                    )}
+                    <button type="button" className="button button-outline" onClick={() => void copyBody(body.text)}>
+                      <Copy size={15} aria-hidden="true" /> Copy body
+                    </button>
+                  </div>
+                </div>
+                <pre className="request-body" aria-label="Captured body">{showRaw ? body.text : (formatted ?? body.text)}</pre>
+                {copyFeedback && <p className="inspector-note" role="status">{copyFeedback}</p>}
               </div>
             ) : <p className="inspector-note">No request body.</p>)}
             {view === 'Headers' && <DataFields values={state.detail.headers} empty="No captured headers." />}

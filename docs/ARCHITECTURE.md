@@ -16,9 +16,9 @@ The webhook receiver accepts HTTP methods without a method allowlist, validates 
 
 Parsing is separated from retention via the `webhook.CaptureSink` interface. The production server uses an in-memory `webhook.HistoryStore`. The public receiver's response contains only the request ID and receive time. Captured bodies, custom headers, and query parameters can contain secrets and are accessible in the authenticated detail response. The service never logs captured payloads or management credentials.
 
-Endpoint creation uses a separate mutex-protected fixed-window limiter keyed by the transport peer IP from `Request.RemoteAddr`; client-provided forwarding headers are ignored. Defaults are 5 creations per minute and at most 10,000 tracked peers. The request limit and window can be configured with `CHROMASTONE_ENDPOINT_CREATE_LIMIT` and `CHROMASTONE_ENDPOINT_CREATE_WINDOW`; invalid values fail server startup. A full limiter table rejects untracked peers with `429` and `Retry-After`, and expired windows are reclaimed when the table reaches capacity. Behind a reverse proxy, all clients appear as the proxy unless an explicit trusted-proxy design is added. This is a per-process abuse guard, not distributed protection; distributed abuse controls remain future work.
+Endpoint creation uses a mutex-protected fixed-window limiter keyed by the verified client address from the production boundary. Defaults are 5 creations per minute and at most 10,000 tracked peers. Configure the limit and window with `CHROMASTONE_ENDPOINT_CREATE_LIMIT` and `CHROMASTONE_ENDPOINT_CREATE_WINDOW`. A full table rejects untracked peers with `429` and `Retry-After`; expired windows are reclaimed when the table reaches capacity.
 
-The listen address is controlled by `CHROMASTONE_ADDR` and defaults to `:8080`. The server sets read-header, read, write, and idle timeouts and handles interrupt/termination signals with a bounded graceful-shutdown period. Logs use `log/slog`'s JSON handler for structured output.
+Listen address precedence is `CHROMASTONE_ADDR`, then `PORT`, then `:8080`. The server sets read-header, read, write, and idle timeouts and handles interrupt/termination signals with a bounded graceful-shutdown period. Logs use `log/slog`'s JSON handler for structured output.
 
 ## Request history
 
@@ -40,11 +40,21 @@ Streaming is best-effort without replay. The dashboard uses fetch-based SSE to s
 
 The `frontend/` app uses React, strict TypeScript, Vite, Tailwind CSS, and Lucide. The landing and workspace use fragment URLs, so direct workspace links and browser navigation work on a static host without deep-route rewrites. The workspace shares its navigation and layout across the four tool pages.
 
-The client validates Go response shapes at runtime, including endpoint identity, matching public receiver paths, request IDs, pagination metadata, Base64 bodies, and SSE summaries. Credentials stay in workspace React state and are sent only in bearer headers. Vite proxies same-origin `/health`, `/api`, and `/webhooks/` requests to Go. Production needs equivalent same-origin routing and unbuffered SSE.
+The client validates Go response shapes at runtime, including endpoint identity, matching public receiver paths, request IDs, pagination metadata, Base64 bodies, and SSE summaries. Credentials stay in workspace React state. The dashboard masks the token by default and explicitly reveals or copies it at the user's request. Vite proxies same-origin `/health`, `/api`, and `/webhooks/` requests to Go in development.
 
 The dashboard fetches one bounded snapshot of up to 50 retained summaries when a stream opens and pages that snapshot locally in tens. This avoids server offset drift while live captures arrive. It combines the snapshot with buffered live events, deduplicates by request ID, and replaces older local history. If an individual stream stalls, it reconnects with bounded exponential backoff and respects `Retry-After`. History remains available when a stream cannot connect. Endpoint changes, navigation, and expiry cancel the active stream. The Go retention budget and best-effort delivery still determine what history can be recovered.
 
-The inspector renders captured headers, queries, and body as text. It shows valid printable UTF-8 directly and otherwise retains the original Base64. The frontend workflow runs lint, strict type checking, client tests, the production build, and Playwright dashboard regressions with the real Go backend and mocked failure cases.
+The inspector renders captured headers, queries, and bodies as text. It formats JSON by reflowing whitespace without changing integer values or duplicate keys. The raw view and copy action preserve the original text or original Base64 for binary bodies. The frontend workflow runs lint, strict type checking, client tests, the production build, and Playwright dashboard regressions.
+
+## Production boundary
+
+The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.
+
+The default client identity is the transport peer. An explicit comma-separated `CHROMASTONE_TRUSTED_PROXY_CIDRS` permits `X-Forwarded-For` only from trusted peers. The server walks from the right, skips trusted hops, and uses the first untrusted IP. Missing, invalid, or entirely trusted chains fall back to the transport peer. An edge must overwrite forwarded identity or append the verified address. Keep direct traffic away from a proxied origin, use narrow ranges, and avoid logging sensitive URLs or headers at the edge.
+
+Webhook admission caps intake at 120 requests per minute per client, 1,200 per minute per process and 64 active captures. The client table is bounded at 10,000 peers. Intake returns a non-cacheable 429 and `Retry-After` before reading a limited body. The server also sets a 32 KiB `MaxHeaderBytes` configuration and preserves the receiver's 256 KiB body cap and network timeouts. SSE keeps the existing 8-per-endpoint and 256-per-process quotas, bounded queues, 15-second heartbeats, five-second frame writes, and cancellation on disconnect, expiry, or shutdown. The reverse proxy must preserve streaming and allow the heartbeat through without buffering.
+
+Registry, history, intake budgets, and subscriptions are in process memory. A restart or replacement loses endpoint identity and captures. Use a single instance until state and broadcasting are shared. The limits protect application work and do not bound all open TCP connections or total process memory. Configure platform resource limits and edge connection and abuse controls before public exposure.
 
 ## Decisions and trade-offs
 
@@ -54,7 +64,7 @@ The inspector renders captured headers, queries, and body as text. It shows vali
 - **Canonical module path:** `github.com/halwaii/chromastone/backend` matches the public repository and supports external imports.
 - **Bounded in-memory registry:** avoids adding persistence before requirements are known; capacity bounds memory, expiry cleanup reclaims stale entries, and restart loss is accepted for this milestone.
 - **Separate endpoint ID and management token:** IDs identify webhook paths but do not grant management access. High-entropy tokens are returned once and stored only as hashes.
-- **Bounded local creation limiter:** uses the server-observed peer address rather than spoofable forwarding headers. State is capped and expired windows are reclaimed under lock; this intentionally favors bounded memory and simple deployment assumptions over distributed fairness.
+- **Bounded local rate limits:** verify client identity at the server boundary. Capped tables and fixed windows keep the application limits simple and process-local.
 - **Deferred lifecycle and cleanup improvements:** endpoint revocation is not yet available. Registry expiry cleanup scans the bounded endpoint map while holding the write lock; replace this with an indexed or periodic strategy only if measured contention justifies the added complexity.
 - **Capture/storage boundary:** HTTP handles parsing and input enforcement. The sink owns bounded retention and lifecycle cleanup, leaving handlers independent of the storage implementation.
 

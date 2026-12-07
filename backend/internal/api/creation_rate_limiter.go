@@ -131,6 +131,9 @@ func (l *CreationRateLimiter) untilEarliestExpiryLocked(now time.Time) time.Dura
 }
 
 func endpointCreationPeer(r *http.Request) string {
+	if ip, ok := r.Context().Value(clientIPKey{}).(string); ok {
+		return ip
+	}
 	// RemoteAddr is populated by the HTTP server from the transport connection.
 	// Forwarding headers are intentionally ignored because clients can spoof them
 	// unless the application is configured with a trusted-proxy policy.

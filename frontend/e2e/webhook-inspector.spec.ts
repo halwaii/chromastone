@@ -33,6 +33,17 @@ test('creates, copies, inspects, pages, and switches live endpoints against Go',
   const token = headers.authorization?.replace(/^Bearer /, '') ?? ''
   expect(token.length).toBe(43)
   expect(outgoing.url().includes(token)).toBe(false)
+  const tokenDisplay = page.locator('#active-token')
+  expect((await tokenDisplay.textContent())?.includes(token)).toBe(false)
+  const reveal = page.getByRole('button', { name: 'Reveal token' })
+  await reveal.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Hide token' })).toBeFocused()
+  expect((await tokenDisplay.textContent()) === token).toBe(true)
+  await page.getByRole('button', { name: 'Copy token' }).click()
+  expect((await page.evaluate(() => navigator.clipboard.readText())) === token).toBe(true)
+  await page.getByRole('button', { name: 'Hide token' }).click()
+  expect((await tokenDisplay.textContent())?.includes(token)).toBe(false)
   await expect(page.getByText('Live', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'No captured requests' })).toBeVisible()
   const webhookURL = await page.getByLabel('Webhook URL').inputValue()
@@ -63,7 +74,21 @@ test('creates, copies, inspects, pages, and switches live endpoints against Go',
   await page.getByRole('button', { name: 'Close request details' }).click()
   await expect(requestRow).toBeFocused()
 
-  for (let index = 0; index < 10; index++) {
+  const rawJSON = '{"large":12345678901234567890,"text":"<em>captured</em>"}'
+  const jsonDelivery = await request.post(webhookURL, { data: rawJSON, headers: { 'Content-Type': 'application/json' } })
+  expect(jsonDelivery.status()).toBe(202)
+  const { request_id: jsonId } = await jsonDelivery.json() as { request_id: string }
+  await page.getByRole('button', { name: `Inspect request ${jsonId}` }).click()
+  await expect(page.getByText('Formatted JSON', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Captured body')).toContainText('12345678901234567890')
+  await expect(page.locator('.request-detail em')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show raw' }).click()
+  await expect(page.getByLabel('Captured body')).toHaveText(rawJSON)
+  await page.getByRole('button', { name: 'Copy body' }).click()
+  expect((await page.evaluate(() => navigator.clipboard.readText())) === rawJSON).toBe(true)
+  await page.getByRole('button', { name: 'Close request details' }).click()
+
+  for (let index = 0; index < 9; index++) {
     expect((await request.post(webhookURL, { data: 'extra request' })).status()).toBe(202)
   }
   await expect(page.getByText('1–10 of 11')).toBeVisible()

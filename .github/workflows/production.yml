@@ -1,0 +1,38 @@
+name: Production CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  container-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build production container
+        run: docker build -t chromastone:ci .
+      - name: Smoke-test production routes
+        run: |
+          test "$(docker inspect --format '{{.Config.User}}' chromastone:ci)" = '65532:65532'
+          docker run -d --read-only --name chromastone-ci -e PORT=8182 -p 127.0.0.1:8182:8182 chromastone:ci
+          node scripts/production-smoke.mjs http://127.0.0.1:8182
+      - name: Remove test container
+        if: always()
+        run: |
+          if docker container inspect chromastone-ci >/dev/null 2>&1; then
+            docker rm -f chromastone-ci
+          fi

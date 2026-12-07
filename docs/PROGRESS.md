@@ -171,7 +171,7 @@ Milestone 7 — Live webhook inspector dashboard — implemented below under sep
 
 ## Milestone 7 — Live Webhook Inspector Dashboard
 
-**Status:** Implemented on `feat/live-webhook-inspector`, pending PR review and explicit approval to merge.
+**Status:** Complete. [PR #6](https://github.com/halwaii/chromastone/pull/6) was squash-merged to `main` at `26c0d53` after external review.
 
 ### Decisions
 
@@ -186,8 +186,32 @@ Milestone 7 — Live webhook inspector dashboard — implemented below under sep
 
 ### Pending work
 
-Reloading or leaving the workspace drops session credentials. The dashboard can reconnect an existing endpoint when its original token is supplied. The Go API has no revocation endpoint. Gaps older than retained history cannot be recovered. External review and explicit approval are required before merging.
+Reloading or leaving the workspace drops session credentials. The dashboard can reconnect an existing endpoint when its original token is supplied. The Go API has no revocation endpoint. Gaps older than retained history cannot be recovered.
 
 ### Recommended next milestone
 
-Milestone 8 — Security review and public MVP deployment — after Milestone 7 is merged and separately approved.
+Milestone 8A — Production readiness and pre-launch hardening — implemented below under separate approval.
+
+## Milestone 8A — Production Readiness and Pre-launch Hardening
+
+**Status:** Implemented on `feat/production-readiness`, pending PR review and explicit approval to merge.
+
+### Decisions
+
+- Build a single non-root image with Go serving compiled frontend assets alongside the existing API and streams. Use explicit address, hosting `PORT`, or the default in that order.
+- Use explicit reverse-proxy trust and bounded process-local intake limits. Keep the existing body cap, history budget, SSE quotas, and stream deadlines. Apply same-origin security headers without wrapping the response writer.
+- Address [the pre-launch token issue](https://github.com/halwaii/chromastone/issues/7) with a masked-by-default reveal and copy flow, in-memory credentials, and a reload warning. Render JSON as formatted text with the original available to view and copy.
+
+### Verification
+
+- Go formatting, tests, vet, and build passed locally, along with frontend lint, strict type checks, 9 unit tests, and build. All 3 Chromium regressions passed against both Vite and the Go-served frontend, including mobile layout, keyboard token reveal, and original-body copying.
+- The smoke script passed against a local Go production server using platform `PORT`. It verified static assets and headers, endpoint creation, authenticated history, redaction, and SSE delivery after the normal 30-second write timeout.
+- Docker is unavailable locally. The [production CI workflow](../.github/workflows/production.yml) builds the image and runs the same smoke script against the non-root, read-only container.
+
+### Pending work
+
+Deployment requires a host, HTTPS and HSTS, explicitly configured proxy trust if applicable, connection and resource limits at the edge, and log redaction. Run one instance because state and live streams are process-local. No external deployment or provisioning has been started.
+
+### Recommended next milestone
+
+Milestone 8B — Public MVP deployment — after Milestone 8A is reviewed, merged, and deployment is explicitly approved.
