@@ -47,6 +47,11 @@ type CreationRateLimiter struct {
 	requests   int
 	window     time.Duration
 	maxClients int
+	nextSweep  time.Time
+}
+
+func fixedRate(requests int, window time.Duration, keys int) *CreationRateLimiter {
+	return &CreationRateLimiter{windows: make(map[string]creationRateWindow), requests: requests, window: window, maxClients: keys}
 }
 
 func newDefaultCreationRateLimiter() *CreationRateLimiter {
@@ -82,6 +87,10 @@ func (l *CreationRateLimiter) Allow(peer string, now time.Time) (bool, time.Dura
 
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if !now.Before(l.nextSweep) {
+		l.removeExpiredLocked(now)
+		l.nextSweep = now.Add(l.window)
+	}
 
 	if entry, exists := l.windows[peer]; exists {
 		expiresAt := entry.startedAt.Add(l.window)

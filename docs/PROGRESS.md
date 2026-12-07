@@ -338,3 +338,11 @@ Preview behavior follows the browser's timezone data. Production schedulers may 
 ### Recommended next step
 
 Review the Cron Builder pull request. Milestone 9E completes the initial utility scope.
+
+## Production abuse protection and ingress hardening
+
+Added shared endpoint-creation and authenticated history limits. The application still trusts forwarding headers only for explicitly configured directly connected peers. See the [production boundary](ARCHITECTURE.md#production-boundary) for defaults and [Railway ingress verification](RAILWAY_INGRESS_VERIFICATION.md) for the manual procedure.
+
+Local verification passed Go formatting, tests, vet and build, frontend lint, type checking, 36 unit tests, and all 13 Chromium tests in both Vite and Go-served production mode.
+
+Pending review and operator verification on Railway before public promotion. Live ingress and deployment settings were not verified by this implementation.
