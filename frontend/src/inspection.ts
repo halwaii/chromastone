@@ -17,9 +17,9 @@ export function endpointProblem(error: unknown): EndpointProblem | null {
 }
 
 export const endpointProblemText: Record<EndpointProblem, string> = {
-  expired: 'This endpoint has expired.',
-  missing: 'This endpoint is no longer available.',
-  unauthorized: 'The management token was rejected.',
+  expired: 'This endpoint has expired. Create a new endpoint and update the URL in your sender.',
+  missing: 'This endpoint is no longer available. If it expired or the server restarted, create a new endpoint and update the URL in your sender.',
+  unauthorized: 'The management token was rejected. Use Connect existing with the matching endpoint ID and token. If you lost the token, create a new endpoint.',
 }
 
 export function inspectionError(error: unknown, fallback: string): string {

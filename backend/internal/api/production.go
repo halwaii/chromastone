@@ -127,7 +127,7 @@ func WithFrontend(next http.Handler, files fs.FS) (http.Handler, error) {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(r.URL.Path, "/")
-		if name == "" {
+		if name == "" || name == "privacy" {
 			name = "index.html"
 		} else if !strings.HasPrefix(name, "assets/") {
 			next.ServeHTTP(w, r)

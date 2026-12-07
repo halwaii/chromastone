@@ -37,6 +37,11 @@ function WebhookURL({ session }: { session: EndpointSession }) {
         </button>
       </div>
       <p className="inspector-note" role="status">{feedback}</p>
+      <details className="webhook-example">
+        <summary>Send an example request</summary>
+        <p className="inspector-note">Run this in a macOS, Linux, or Git Bash terminal. Then open the new POST in Request history.</p>
+        <pre><code>{`curl -H 'Content-Type: application/json' --data '{"event":"demo","message":"Hello Chromastone"}' '${url}'`}</code></pre>
+      </details>
     </div>
   )
 }
@@ -73,7 +78,7 @@ function ManagementToken({ token }: { token: string }) {
           <Copy size={15} aria-hidden="true" /> Copy token
         </button>
       </div>
-      <p className="inspector-note">Save the token somewhere secure if you need to reconnect. Reloading or leaving the workspace clears these credentials.</p>
+      <p className="inspector-note">Save the endpoint ID and token securely to use Connect existing. This workspace keeps the token in memory until you reload or leave the workspace. The server stores only its hash. If you lose your copy, create a new endpoint.</p>
       {feedback && <p className="inspector-note" role="status">{feedback}</p>}
     </div>
   )
@@ -159,7 +164,7 @@ export function WebhookInspector({ sessions, setSessions }: {
             }} disabled={operation !== null}>
               <Link2 size={16} aria-hidden="true" /> Connect existing
             </button>
-            <button type="button" className="button button-primary" disabled={operation !== null} onClick={() => {
+            <button type="button" className="button button-primary" aria-describedby="capture-notice" disabled={operation !== null} onClick={() => {
               void manage('create', async (signal) => {
                 const result = await api.createEndpoint(signal)
                 return { endpoint: result.endpoint, token: result.management_token }
@@ -168,6 +173,10 @@ export function WebhookInspector({ sessions, setSessions }: {
               <Plus size={16} aria-hidden="true" /> {operation === 'create' ? 'Creating…' : 'Create endpoint'}
             </button>
           </div>
+        </div>
+        <div className="inspector-panel-content webhook-notice">
+          <p id="capture-notice">Anyone with the webhook URL can send requests. Captured headers, query parameters, and bodies may contain sensitive information. Use synthetic data and avoid credentials or production secrets. Endpoints expire after 24 hours. Bounded history may be evicted earlier. A server restart or redeploy can remove endpoints and history.</p>
+          <a className="text-link" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and retention <span className="sr-only">(opens in a new tab)</span></a>
         </div>
         {showConnect && (
           <form className="inspector-panel-content endpoint-form" method="post" autoComplete="off" onSubmit={connect}>
@@ -214,6 +223,7 @@ export function WebhookInspector({ sessions, setSessions }: {
                   Forget locally
                 </button>
               </div>
+              <p className="inspector-note">Forget locally removes the connection from this workspace. The server endpoint stays active.</p>
             </div>
             <WebhookURL key={`url:${active.endpoint.id}`} session={active} />
             <ManagementToken key={`token:${active.endpoint.id}`} token={active.token} />

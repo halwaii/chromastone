@@ -49,6 +49,8 @@ npm run dev
 
 Open `http://localhost:5173` and choose **Open Workspace**. Use **Create endpoint** or **Connect existing** with an endpoint ID and management token. Copy the webhook URL, send a request to it, and select the captured request to inspect its body, headers, or query parameters. The sidebar shows the Go health check. Use **Check backend connection** if you start or restart Go after opening the workspace.
 
+Open **Send an example request** beneath the generated webhook URL for a synthetic first capture. Save the endpoint ID and token securely if you need to reconnect. **Forget locally** removes the connection from the workspace. The running server endpoint remains active. The public `/privacy` page explains browser-local processing, webhook retention, management tokens, and hosting logs.
+
 The Vite development server proxies `/health`, `/api`, and `/webhooks/` to `http://127.0.0.1:8080`. Set `CHROMASTONE_PROXY_TARGET` to a different backend origin if you changed `CHROMASTONE_ADDR`. A webhook URL copied from a local Vite server is reachable only from machines that can reach that server.
 
 The inspector keeps endpoint credentials in workspace memory until you reload or leave the workspace. The token is masked by default. Use **Reveal token** or **Copy token** and save it in a secure place if you need to reconnect. **Forget locally** removes the connection without revoking the endpoint. Request details display valid JSON in a formatted view with a raw toggle. **Copy body** copies the original text, or Base64 for binary data.

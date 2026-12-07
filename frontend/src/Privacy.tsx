@@ -1,0 +1,36 @@
+import { Brand } from './Brand'
+
+export function Privacy() {
+  return (
+    <div className="landing min-h-screen">
+      <header className="landing-header">
+        <div className="site-width flex items-center justify-between gap-4">
+          <Brand />
+          <a className="text-link" href="/">Back to home</a>
+        </div>
+      </header>
+      <main id="main-content" tabIndex={-1} className="site-width privacy-page">
+        <h1>Privacy and retention</h1>
+        <section className="workspace-panel" aria-labelledby="privacy-local">
+          <h2 id="privacy-local">Browser-local tools</h2>
+          <p>JSON Studio, JWT Debugger, Encoding Toolkit, Regex Playground, and Cron Builder process inputs in your browser. These tools do not send inputs to Chromastone’s server or save them in persistent browser storage. Copy and download actions use your device when you choose them.</p>
+        </section>
+        <section className="workspace-panel" aria-labelledby="privacy-capture">
+          <h2 id="privacy-capture">Webhook capture and retention</h2>
+          <p>Anyone with a webhook URL can send requests to it. Webhook Inspector processes those requests on the server. Captured headers, query parameters, and bodies can contain sensitive information. Use synthetic data and avoid credentials and production secrets.</p>
+          <p>Capture redacts Authorization, Proxy-Authorization, Cookie, and Set-Cookie headers. Other headers, query parameters, and bodies may still contain secrets.</p>
+          <p>Endpoints expire after 24 hours. The service keeps up to 50 captures per endpoint in process memory, subject to a shared history budget that can evict captures earlier. Server restarts and redeployments can remove endpoints and history. Forget locally removes the workspace connection without deleting or deactivating the endpoint.</p>
+        </section>
+        <section className="workspace-panel" aria-labelledby="privacy-access">
+          <h2 id="privacy-access">Management tokens</h2>
+          <p>The server returns the token at creation and stores its hash. The workspace holds your token in memory. Reloading or leaving the workspace clears that copy. Save the endpoint ID and token securely if you need to reconnect. A lost token cannot be recovered. Create a new endpoint if you lose access.</p>
+        </section>
+        <section className="workspace-panel" aria-labelledby="privacy-logs">
+          <h2 id="privacy-logs">Hosting and logs</h2>
+          <p>The application emits server lifecycle logs. Railway handles hosting and can retain HTTP metadata such as request paths and source IP addresses under its own logging settings. Avoid putting secrets in URLs.</p>
+          <a className="text-link" href="https://docs.railway.com/observability/logs">Railway logging documentation</a>
+        </section>
+      </main>
+    </div>
+  )
+}

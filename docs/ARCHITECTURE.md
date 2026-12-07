@@ -74,6 +74,8 @@ UTC previews step over calendar days and combine selected hours and minutes only
 
 ## Production boundary
 
+The public `/privacy` path serves the frontend entrypoint directly. All tool routes continue to use URL fragments. The inspector opens privacy guidance in a new tab so reading it preserves in-memory endpoint credentials in the original workspace.
+
 Endpoint creation keeps its configurable per-client quota (default five per minute) and shares a process-wide fixed window of 300 admissions per hour. This supports normal short bursts and leaves headroom below the 10,000-entry registry over an endpoint's 24-hour lifetime, even across window boundaries. Fixed windows can burst near a reset and process restart resets quota state.
 
 Authenticated history list and detail requests share a quota of 120 per minute per endpoint, 1,200 per minute per process, and 16 concurrent reads per process. Per-endpoint quota leaves room for detail navigation and reconnect snapshots without pooling unrelated users behind the same network address. The service quota bounds sustained response work, and 16 slots limit simultaneous response allocations and slow writes. At the current payload limit, 16 maximum raw bodies total 4 MiB before clones, encoding and metadata. Slots are released when handlers return. Admission takes place after authorization and before storage reads or JSON encoding. A rejected read returns `429`, `Retry-After`, and `Cache-Control: no-store`. History limits exclude SSE, metadata and webhook ingestion.

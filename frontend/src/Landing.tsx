@@ -29,7 +29,7 @@ export function Landing() {
               <span>one workspace.</span>
             </h1>
             <p className="hero-description">
-              A focused workspace for inspecting webhooks, debugging payloads, and working with APIs.
+              Inspect webhooks live and use five browser-local tools for JSON, JWTs, encoding, regular expressions, and cron schedules.
             </p>
             <a className="button button-primary" href={workspaceHref}>
               Open Workspace <ArrowRight size={17} aria-hidden="true" />
@@ -81,9 +81,12 @@ export function Landing() {
       <footer className="landing-footer">
         <div className="site-width flex flex-wrap items-center justify-between gap-4">
           <Brand />
-          <a className="text-link" href="https://github.com/halwaii/chromastone">
-            GitHub <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap gap-4">
+            <a className="text-link" href="/privacy">Privacy and retention</a>
+            <a className="text-link" href="https://github.com/halwaii/chromastone">
+              GitHub <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>

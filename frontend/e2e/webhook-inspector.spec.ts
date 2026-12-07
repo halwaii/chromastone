@@ -171,5 +171,5 @@ test('shows a loading state, rejects invalid responses, and reports expired endp
   await expect(page.getByRole('alert')).toHaveText('The backend returned an unexpected response.')
   await expect(page.getByRole('heading', { name: 'No endpoints connected' })).toBeVisible()
   await create(page)
-  await expect(page.getByRole('alert')).toHaveText('This endpoint has expired.')
+  await expect(page.getByRole('alert')).toContainText('Create a new endpoint and update the URL in your sender.')
 })
