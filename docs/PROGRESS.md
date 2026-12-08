@@ -376,6 +376,10 @@ PR #17 was merged at `3000ec5`. The landing footer now credits Jay, links to his
 
 Frontend lint, type checking, build, and all 36 unit tests passed. All 18 Chromium tests passed in Vite and Go production mode. The footer passed automated accessibility and width checks at 320, 390, and 1440 px. Pending external review.
 
+## Historical launch audit
+
+The [launch audit](LAUNCH_AUDIT.md) records the findings and verification from immediately after PR #13. The sections above track the shipped abuse controls, privacy guidance, and launch metadata. Production ingress and hosting checks remain listed under Final operator checks. The audit was merged in PR #19.
+
 ## Umami Cloud analytics
 
 The production bundle sends a single landing pageview per document and six allowlisted tool-open events through Umami's collection API. Requests contain fixed metadata. The root document's CSP allows the precise collection endpoint, and JavaScript remains self-only. See the [analytics design and production verification steps](ARCHITECTURE.md#usage-analytics).
