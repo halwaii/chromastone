@@ -30,6 +30,13 @@ export function Privacy() {
           <p>The application emits server lifecycle logs. Railway handles hosting and can retain HTTP metadata such as request paths and source IP addresses under its own logging settings. Avoid putting secrets in URLs.</p>
           <a className="text-link" href="https://docs.railway.com/observability/logs">Railway logging documentation</a>
         </section>
+        <section className="workspace-panel" aria-labelledby="privacy-analytics">
+          <h2 id="privacy-analytics">Usage analytics</h2>
+          <p>On the production site, Chromastone sends a landing page view and fixed tool-open event names to Umami Cloud. The request contains the public website ID, production hostname, and a fixed home URL. Analytics excludes tool inputs and outputs, webhook contents and credentials, search parameters, URL fragments, and referring pages.</p>
+          <p>Umami receives your IP address and browser User-Agent. It uses them to estimate visitors with a rotating identifier, infer approximate location, and classify browsers. Umami says it keeps IP addresses out of analytics records. Its operational or security logs may contain them. Chromastone uses no analytics cookies, custom visitor IDs, recordings, or advertising trackers.</p>
+          <p>Chromastone honors Global Privacy Control and Do Not Track where your browser exposes them. You can also block requests to gateway.umami.is with a content blocker.</p>
+          <a className="text-link" href="https://umami.is/privacy">Umami privacy policy</a>
+        </section>
       </main>
     </div>
   )
