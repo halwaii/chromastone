@@ -3,6 +3,7 @@ import { Landing } from './Landing'
 import { Privacy } from './Privacy'
 import { toolFromHash } from './tools'
 import { Workspace } from './Workspace'
+import { recordView } from './analytics'
 
 export function App() {
   const privacy = window.location.pathname === '/privacy'
@@ -17,6 +18,7 @@ export function App() {
 
   useEffect(() => {
     if (privacy) return
+    void recordView(tool?.id)
     document.title = tool ? `${tool.name} · Chromastone` : 'Chromastone · Webhook Inspector and Developer Tools'
     if (previousTool.current !== tool) {
       document.getElementById('main-content')?.focus()

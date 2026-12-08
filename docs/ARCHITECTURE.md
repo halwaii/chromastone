@@ -74,6 +74,23 @@ UTC previews step over calendar days and combine selected hours and minutes only
 
 ## Production boundary
 
+### Usage analytics
+
+The landing page and hash-routed workspace share the root HTML document. Chromastone uses its own bundled sender for landing views and tool opens. The root document's CSP allows connections to the exact Umami Cloud collection path, `https://gateway.umami.is/api/send`. The document's script policy remains self-only, and the privacy page keeps its self-only connection policy. Umami serves its hosted tracker from `cloud.umami.is`; Chromastone calls the documented collection API directly. [Umami collection API](https://docs.umami.is/docs/api/sending-stats)
+
+The sender runs only in the production build on the exact public origin. It constructs each request from the public website ID, fixed hostname and home URL, and an optional allowlisted tool event name. It omits credentials and the HTTP referrer, refuses redirects, and skips requests when Do Not Track, Global Privacy Control, or the local `umami.disabled` flag is set. It counts at most one landing view per document and counts a tool again when a visitor returns to it from another view. Requests are best effort. Blockers and network failures can reduce counts.
+
+Direct browser requests keep the collector visible to content blockers and let Umami estimate visitors without a Chromastone-generated identifier or proxy. Umami processes the source IP and User-Agent to derive a rotating identifier and approximate location. Raw IP addresses can still appear in its operational logs. [Umami metric definitions](https://docs.umami.is/docs/metric-definitions) · [Umami privacy policy](https://umami.is/privacy)
+
+### Verify analytics after deployment
+
+1. Open the [production site](https://chromastone-production.up.railway.app/) in a fresh browser tab with DevTools Network open. Use a test browser without privacy signals or a blocker for this check. Filter for `gateway.umami.is/api/send`. Confirm that the landing load makes one successful POST and that navigating across the workspace makes one successful POST for each tool you open.
+2. Use synthetic data in tools and add a synthetic query string to the landing URL. Inspect each POST's Payload and Headers panels. Expect the public website ID, hostname, fixed home URL, and a fixed event name for tool opens. Check for absent cookies, referrer, query strings, fragments, and tool data. Return to the landing view within the same document and confirm the pageview is counted once.
+3. In Umami, select the Chromastone website and check Realtime or a date range covering the run. Look for the landing view, estimated visitors, and `webhook_open`, `json_open`, `jwt_open`, `encoding_open`, `regex_open`, and `cron_open` under Events. Keep replay, heatmap, and error collection off.
+4. Repeat with a content blocker or Global Privacy Control enabled. Confirm that tool functionality remains available. The privacy page and localhost do not send analytics.
+
+### Deployment and request handling
+
 The frontend build produces separate HTML for `/` and `/privacy`, with route-specific titles and metadata and a shared React entrypoint. Go maps those exact paths and `/robots.txt`, and serves public build assets under `/assets/`. All tool routes continue to use URL fragments. The inspector opens privacy guidance in a new tab so reading it preserves in-memory endpoint credentials in the original workspace.
 
 Endpoint creation keeps its configurable per-client quota (default five per minute) and shares a process-wide fixed window of 300 admissions per hour. This supports normal short bursts and leaves headroom below the 10,000-entry registry over an endpoint's 24-hour lifetime, even across window boundaries. Fixed windows can burst near a reset and process restart resets quota state.
@@ -82,7 +99,7 @@ Authenticated history list and detail requests share a quota of 120 per minute p
 
 Global counters use one key each. The history table is capped at 10,000 endpoint IDs and stores no credentials. Activity sweeps expired windows once per interval, and capacity pressure triggers reclamation before rejecting new keys. Idle tables remain bounded without background timers.
 
-The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a same-origin CSP, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.
+The multi-stage image contains only the static Go binary and compiled frontend, running as UID/GID 65532. With `CHROMASTONE_STATIC_DIR` set, Go serves the hash-routed HTML entrypoint and compiled assets. Missing files return 404 and reserved API, webhook, health, and events routes keep their existing behavior. The server applies a CSP with same-origin scripts and a narrow analytics connection allowance, no-referrer, nosniff, frame denial, and restricted browser permissions. The edge terminates HTTPS and is responsible for HSTS. The application emits lifecycle logs and does not record HTTP request bodies, query strings, or management headers.
 
 The default client identity is the transport peer. An explicit comma-separated `CHROMASTONE_TRUSTED_PROXY_CIDRS` permits `X-Forwarded-For` only from trusted peers. The server walks from the right, skips trusted hops, and uses the first untrusted IP. Missing, invalid, or entirely trusted chains fall back to the transport peer. An edge must overwrite forwarded identity or append the verified address. Keep direct traffic away from a proxied origin, use narrow ranges, and avoid logging sensitive URLs or headers at the edge.
 

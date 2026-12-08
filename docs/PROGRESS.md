@@ -375,3 +375,11 @@ PR #16 was merged at `233274e`. The follow-up uses the confirmed Railway hostnam
 PR #17 was merged at `3000ec5`. The landing footer now credits Jay, links to his GitHub and X profiles, and directs feedback to X. The profile links open in a new tab. The privacy and retention link stays in the current tab.
 
 Frontend lint, type checking, build, and all 36 unit tests passed. All 18 Chromium tests passed in Vite and Go production mode. The footer passed automated accessibility and width checks at 320, 390, and 1440 px. Pending external review.
+
+## Umami Cloud analytics
+
+The production bundle sends a single landing pageview per document and six allowlisted tool-open events through Umami's collection API. Requests contain fixed metadata. The root document's CSP allows the precise collection endpoint, and JavaScript remains self-only. See the [analytics design and production verification steps](ARCHITECTURE.md#usage-analytics).
+
+Go formatting, tests, vet, and build passed. Frontend lint, type checking, 36 unit tests, and the build passed. Chromium passed all 18 existing tests in Vite and all 20 tests against the Go-served production build, including payload and blocker checks. The live Umami collector returned HTTP 200 for a synthetic landing view and `json_open` sent by Chrome using the candidate build.
+
+Pending review, Railway deployment, and verification in the authenticated Umami dashboard. After deployment, use the browser Network panel and Umami Realtime or Events to verify the production path.

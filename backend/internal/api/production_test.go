@@ -112,6 +112,14 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 		res := httptest.NewRecorder()
 		handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, test.path, nil))
 		policy := res.Header().Get("Content-Security-Policy")
+		connect := "connect-src 'self';"
+		if test.path == "/" {
+			connect = "connect-src 'self' https://gateway.umami.is/api/send;"
+		}
+		if !strings.Contains(policy, "; "+connect) || !strings.Contains(policy, "; script-src 'self';") ||
+			strings.Contains(policy, "unsafe-") || strings.Contains(policy, "*") || strings.Contains(policy, "cloud.umami.is") {
+			t.Errorf("%s: unexpected script or connection policy %q", test.path, policy)
+		}
 		if res.Code != test.code || !strings.Contains(policy, "frame-ancestors 'none'") || !strings.Contains(policy, "worker-src 'self'") ||
 			res.Header().Get("X-Content-Type-Options") != "nosniff" || res.Header().Get("Referrer-Policy") != "no-referrer" {
 			t.Errorf("%s: got status %d and headers %v", test.path, res.Code, res.Header())
