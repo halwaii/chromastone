@@ -353,4 +353,18 @@ PR #14 was squash-merged at `e24d679`. The privacy and first-run work adds a dir
 
 Local checks passed Go formatting, tests, vet and build, frontend lint, type checking, build, 36 unit tests, and 15 Chromium tests in both Vite and production mode. The landing page, privacy page, and inspector passed automated accessibility and viewport checks at 320, 390, and 1440 px.
 
-Pending external review. Live Railway settings and log retention remain unverified. SEO and favicon work are tracked separately.
+PR #15 was squash-merged at `1c99c42`. Live Railway settings and log retention remain unverified.
+
+## Launch polish, SEO and metadata
+
+Added the crystal favicon, a 1200 × 630 PNG social preview, route-specific HTML metadata for the landing and privacy pages, and an explicit robots policy. All six workspace tools retain their hash routes and browser titles.
+
+Local verification passed Go formatting, tests, vet and build, frontend lint, type checking, build, 36 unit tests, and all 17 Chromium tests in Vite and Go production mode. The landing page, privacy page, and six workspace tools passed automated accessibility and width checks at 320, 390, and 1440 px.
+
+### Final operator checks
+
+- [ ] Confirm the actual public hostname, then populate absolute canonical and social URLs and inspect the rendered share cards.
+- [ ] Confirm public route and asset responses, tool navigation, and the production webhook flow.
+- [ ] Verify Railway ingress, logging, and billing safeguards. See the [full launch checklist](../README.md#final-production-launch-checklist).
+
+The public hostname was unavailable. Canonical URLs and absolute social URLs remain pending, and no sitemap is needed for the current two public pages.

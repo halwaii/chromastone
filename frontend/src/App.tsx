@@ -17,7 +17,7 @@ export function App() {
 
   useEffect(() => {
     if (privacy) return
-    document.title = tool ? `${tool.name} · Chromastone` : 'Chromastone · Developer Toolkit'
+    document.title = tool ? `${tool.name} · Chromastone` : 'Chromastone · Webhook Inspector and Developer Tools'
     if (previousTool.current !== tool) {
       document.getElementById('main-content')?.focus()
       previousTool.current = tool

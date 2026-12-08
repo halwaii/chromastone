@@ -186,3 +186,11 @@ go build ./...
 ```
 
 The Go module uses the canonical repository path `github.com/halwaii/chromastone/backend`.
+
+## Final production launch checklist
+
+- [ ] Confirm the public HTTPS hostname in Railway's service settings and verify it serves this deployment. The repository and deployment record did not identify a public hostname. The dashboard URL is for operators.
+- [ ] Once the hostname is confirmed, add an absolute canonical URL and matching `og:url` to `frontend/index.html` and `frontend/privacy.html`. Make `og:image` and `twitter:image` in the landing HTML absolute on the same public HTTPS hostname. Rebuild and confirm both crawlers fetch the expected tags from the initial HTML. Until then, the landing HTML references the preview by its root-relative asset path, which social platforms may ignore. The privacy page uses a text summary card. [Open Graph protocol](https://ogp.me/)
+- [ ] Verify direct GETs to `/`, `/privacy`, `/robots.txt`, `/assets/chromastone-icon.svg`, and `/assets/chromastone-social.png`. Check titles, media types, favicon rendering, and the preview on the platforms used for launch. Confirm all six tool links still use hash navigation and work with keyboard and mobile input.
+- [ ] Confirm robots rules allow the landing and privacy pages and disallow the API and webhook path prefixes. Robots rules guide crawlers. Authorization protects management data. [Robots.txt guidance](https://developers.google.com/search/docs/crawling-indexing/robots/intro)
+- [ ] Verify Railway health checks, one active replica, usage alerts, and log access and retention. Run the [Railway ingress verification](docs/RAILWAY_INGRESS_VERIFICATION.md). Use synthetic data to confirm webhook capture, history, authentication, expiry, and SSE reconnection through the public edge.

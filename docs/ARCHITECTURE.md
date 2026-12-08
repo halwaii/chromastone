@@ -74,7 +74,7 @@ UTC previews step over calendar days and combine selected hours and minutes only
 
 ## Production boundary
 
-The public `/privacy` path serves the frontend entrypoint directly. All tool routes continue to use URL fragments. The inspector opens privacy guidance in a new tab so reading it preserves in-memory endpoint credentials in the original workspace.
+The frontend build produces separate HTML for `/` and `/privacy`, with route-specific titles and metadata and a shared React entrypoint. Go maps those exact paths and `/robots.txt`, and serves public build assets under `/assets/`. All tool routes continue to use URL fragments. The inspector opens privacy guidance in a new tab so reading it preserves in-memory endpoint credentials in the original workspace.
 
 Endpoint creation keeps its configurable per-client quota (default five per minute) and shares a process-wide fixed window of 300 admissions per hour. This supports normal short bursts and leaves headroom below the 10,000-entry registry over an endpoint's 24-hour lifetime, even across window boundaries. Fixed windows can burst near a reset and process restart resets quota state.
 
