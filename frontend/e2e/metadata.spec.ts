@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 const title = 'Chromastone · Webhook Inspector and Developer Tools'
 const favicon = '/assets/chromastone-icon.svg'
 const preview = '/assets/chromastone-social.png'
+const productionOrigin = 'https://chromastone-production.up.railway.app'
 
 test('serves public metadata and assets without running JavaScript', async ({ request }) => {
   const home = await request.get('/')
@@ -14,15 +15,18 @@ test('serves public metadata and assets without running JavaScript', async ({ re
   }
   expect(html).toContain(`href="${favicon}"`)
   expect(html).toContain(`property="og:title" content="${title}"`)
-  expect(html).toContain(`property="og:image" content="${preview}"`)
+  expect(html).toContain(`rel="canonical" href="${productionOrigin}/"`)
+  expect(html).toContain(`property="og:url" content="${productionOrigin}/"`)
+  expect(html).toContain(`property="og:image" content="${productionOrigin}${preview}"`)
   expect(html).toContain('name="twitter:card" content="summary_large_image"')
-  expect(html).toContain(`name="twitter:image" content="${preview}"`)
-  expect(html).not.toMatch(/rel="canonical"|property="og:url"|localhost/)
+  expect(html).toContain(`name="twitter:image" content="${productionOrigin}${preview}"`)
 
   const privacy = await request.get('/privacy')
   expect(privacy.ok()).toBe(true)
   const privacyHTML = await privacy.text()
   expect(privacyHTML).toContain('<title>Privacy and Retention · Chromastone</title>')
+  expect(privacyHTML).toContain(`rel="canonical" href="${productionOrigin}/privacy"`)
+  expect(privacyHTML).toContain(`property="og:url" content="${productionOrigin}/privacy"`)
   expect(privacyHTML).toContain('webhook captures, retention, and management tokens')
   expect(privacyHTML).toContain('name="twitter:card" content="summary"')
   expect(privacyHTML).toContain(`href="${favicon}"`)

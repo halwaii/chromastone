@@ -363,8 +363,9 @@ Local verification passed Go formatting, tests, vet and build, frontend lint, ty
 
 ### Final operator checks
 
-- [ ] Confirm the actual public hostname, then populate absolute canonical and social URLs and inspect the rendered share cards.
+- [x] Confirm the public hostname and configure absolute canonical and social URLs. [Live Chromastone website](https://chromastone-production.up.railway.app/)
+- [ ] Inspect rendered share cards after deploying the metadata update.
 - [ ] Confirm public route and asset responses, tool navigation, and the production webhook flow.
 - [ ] Verify Railway ingress, logging, and billing safeguards. See the [full launch checklist](../README.md#final-production-launch-checklist).
 
-The public hostname was unavailable. Canonical URLs and absolute social URLs remain pending, and no sitemap is needed for the current two public pages.
+PR #16 was merged at `233274e`. The follow-up uses the confirmed Railway hostname for both canonical page URLs and the landing social preview. The existing two public pages are linked from the landing page.
