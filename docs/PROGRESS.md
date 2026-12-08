@@ -375,3 +375,7 @@ PR #16 was merged at `233274e`. The follow-up uses the confirmed Railway hostnam
 PR #17 was merged at `3000ec5`. The landing footer now credits Jay, links to his GitHub and X profiles, and directs feedback to X. The profile links open in a new tab. The privacy and retention link stays in the current tab.
 
 Frontend lint, type checking, build, and all 36 unit tests passed. All 18 Chromium tests passed in Vite and Go production mode. The footer passed automated accessibility and width checks at 320, 390, and 1440 px. Pending external review.
+
+## Historical launch audit
+
+The [launch audit](LAUNCH_AUDIT.md) records the findings and verification from immediately after PR #13. Later sections above track the shipped abuse controls, privacy guidance, and launch metadata. Production ingress and hosting checks remain listed under Final operator checks. The next step is review of the documentation change.
