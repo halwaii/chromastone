@@ -87,7 +87,10 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(dir, "assets"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	for name, content := range map[string]string{"index.html": "<html>chromastone</html>", "assets/index.js": "console.log('ui')"} {
+	for name, content := range map[string]string{
+		"index.html": "<html>chromastone</html>", "privacy.html": "<html>Privacy and Retention</html>",
+		"robots.txt": "User-agent: *", "assets/index.js": "console.log('ui')", "private.txt": "internal file",
+	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0644); err != nil {
 			t.Fatal(err)
 		}
@@ -102,7 +105,8 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 		path string
 		code int
 	}{
-		{"/", 200}, {"/privacy", 200}, {"/privacy/extra", 418}, {"/assets/index.js", 200}, {"/assets/", 404}, {"/assets/../index.html", 404},
+		{"/", 200}, {"/privacy", 200}, {"/robots.txt", 200}, {"/privacy.html", 418}, {"/privacy/extra", 418},
+		{"/private.txt", 418}, {"/assets/index.js", 200}, {"/assets/", 404}, {"/assets/../index.html", 404},
 		{"/assets/nonexistent.js", 404}, {"/api/endpoints/id/events", 418}, {"/webhooks/id", 418}, {"/health", 418},
 	} {
 		res := httptest.NewRecorder()
@@ -114,6 +118,12 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 		}
 		if test.path == "/assets/index.js" && !strings.Contains(res.Header().Get("Content-Type"), "javascript") {
 			t.Error("JavaScript asset has incorrect content type")
+		}
+		if test.path == "/privacy" && !strings.Contains(res.Body.String(), "Privacy and Retention") {
+			t.Error("privacy route did not serve its own HTML")
+		}
+		if test.path == "/robots.txt" && !strings.HasPrefix(res.Header().Get("Content-Type"), "text/plain") {
+			t.Error("robots.txt has incorrect content type")
 		}
 	}
 	if _, err := WithFrontend(next, os.DirFS(filepath.Join(dir, "assets"))); err == nil {

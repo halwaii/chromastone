@@ -118,7 +118,7 @@ func rejectIngest(w http.ResponseWriter, r *http.Request, delay time.Duration) {
 	writeAPIError(w, http.StatusTooManyRequests, "ingestion_limited", "webhook intake is busy; try again later")
 }
 
-// WithFrontend serves the hash-routed UI and built assets, and passes other paths
+// WithFrontend serves the public HTML pages, robots policy and built assets, and passes other paths
 // to the API unchanged, including the live stream writer.
 func WithFrontend(next http.Handler, files fs.FS) (http.Handler, error) {
 	info, err := fs.Stat(files, "index.html")
@@ -127,11 +127,17 @@ func WithFrontend(next http.Handler, files fs.FS) (http.Handler, error) {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(r.URL.Path, "/")
-		if name == "" || name == "privacy" {
+		switch name {
+		case "":
 			name = "index.html"
-		} else if !strings.HasPrefix(name, "assets/") {
-			next.ServeHTTP(w, r)
-			return
+		case "privacy":
+			name = "privacy.html"
+		case "robots.txt":
+		default:
+			if !strings.HasPrefix(name, "assets/") {
+				next.ServeHTTP(w, r)
+				return
+			}
 		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")

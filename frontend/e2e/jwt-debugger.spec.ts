@@ -9,7 +9,10 @@ test('decodes dummy JWTs, copies their JSON, and verifies without sending or sav
   await page.getByRole('link', { name: /JWT Debugger.*Available/ }).click()
   await expect(page.getByRole('heading', { name: 'JWT Debugger', level: 1 })).toBeVisible()
   const requests: string[] = []
-  page.on('request', (request) => requests.push(request.url()))
+  const favicon = new URL('/assets/chromastone-icon.svg', page.url()).href
+  page.on('request', (request) => {
+    if (request.method() !== 'GET' || request.url() !== favicon) requests.push(request.url())
+  })
   await page.getByRole('button', { name: 'Load example' }).click()
   await expect(page.getByText('Signature unchecked.')).toBeVisible()
   const jwt = await page.getByLabel('Compact JWT').inputValue()
@@ -60,7 +63,10 @@ test('handles expired and malformed tokens, ignores key URLs, and rejects alg:no
   const token = page.getByLabel('Compact JWT')
   const decode = page.getByRole('button', { name: 'Decode token' })
   const requests: string[] = []
-  page.on('request', (request) => requests.push(request.url()))
+  const favicon = new URL('/assets/chromastone-icon.svg', page.url()).href
+  page.on('request', (request) => {
+    if (request.method() !== 'GET' || request.url() !== favicon) requests.push(request.url())
+  })
   const header = Buffer.from('{"alg":"none","jku":"https://example.invalid/keys","x5u":"https://example.invalid/cert"}').toString('base64url')
   const payload = Buffer.from('{"exp":1,"sub":42,"label":"<img onerror=alert(1)>"}').toString('base64url')
   await token.fill(`${header}.${payload}.`)

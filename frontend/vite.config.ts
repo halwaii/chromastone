@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
@@ -8,6 +9,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      rolldownOptions: {
+        input: [
+          fileURLToPath(new URL('./index.html', import.meta.url)),
+          fileURLToPath(new URL('./privacy.html', import.meta.url)),
+        ],
+      },
+    },
     server: {
       proxy: {
         '^/health(?:$|\\?)': target,
