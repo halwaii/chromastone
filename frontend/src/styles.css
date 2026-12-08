@@ -397,6 +397,30 @@ main:focus {
   width: 19px;
 }
 
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.footer-creator {
+  display: grid;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.footer-feedback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-violet-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .workspace {
   display: grid;
   min-height: 100vh;
