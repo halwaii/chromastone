@@ -369,3 +369,9 @@ Local verification passed Go formatting, tests, vet and build, frontend lint, ty
 - [ ] Verify Railway ingress, logging, and billing safeguards. See the [full launch checklist](../README.md#final-production-launch-checklist).
 
 PR #16 was merged at `233274e`. The follow-up uses the confirmed Railway hostname for both canonical page URLs and the landing social preview. The existing two public pages are linked from the landing page.
+
+## Creator footer
+
+PR #17 was merged at `3000ec5`. The landing footer now credits Jay, links to his GitHub and X profiles, and directs feedback to X. The profile links open in a new tab. The privacy and retention link stays in the current tab.
+
+Frontend lint, type checking, build, and all 36 unit tests passed. All 18 Chromium tests passed in Vite and Go production mode. The footer passed automated accessibility and width checks at 320, 390, and 1440 px. Pending external review.
