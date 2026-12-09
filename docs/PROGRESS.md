@@ -387,3 +387,24 @@ The production bundle sends a single landing pageview per document and six allow
 Go formatting, tests, vet, and build passed. Frontend lint, type checking, 36 unit tests, and the build passed. Chromium passed all 18 existing tests in Vite and all 20 tests against the Go-served production build, including payload and blocker checks. The live Umami collector returned HTTP 200 for a synthetic landing view and `json_open` sent by Chrome using the candidate build.
 
 Pending review, Railway deployment, and verification in the authenticated Umami dashboard. After deployment, use the browser Network panel and Umami Realtime or Events to verify the production path.
+
+## Milestone 10 — Secure API Runner
+
+The owner approved implementing the runner before persistent infrastructure and authentication. The feature branch adds a controlled-beta HTTP workspace and dedicated Go service. The server is disabled by default, so production continues to display **Coming Soon**. The [architecture decision record](decisions/0002-secure-api-runner.md) documents the API, threat model, limits, and operator controls.
+
+### Decisions
+
+- Keep the allowlist hostname-scoped and require exact entries. Validate all DNS results and dial one vetted address while verifying the original TLS hostname. Use one fresh HTTP/1.1 transport per execution.
+- Bound request and response data, time, concurrency, global admissions, and client limiter state. Keep the runner’s quotas independent of webhook traffic and reuse trusted-proxy identity.
+- Retain only 25 sanitized summaries in workspace memory. Gate the fixed analytics event on runtime availability and keep all execution data out of analytics.
+
+### Verification
+
+- Local formatting of modified Go files, `go test ./...`, `go vet ./...`, and `go build ./...` passed. The installed Windows compiler lacks 64-bit support for `go test -race ./...`. The Linux Go workflow runs the race suite.
+- Frontend lint, type checking, all 40 unit tests, and the production build passed. Playwright passed 22 tests in Vite mode, with three production-only analytics tests skipped there. All 25 tests passed against the Go-served production bundle.
+- The production smoke script passed against the locally built Go server and compiled frontend, including the disabled runner and existing SSE checks. Docker is unavailable on the local Windows host. The Production CI workflow builds the image and runs the same smoke script in the container.
+- A locally enabled runner with `example.com` as its sole approved destination completed a real HTTPS GET and returned upstream `200`.
+
+### Pending work and proposed next step
+
+Review the draft pull request and the Linux CI results. Keep hosted execution disabled during review. Before a controlled beta, obtain owner approval, verify actual ingress and egress controls, review approved hosts and routes, and confirm platform logging and cost controls. Review abuse and security separately before public release. Persistent infrastructure and authentication require separate approval.

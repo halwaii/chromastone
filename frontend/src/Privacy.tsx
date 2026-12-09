@@ -25,6 +25,11 @@ export function Privacy() {
           <h2 id="privacy-access">Management tokens</h2>
           <p>The server returns the token at creation and stores its hash. The workspace holds your token in memory. Reloading or leaving the workspace clears that copy. Save the endpoint ID and token securely if you need to reconnect. A lost token cannot be recovered. Create a new endpoint if you lose access.</p>
         </section>
+        <section className="workspace-panel" aria-labelledby="privacy-runner">
+          <h2 id="privacy-runner">Hosted API Runner</h2>
+          <p>When the controlled beta is enabled, Chromastone’s server processes the destination URL, headers, credentials, and body you enter. It sends them to the selected destination and relays the bounded response to your browser. The destination can retain what you send. Use synthetic data or narrowly scoped credentials and choose HTTPS for requests with secrets.</p>
+          <p>Chromastone’s runner does not log or retain request or response content. The workspace keeps the current request and response in page memory. Session history holds up to 25 entries with the method, destination origin, time, status, and duration. Leaving the workspace or reloading clears that history. Analytics may count opening the enabled tool and receives no runner request data, destinations, or history.</p>
+        </section>
         <section className="workspace-panel" aria-labelledby="privacy-logs">
           <h2 id="privacy-logs">Hosting and logs</h2>
           <p>The application emits server lifecycle logs. Railway handles hosting and can retain HTTP metadata such as request paths and source IP addresses under its own logging settings. Avoid putting secrets in URLs.</p>

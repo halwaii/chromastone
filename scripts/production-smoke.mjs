@@ -33,6 +33,16 @@ for (const pattern of [/src="(\/assets\/[^"]+\.js)"/, /href="(\/assets\/[^"]+\.c
 }
 assert.equal((await fetchAt('/assets/missing.js')).status, 404)
 assert.equal((await fetchAt('/api/unknown')).status, 404)
+const runnerStatus = await fetchAt('/api/runner/status')
+assert.equal(runnerStatus.status, 200)
+assert.equal(runnerStatus.headers.get('cache-control'), 'no-store')
+assert.deepEqual(await runnerStatus.json(), { enabled: false })
+const runnerExecute = await fetchAt('/api/runner/execute', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ method: 'GET', url: 'https://example.com/' }),
+})
+assert.equal(runnerExecute.status, 503)
+assert.equal((await runnerExecute.json()).error.code, 'runner_disabled')
 
 const create = await fetchAt('/api/endpoints', { method: 'POST' })
 assert.equal(create.status, 201)
@@ -89,4 +99,4 @@ try {
   clearTimeout(deadline)
 }
 
-console.log('Production smoke passed: frontend assets, security headers, API, capture, history, redaction and SSE beyond 30 seconds')
+console.log('Production smoke passed: frontend assets, security headers, disabled runner, API, capture, history, redaction and SSE beyond 30 seconds')

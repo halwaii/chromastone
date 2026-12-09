@@ -13,6 +13,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /chromastone ./cmd/serv
 FROM scratch
 WORKDIR /app
 COPY --from=backend /chromastone /app/chromastone
+COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=frontend /build/dist/ /app/frontend/
 ENV CHROMASTONE_STATIC_DIR=/app/frontend
 EXPOSE 8080

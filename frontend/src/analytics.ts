@@ -11,13 +11,13 @@ const toolEvents = {
   'encoding-toolkit': 'encoding_open',
   'regex-playground': 'regex_open',
   'cron-builder': 'cron_open',
-  'api-runner': undefined,
-} as const satisfies Record<Tool['id'], string | undefined>
+  'api-runner': 'api_runner_open',
+} as const satisfies Record<Tool['id'], string>
 
 let landingRecorded = false
 let previousTool: Tool['id'] | undefined
 
-export async function recordView(tool: Tool['id'] | undefined) {
+export async function recordView(tool: Tool | undefined) {
   if (!import.meta.env.PROD || window.location.origin !== origin || window.location.pathname !== '/') return
 
   try {
@@ -27,9 +27,9 @@ export async function recordView(tool: Tool['id'] | undefined) {
       localStorage.getItem('umami.disabled')
     ) return
 
-    const name = tool === undefined ? undefined : toolEvents[tool]
-    const shouldSend = tool === undefined ? !landingRecorded : name && previousTool !== tool
-    previousTool = tool
+    const name = tool?.availability === 'Available' ? toolEvents[tool.id] : undefined
+    const shouldSend = tool === undefined ? !landingRecorded : name && previousTool !== tool.id
+    previousTool = name ? tool?.id : undefined
     if (!shouldSend) return
     if (tool === undefined) landingRecorded = true
 

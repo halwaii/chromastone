@@ -67,6 +67,12 @@ export function toolHref(id: ToolId) {
   return `#/workspace/${id}`
 }
 
-export function toolFromHash(hash: string) {
-  return tools.find((tool) => toolHref(tool.id) === hash)
+const betaTools = tools.map((tool): Tool => tool.id === 'api-runner' ? { ...tool, availability: 'Available' } : tool)
+
+export function toolsFor(runnerEnabled: boolean) {
+  return runnerEnabled ? betaTools : tools
+}
+
+export function toolFromHash(hash: string, runnerEnabled: boolean) {
+  return toolsFor(runnerEnabled).find((tool) => toolHref(tool.id) === hash)
 }

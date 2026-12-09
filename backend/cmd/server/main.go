@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/halwaii/chromastone/backend/internal/api"
+	"github.com/halwaii/chromastone/backend/internal/runner"
 	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
 
@@ -54,6 +55,11 @@ func run() error {
 		return err
 	}
 	handler := api.WithIngressLimits(api.NewHandlerWithEvents(registry, limiter, history, events), proxies)
+	runnerService, err := runner.NewFromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+	handler = api.WithRunner(handler, runnerService, proxies)
 	if dir := os.Getenv("CHROMASTONE_STATIC_DIR"); dir != "" {
 		handler, err = api.WithFrontend(handler, os.DirFS(dir))
 		if err != nil {

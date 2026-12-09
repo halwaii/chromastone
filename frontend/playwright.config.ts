@@ -21,6 +21,7 @@ export default defineConfig({
       env: {
         CHROMASTONE_ADDR: '127.0.0.1:18082',
         CHROMASTONE_STATIC_DIR: production ? '../frontend/dist' : '',
+        CHROMASTONE_RUNNER_ENABLED: 'false',
       },
     },
     ...(production ? [] : [{
