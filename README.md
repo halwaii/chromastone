@@ -99,6 +99,22 @@ When day of month and day of week are both explicit, either day field can match.
 
 **Preview schedule** shows up to ten executions strictly after the current time, in UTC or the browser's timezone. In local time, missing wall-clock minutes are skipped and repeated minutes are shown at both offsets. A deployed scheduler may apply its own DST policy. The preview searches 18,300 days and has a two-second worker deadline. Expressions are limited to 256 ASCII characters. Processing stays in the current browser view.
 
+### API Runner controlled beta
+
+API Runner appears as **Coming Soon** by default. For local testing or an owner-approved isolated beta instance, start Go from `backend/` with an exact hostname allowlist. This example authorizes the public IANA example site only.
+
+```powershell
+$env:CHROMASTONE_RUNNER_ENABLED = 'true'
+$env:CHROMASTONE_RUNNER_ALLOWED_HOSTS = 'example.com'
+go run ./cmd/server
+```
+
+Start the frontend as above, open **API Runner**, and choose **Load example** then **Send**. Inspect the status, response headers, and raw HTML text. To try JSON or test a webhook, add the exact hostname of a public fixture or a staging Chromastone receiver you control to the allowlist and restart Go. For a webhook, generate an endpoint on that instance, paste its webhook URL, choose `POST` and a synthetic JSON body, then check the `202` response and the capture in Webhook Inspector. Localhost webhook URLs are outside the runner’s destination policy.
+
+Headers and credentials you enter, the full destination, and the body pass through the server. Use HTTPS for sensitive requests. The workspace keeps up to 25 sanitized summaries in memory. **Export cURL** can copy a redacted POSIX command or ask for confirmation before copying the full request. Upstream HTTP errors remain inspectable responses.
+
+To disable, set `CHROMASTONE_RUNNER_ENABLED=false` or remove it, restart the backend, and reload the workspace. The same image and frontend build work in both modes. See the [runner contract, limits, and beta release checks](docs/decisions/0002-secure-api-runner.md).
+
 ### Frontend verification
 
 From `frontend/`, verify the app with:

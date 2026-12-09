@@ -105,3 +105,40 @@ test('keeps tools available when analytics is blocked or disabled', async ({ pag
   await useTool()
   expect(attempts).toBe(1)
 })
+
+test('counts opening the enabled runner without sending source URLs or execution contents', async ({ page, baseURL }) => {
+  test.skip(process.env.PLAYWRIGHT_PRODUCTION !== '1', 'Uses the production bundle')
+  await serveBuildAtProductionOrigin(page, baseURL!)
+  let enabled = false
+  await page.route(site + '/api/runner/status', (route) => route.fulfill({ json: { enabled } }))
+  const events: unknown[] = []
+  await page.route(collector, async (route) => {
+    expect(await route.request().headerValue('referer')).toBeNull()
+    expect(await route.request().headerValue('cookie')).toBeNull()
+    events.push(route.request().postDataJSON())
+    await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await page.goto(site + '/?private=source#' + '/workspace/api-runner')
+  await expect(page.getByRole('heading', { name: 'Coming Soon' })).toBeVisible()
+  await page.getByRole('link', { name: 'JSON Studio' }).click()
+  await expect.poll(() => events.length).toBe(1)
+
+  enabled = true
+  await page.reload()
+  await expect.poll(() => events.length).toBe(2)
+  await page.getByRole('link', { name: /API Runner/ }).click()
+  await expect.poll(() => events.length).toBe(3)
+  await page.route(site + '/api/runner/execute', (route) => route.fulfill({ json: {
+    status: 200, status_text: 'OK', duration_ms: 20, body_bytes: 14, headers: [], body: 'private-result', body_state: 'text', truncated: false,
+  } }))
+  await page.getByLabel('Request URL').fill('https://example.com/private-path?key=private-query')
+  await page.getByRole('button', { name: 'Auth', exact: true }).click()
+  await page.getByLabel('Authentication').selectOption('Bearer Token')
+  await page.getByLabel('Bearer token').fill('private-token')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(page.getByLabel('Response body')).toHaveValue('private-result')
+  await page.getByRole('link', { name: 'JSON Studio' }).click()
+  await expect.poll(() => events.length).toBe(4)
+  expect(events).toEqual(['json_open', 'json_open', 'api_runner_open', 'json_open']
+    .map((name) => ({ type: 'event', payload: { ...metadata, name } })))
+})

@@ -1198,6 +1198,47 @@ textarea.json-editor-layer:focus-visible {
 .regex-captures dt { color: var(--color-violet-ink); }
 .regex-error { overflow-wrap: anywhere; }
 
+.runner-workspace, .runner-fields, .runner-rows { display: grid; gap: 12px; }
+.runner-notice { max-width: 88ch; }
+.runner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+@media (min-width: 1180px) {
+  .runner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.runner-address, .runner-row { display: grid; align-items: end; gap: 8px; }
+.runner-address { grid-template-columns: auto minmax(0, 1fr); }
+.runner-row { grid-template-columns: auto repeat(2, minmax(0, 1fr)) auto; align-items: center; }
+.runner-row input[type="checkbox"] { accent-color: var(--color-violet-ink); inline-size: 17px; block-size: 17px; }
+.runner-icon-button { padding-inline: 9px; }
+.runner-actions, .runner-response-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.runner-text { display: block; min-height: 13rem; resize: vertical; }
+.runner-grid .json-editor { min-height: 13rem; height: clamp(13rem, 33vh, 25rem); }
+.runner-response-meta, .runner-response-headers, .runner-history { font: 0.8rem/1.5 var(--font-mono); }
+.runner-response-meta { color: var(--color-muted); overflow-wrap: anywhere; }
+.runner-status { color: #a7d8bc; }
+.runner-status-error { color: #f1b2c0; }
+.runner-response-headers summary { color: var(--color-violet-ink); cursor: pointer; }
+.runner-response-headers dl { margin-top: 8px; max-height: 16rem; overflow: auto; }
+.runner-response-headers dl > div, .runner-history li {
+  display: grid;
+  gap: 5px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+.runner-response-headers dl > div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.runner-response-headers dt { color: var(--color-muted); }
+.runner-history li { grid-template-columns: 6ch minmax(0, 1fr) auto auto auto; }
+.runner-history time { color: var(--color-muted); }
+@media (max-width: 480px) {
+  .runner-history li { grid-template-columns: 6ch minmax(0, 1fr) auto; }
+  .runner-history time { grid-column: span 2; }
+}
+
 .cron-controls, .cron-preview-body {
   display: grid;
   gap: 12px;

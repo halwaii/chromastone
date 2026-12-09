@@ -1,3 +1,5 @@
+import type { RunnerRequest, RunnerResponse } from './runner.ts'
+
 export interface Endpoint {
   id: string
   created_at: string
@@ -65,6 +67,8 @@ interface RequestOptions {
   method?: 'GET' | 'POST'
   token?: string
   signal?: AbortSignal
+  json?: RunnerRequest
+  credentials?: RequestCredentials
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -142,9 +146,11 @@ function retryAfter(value: string | null): number {
 async function fetchAPI(path: string, options: RequestOptions, accept: string): Promise<Response> {
   const headers = new Headers({ Accept: accept })
   if (options.token !== undefined) headers.set('Authorization', `Bearer ${options.token}`)
+  if (options.json !== undefined) headers.set('Content-Type', 'application/json')
 
   const response = await fetch(path, {
     method: options.method ?? 'GET', headers, signal: options.signal, cache: 'no-store', redirect: 'error',
+    body: options.json && JSON.stringify(options.json), credentials: options.credentials,
   })
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null)
@@ -175,6 +181,25 @@ function endpointPath(id: string) {
 }
 
 export const api = {
+  async runnerEnabled(signal: AbortSignal): Promise<boolean> {
+    const result = await request('/api/runner/status', { signal, credentials: 'omit' })
+    return isRecord(result) && result.enabled === true
+  },
+  async executeRunner(json: RunnerRequest, signal: AbortSignal): Promise<RunnerResponse> {
+    const value = await request('/api/runner/execute', { method: 'POST', credentials: 'omit', signal, json })
+    if (!isRecord(value) || !isIntegerBetween(value.status, 200, 599) || typeof value.status_text !== 'string' ||
+        !isIntegerBetween(value.duration_ms, 0, Number.MAX_SAFE_INTEGER) || !isIntegerBetween(value.body_bytes, 0, 1024 * 1024) ||
+        typeof value.truncated !== 'boolean' || typeof value.body !== 'string' || value.body.length > 1024 * 1024 ||
+        (value.body_state !== 'text' && value.body_state !== 'empty' && value.body_state !== 'unsupported') ||
+        !Array.isArray(value.headers) || value.headers.length > 4096 ||
+        !value.headers.every((field: unknown) => isRecord(field) && typeof field.name === 'string' && typeof field.value === 'string')) {
+      throw new InvalidResponse()
+    }
+    return {
+      status: value.status, status_text: value.status_text, duration_ms: value.duration_ms, body_bytes: value.body_bytes,
+      headers: value.headers, body: value.body, body_state: value.body_state, truncated: value.truncated,
+    }
+  },
   async health(signal?: AbortSignal): Promise<{ status: 'ok' }> {
     const result = await request('/health', { signal })
     if (!isRecord(result) || result.status !== 'ok') throw new InvalidResponse()

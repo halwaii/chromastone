@@ -18,8 +18,8 @@ Milestones are completed in order and require explicit approval before starting 
    - **9C — Encoding Toolkit (completed)** — browser-local UTF-8 conversions and SHA-2 digests.
    - **9D — Regex Playground (completed)** — browser-local JavaScript matches, capture inspection, and replacement previews.
    - **9E — Cron Builder (implemented)** — visual and manual Unix cron editing with UTC and browser-local previews. This is the final utility in the initial launch scope.
-10. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements.
-11. **Secure API Runner** — execute HTTP requests with server-side request-forgery protections.
+10. **Secure API Runner (controlled beta, disabled by default)** — execute individual HTTP requests to approved public hostnames with server-side request-forgery protections. The owner approved moving this milestone ahead of persistent infrastructure and authentication. General availability requires dedicated security and abuse-risk reviews.
+11. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements. Starts after separate owner approval.
 12. **Monetization** — define and implement premium capabilities after product validation.
 
 The order and scope of future milestones may change based on user feedback and product validation.

@@ -1,5 +1,6 @@
 import { ChevronRight, PanelTop } from 'lucide-react'
 import { useState } from 'react'
+import { ApiRunner } from './ApiRunner'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
 import { CronBuilder } from './CronBuilder'
@@ -7,19 +8,20 @@ import { EncodingToolkit } from './EncodingToolkit'
 import { JsonStudio } from './JsonStudio'
 import { JwtDebugger } from './JwtDebugger'
 import { RegexPlayground } from './RegexPlayground'
-import { toolHref, tools } from './tools'
+import type { HistoryEntry } from './runner'
+import { toolHref, toolsFor } from './tools'
 import type { Tool } from './tools'
 import { WebhookInspector } from './WebhookInspector'
 import type { InspectorSessions } from './WebhookInspector'
 
-function Sidebar({ active }: { active: Tool }) {
+function Sidebar({ active, runnerEnabled }: { active: Tool; runnerEnabled: boolean }) {
   return (
     <aside className="workspace-sidebar">
       <div className="sidebar-brand"><Brand /></div>
       <nav className="sidebar-nav" aria-label="Workspace tools">
         <p className="eyebrow">Tools</p>
         <ul>
-          {tools.map((tool) => (
+          {toolsFor(runnerEnabled).map((tool) => (
             <li key={tool.id}>
               <a className="nav-tool" href={toolHref(tool.id)} aria-current={active.id === tool.id ? 'page' : undefined}>
                 <tool.icon size={17} strokeWidth={1.7} aria-hidden="true" />
@@ -35,8 +37,11 @@ function Sidebar({ active }: { active: Tool }) {
   )
 }
 
-export function Workspace({ active }: { active: Tool }) {
+export function Workspace({ active, runnerEnabled, disableRunner }: {
+  active: Tool; runnerEnabled: boolean; disableRunner: () => void
+}) {
   const [sessions, setSessions] = useState<InspectorSessions>({ entries: [], activeId: null })
+  const [runnerHistory, setRunnerHistory] = useState<HistoryEntry[]>([])
   let toolView
   switch (active.id) {
     case 'webhook-inspector':
@@ -57,14 +62,15 @@ export function Workspace({ active }: { active: Tool }) {
     case 'cron-builder':
       toolView = <CronBuilder />
       break
-    default:
-      toolView = (
+    case 'api-runner':
+      toolView = runnerEnabled ? <ApiRunner history={runnerHistory} setHistory={setRunnerHistory} onDisable={disableRunner} /> : (
         <section className="workspace-panel" aria-labelledby="workspace-panel-title">
           <div className="empty-state">
             <span className="empty-icon tool-icon tool-icon-accent">
               <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
             </span>
             <h2 id="workspace-panel-title">Coming Soon</h2>
+            <p>Hosted API Runner execution is disabled on this instance.</p>
           </div>
         </section>
       )
@@ -72,7 +78,7 @@ export function Workspace({ active }: { active: Tool }) {
 
   return (
     <div className="workspace">
-      <Sidebar active={active} />
+      <Sidebar active={active} runnerEnabled={runnerEnabled} />
       <div className="workspace-pane min-w-0">
         <header className="workspace-topbar flex items-center gap-2.5">
           <PanelTop size={16} aria-hidden="true" />

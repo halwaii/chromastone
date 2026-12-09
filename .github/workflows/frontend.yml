@@ -46,3 +46,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Dashboard regression tests
         run: npm run test:e2e
+      - name: Production runner and analytics regression tests
+        env:
+          PLAYWRIGHT_PRODUCTION: '1'
+        run: npm run test:e2e -- api-runner.spec.ts analytics.spec.ts

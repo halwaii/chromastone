@@ -72,6 +72,12 @@ Cron Builder parses at most 256 characters for field validation and descriptions
 
 UTC previews step over calendar days and combine selected hours and minutes only on matching dates. Browser-local previews skip UTC days whose possible local calendar dates cannot match, then check real minute instants on the remaining days. This avoids constructing a local time that may be ambiguous or absent during a clock change. Preview ends at ten results or 18,300 days.
 
+## Secure API Runner
+
+The runner is a Go standard-library service under `backend/internal/runner`. Its handler validates and admits a bounded JSON request, then resolves an exact allowlisted DNS hostname and pins one validated public IP for one outbound HTTP transfer. The service returns upstream status, headers, and a bounded UTF-8 text preview inside a new JSON response. It keeps no request content after processing. The shared `api` boundary supplies the client identity from the existing trusted-proxy policy. The [architecture decision record](decisions/0002-secure-api-runner.md) describes the contract, threat model, controls, limits, and release gates.
+
+The frontend reads the non-cacheable runtime status endpoint to gate the tool registry, workspace, and fixed `api_runner_open` event. The runner’s form and current response live in the tool view. Sanitized history lives in workspace memory and survives navigation between tools in that workspace. A single flag controls both the availability response and execution route. The image includes the base CA bundle for normal outbound HTTPS verification.
+
 ## Production boundary
 
 ### Usage analytics

@@ -1,10 +1,10 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Brand, Crystal } from './Brand'
-import { toolHref, tools } from './tools'
+import { toolHref, toolsFor } from './tools'
 
 const workspaceHref = toolHref('webhook-inspector')
 
-export function Landing() {
+export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
   return (
     <div className="landing min-h-screen">
       <header className="landing-header">
@@ -57,7 +57,7 @@ export function Landing() {
             </a>
           </div>
           <ul className="tool-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {tools.map((tool) => (
+            {toolsFor(runnerEnabled).map((tool) => (
               <li key={tool.id}>
                 <a className="tool-card" href={toolHref(tool.id)}>
                   <div className="flex items-center justify-between gap-2">
