@@ -174,6 +174,9 @@ func WithSecurityHeaders(next http.Handler) http.Handler {
 			scriptSources += " 'wasm-unsafe-eval'"
 		}
 		connectSources := "'self'"
+		if strings.HasPrefix(workerAsset, "runner-direct.worker-") && strings.HasSuffix(workerAsset, ".js") && !strings.Contains(workerAsset, "/") {
+			connectSources = "https:"
+		}
 		if r.URL.Path == "/" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
 			connectSources += " https://gateway.umami.is/api/send"
 		}

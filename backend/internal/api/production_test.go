@@ -159,3 +159,17 @@ func TestWASMCompilationPolicyIsScopedToSQLWorker(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowserDirectConnectionPolicyIsScopedToWorker(t *testing.T) {
+	handler := WithSecurityHeaders(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	for _, path := range []string{"/", "/privacy", "/assets/sql.worker-test.js", "/api/runner/execute", "/assets/runner-direct.worker-test.js"} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		got := strings.Contains(response.Header().Get("Content-Security-Policy"), "; connect-src https:;")
+		if got != (path == "/assets/runner-direct.worker-test.js") {
+			t.Errorf("%s: unexpected connection policy", path)
+		}
+	}
+}

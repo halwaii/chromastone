@@ -1,5 +1,9 @@
 # Progress
 
+## Release follow-up
+
+PR #22 was squash-merged at `97661845f3d0f5bda86d8a514e3bc25087eca37c`. SQL production activation requires the Railway build variable `VITE_SQL_PLAYGROUND_ENABLED=true`. Hosted API execution stays disabled pending verified ingress, egress, destination approval, logging and abuse controls. The browser-direct fallback has its own default-off build flag. The production document policy and hosted SSRF controls remain in place.
+
 ## Milestone 1 — Backend Foundation
 
 **Status:** Complete — 2026-12-07.
