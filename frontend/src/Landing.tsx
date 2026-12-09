@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Brand, Crystal } from './Brand'
-import { toolHref, toolsFor } from './tools'
+import { sqlPlaygroundEnabled, toolHref, toolsFor } from './tools'
 
 const workspaceHref = toolHref('webhook-inspector')
 
@@ -29,7 +29,8 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
               <span>one workspace.</span>
             </h1>
             <p className="hero-description">
-              Inspect webhooks live and use five browser-local tools for JSON, JWTs, encoding, regular expressions, and cron schedules.
+              {sqlPlaygroundEnabled ? 'Inspect webhooks live and use browser-local tools for JSON, JWTs, encoding, regular expressions, cron schedules, and SQLite.' :
+                'Inspect webhooks live and use five browser-local tools for JSON, JWTs, encoding, regular expressions, and cron schedules.'}
             </p>
             <a className="button button-primary" href={workspaceHref}>
               Open Workspace <ArrowRight size={17} aria-hidden="true" />

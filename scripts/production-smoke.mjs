@@ -44,6 +44,22 @@ const runnerExecute = await fetchAt('/api/runner/execute', {
 assert.equal(runnerExecute.status, 503)
 assert.equal((await runnerExecute.json()).error.code, 'runner_disabled')
 
+const [sqlWorker, sqlWasm] = process.argv.slice(3)
+if (sqlWorker || sqlWasm) {
+  assert.match(sqlWorker, /^sql\.worker-[\w-]+\.js$/)
+  assert.match(sqlWasm, /^sqlite3-[\w-]+\.wasm$/)
+  assert.doesNotMatch(home.headers.get('content-security-policy') ?? '', /unsafe-eval/)
+  const worker = await fetchAt(`/assets/${sqlWorker}`)
+  assert.equal(worker.status, 200)
+  assert.match(worker.headers.get('content-security-policy') ?? '', /script-src 'self' 'wasm-unsafe-eval';/)
+  assert.ok((await worker.text()).includes(sqlWasm), 'SQL worker must refer to the shipped local WASM asset')
+  const wasm = await fetchAt(`/assets/${sqlWasm}`)
+  assert.equal(wasm.status, 200)
+  assert.equal(wasm.headers.get('content-type'), 'application/wasm')
+  await WebAssembly.compile(await wasm.arrayBuffer())
+  console.log('SQL smoke passed: worker CSP and local SQLite WASM asset')
+}
+
 const create = await fetchAt('/api/endpoints', { method: 'POST' })
 assert.equal(create.status, 201)
 const { endpoint, management_token: token } = await create.json()

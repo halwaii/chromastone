@@ -14,6 +14,7 @@ export function Privacy() {
         <section className="workspace-panel" aria-labelledby="privacy-local">
           <h2 id="privacy-local">Browser-local tools</h2>
           <p>JSON Studio, JWT Debugger, Encoding Toolkit, Regex Playground, and Cron Builder process inputs in your browser. These tools do not send inputs to Chromastone’s server or save them in persistent browser storage. Copy and download actions use your device when you choose them.</p>
+          <p>When available, SQL Playground downloads a same-origin SQLite engine. Queries, database and CSV files, and results stay in your browser. Its database and query history are temporary. Leaving or reloading the tool clears both. Cancelling an operation restarts the worker with a fresh sample database. Downloads and clipboard copies require an explicit action. The fixed tool-open event contains no SQL or file data.</p>
         </section>
         <section className="workspace-panel" aria-labelledby="privacy-capture">
           <h2 id="privacy-capture">Webhook capture and retention</h2>

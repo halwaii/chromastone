@@ -142,3 +142,36 @@ test('counts opening the enabled runner without sending source URLs or execution
   expect(events).toEqual(['json_open', 'json_open', 'api_runner_open', 'json_open']
     .map((name) => ({ type: 'event', payload: { ...metadata, name } })))
 })
+
+test('gates sql_open and excludes SQL, filenames, values and results', async ({ page, baseURL }) => {
+  test.skip(process.env.PLAYWRIGHT_PRODUCTION !== '1', 'Uses the production bundle')
+  // Context routing also intercepts static asset requests initiated by the dedicated worker.
+  await page.context().route(site + '/**', async (route) => {
+    const url = new URL(route.request().url())
+    const response = await route.fetch({ url: baseURL + url.pathname + url.search })
+    await route.fulfill({ response })
+  })
+  const events: unknown[] = []
+  await page.context().route(collector, async (route) => {
+    expect(await route.request().headerValue('referer')).toBeNull()
+    expect(await route.request().headerValue('cookie')).toBeNull()
+    events.push(route.request().postDataJSON())
+    await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  const enabled = process.env.VITE_SQL_PLAYGROUND_ENABLED === 'true'
+  await page.goto(site + '/?file=private-filename#/workspace/sql-playground')
+  if (enabled) {
+    const run = page.getByRole('button', { name: 'Run query' })
+    await expect(run).toBeEnabled()
+    await page.getByLabel('SQL query', { exact: true }).fill("CREATE TABLE private_table AS SELECT 'private-result' AS val; SELECT val FROM private_table;")
+    await run.click()
+    await page.getByRole('button', { name: /Statement 2/ }).click()
+    await expect(page.getByRole('cell', { name: 'private-result' })).toBeVisible()
+  } else {
+    await expect(page.getByRole('heading', { name: 'Coming Soon' })).toBeVisible()
+  }
+  await page.getByRole('link', { name: 'JSON Studio', exact: true }).click()
+  await expect.poll(() => events.length).toBe(enabled ? 2 : 1)
+  expect(events).toEqual((enabled ? ['sql_open', 'json_open'] : ['json_open'])
+    .map((name) => ({ type: 'event', payload: { ...metadata, name } })))
+})
