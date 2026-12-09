@@ -12,7 +12,9 @@ Browser Mode uses a 15-second deadline, cancels streaming when it captures 1 MiB
 
 Verification passed for the locked npm install, lint, type checking, 48 unit tests and the build. Chromium passed 27 tests in Vite and 29 in the default Go-served production build. The skipped tests apply to different build modes. Go formatting, tests, vet, and build passed. Linux CI runs the Docker smoke test and race suite because Docker is unavailable locally and the Windows compiler lacks 64-bit race build support.
 
-Next step: review the new pull request. After approval and merge, rebuild from `main` with hosted execution disabled. The public deployment remains pending owner approval.
+The owner approved consolidating [PR #23](https://github.com/halwaii/chromastone/pull/23) into [PR #24](https://github.com/halwaii/chromastone/pull/24). PR #24 starts with a tree identical to the earlier fallback and extends the same worker and UI with public defaults and real cross-origin tests. PR #24 is the integration branch. Hosted execution remains disabled, and the existing SQL Playground release setting is independent.
+
+Next step: verify the merged Railway build serves Browser Mode by default and reports Hosted Mode as disabled. A Browser Mode rollback sets `VITE_API_RUNNER_DIRECT_ENABLED=false` and rebuilds without changing the hosted or SQL flags.
 
 ## Milestone 1 — Backend Foundation
 
