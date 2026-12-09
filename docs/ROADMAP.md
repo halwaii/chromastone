@@ -18,7 +18,7 @@ Milestones are completed in order and require explicit approval before starting 
    - **9C — Encoding Toolkit (completed)** — browser-local UTF-8 conversions and SHA-2 digests.
    - **9D — Regex Playground (completed)** — browser-local JavaScript matches, capture inspection, and replacement previews.
    - **9E — Cron Builder (implemented)** — visual and manual Unix cron editing with UTC and browser-local previews. This is the final utility in the initial launch scope.
-10. **Secure API Runner (controlled beta, disabled by default)** — execute individual HTTP requests to approved public hostnames with server-side request-forgery protections. The owner approved moving this milestone ahead of persistent infrastructure and authentication. General availability requires dedicated security and abuse-risk reviews.
+10. **API Runner** — free Browser Mode for CORS-enabled APIs, available by default after review and deployment. Hosted Mode retains its independent default-off gate, destination allowlist, and security review requirements.
 11. **SQL Playground (browser-local, unreleased by default)** — run and learn SQLite with a temporary database, schema explorer, CSV and SQLite file import, and results export. The owner approved this utility ahead of persistent infrastructure and authentication.
 12. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements. Starts after separate owner approval.
 13. **Monetization** — define and implement premium capabilities after product validation.

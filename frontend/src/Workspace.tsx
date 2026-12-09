@@ -9,7 +9,7 @@ import { JsonStudio } from './JsonStudio'
 import { JwtDebugger } from './JwtDebugger'
 import { RegexPlayground } from './RegexPlayground'
 import type { HistoryEntry } from './runner'
-import { sqlPlaygroundEnabled, toolHref, toolsFor } from './tools'
+import { directRunnerEnabled, sqlPlaygroundEnabled, toolHref, toolsFor } from './tools'
 import type { Tool } from './tools'
 import { WebhookInspector } from './WebhookInspector'
 import type { InspectorSessions } from './WebhookInspector'
@@ -65,7 +65,7 @@ export function Workspace({ active, runnerEnabled, disableRunner }: {
       toolView = <CronBuilder />
       break
     case 'api-runner':
-      toolView = runnerEnabled ? <ApiRunner history={runnerHistory} setHistory={setRunnerHistory} onDisable={disableRunner} /> : (
+      toolView = runnerEnabled || directRunnerEnabled ? <ApiRunner history={runnerHistory} setHistory={setRunnerHistory} onDisable={disableRunner} hosted={runnerEnabled} /> : (
         <section className="workspace-panel" aria-labelledby="workspace-panel-title">
           <div className="empty-state">
             <span className="empty-icon tool-icon tool-icon-accent">
