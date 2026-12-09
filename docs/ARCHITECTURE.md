@@ -76,7 +76,11 @@ UTC previews step over calendar days and combine selected hours and minutes only
 
 The runner is a Go standard-library service under `backend/internal/runner`. Its handler validates and admits a bounded JSON request, then resolves an exact allowlisted DNS hostname and pins one validated public IP for one outbound HTTP transfer. The service returns upstream status, headers, and a bounded UTF-8 text preview inside a new JSON response. It keeps no request content after processing. The shared `api` boundary supplies the client identity from the existing trusted-proxy policy. The [architecture decision record](decisions/0002-secure-api-runner.md) describes the contract, threat model, controls, limits, and release gates.
 
-The frontend reads the non-cacheable runtime status endpoint to gate the tool registry, workspace, and fixed `api_runner_open` event. The runner’s form and current response live in the tool view. Sanitized history lives in workspace memory and survives navigation between tools in that workspace. A single flag controls both the availability response and execution route. The image includes the base CA bundle for normal outbound HTTPS verification.
+Browser Mode is available by default and shares the composer, response inspector, cURL exporter, and in-memory history with Hosted Mode. The mode chooses its transport explicitly. The dedicated Browser Mode worker performs Fetch with CORS, omitted credentials, no referrer, and redirects disabled. Terminating the worker on cancellation or the 15-second deadline aborts browser work. The response stream is captured incrementally up to 1 MiB, and only Fetch-visible headers are displayed. Browser restrictions remain authoritative for mixed content and local-network access. Some requests can reach the destination even if Fetch cannot expose the response.
+
+Go supplies `connect-src https: http:` only on the hashed `runner-direct.worker-*.js` script response so the worker can reach user-selected HTTP(S) destinations. The document keeps its existing policy and Umami connection allowance. Script, frame, worker, and SQL WASM policies stay in place. The worker reads response bodies as data and executes no returned content.
+
+The non-cacheable status endpoint controls Hosted Mode independently of Browser Mode. Hosted Mode remains default-off and retains the existing admission controls, allowlist, and TLS verification. The fixed `api_runner_open` event counts opening the available tool with either transport. Switching modes and sending requests emit no event.
 
 ## SQL Playground
 

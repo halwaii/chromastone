@@ -99,9 +99,19 @@ When day of month and day of week are both explicit, either day field can match.
 
 **Preview schedule** shows up to ten executions strictly after the current time, in UTC or the browser's timezone. In local time, missing wall-clock minutes are skipped and repeated minutes are shown at both offsets. A deployed scheduler may apply its own DST policy. The preview searches 18,300 days and has a two-second worker deadline. Expressions are limited to 256 ASCII characters. Processing stays in the current browser view.
 
-### API Runner controlled beta
+### API Runner Browser Mode
 
-API Runner appears as **Coming Soon** by default. For local testing or an owner-approved isolated beta instance, start Go from `backend/` with an exact hostname allowlist. This example authorizes the public IANA example site only.
+Open **API Runner** in `npm run dev` or a Go-served production build. Select **Browser Mode**, enter a URL for an API that permits your site’s origin, and send the request. Use HTTPS for production destinations. HTTP and local-network requests remain subject to the browser’s mixed-content and network permissions.
+
+For an API you control, return `Access-Control-Allow-Origin` for the frontend origin. Handle `OPTIONS` preflights with the allowed methods and requested headers, including `Authorization` when needed. Use `Access-Control-Expose-Headers` for additional response headers. Browsers can report CORS, failed preflight, DNS, TLS, redirects, and connectivity through the same Fetch error. A blocked response can still follow a request that reached the server. Use **Export cURL** when you need a non-browser client. [CORS guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+
+Browser Mode waits up to 15 seconds and allows one active request. The composer caps the body at 256 KiB, the URL at 4 KiB, and headers at 128 rows and 16 KiB. It captures up to 1 MiB of browser-decoded response data and displays elapsed browser time and captured body size. The history stores 25 sanitized summaries in workspace memory. Browser requests go directly to the API, so Railway incurs no upstream API execution cost for this mode. Frontend asset delivery and the rest of the app still use hosting resources.
+
+**Production:** After approval and merge, rebuild and deploy from `main`. Browser Mode is enabled when `VITE_API_RUNNER_DIRECT_ENABLED` is unset or `true`. Set it to `false` and rebuild for rollback. Keep `CHROMASTONE_RUNNER_ENABLED=false` in Railway. Open API Runner and confirm **Browser Mode** is selected and **Hosted Mode** displays **Coming Soon**. Verify a request against an API you control and check that the browser never calls `/api/runner/execute`.
+
+### API Runner Hosted Mode controlled beta
+
+Hosted Mode appears as **Coming Soon** by default. For local testing or an owner-approved isolated beta instance, start Go from `backend/` with an exact hostname allowlist. This example authorizes the public IANA example site only.
 
 ```powershell
 $env:CHROMASTONE_RUNNER_ENABLED = 'true'
@@ -109,7 +119,7 @@ $env:CHROMASTONE_RUNNER_ALLOWED_HOSTS = 'example.com'
 go run ./cmd/server
 ```
 
-Start the frontend as above, open **API Runner**, and choose **Load example** then **Send**. Inspect the status, response headers, and raw HTML text. To try JSON or test a webhook, add the exact hostname of a public fixture or a staging Chromastone receiver you control to the allowlist and restart Go. For a webhook, generate an endpoint on that instance, paste its webhook URL, choose `POST` and a synthetic JSON body, then check the `202` response and the capture in Webhook Inspector. Localhost webhook URLs are outside the runner’s destination policy.
+Start the frontend as above, open **API Runner**, and select **Hosted Mode**. Choose **Load example** then **Send**. Inspect the status, response headers, and raw HTML text. To try JSON or test a webhook, add the exact hostname of a public fixture or a staging Chromastone receiver you control to the allowlist and restart Go. For a webhook, generate an endpoint on that instance, paste its webhook URL, choose `POST` and a synthetic JSON body, then check the `202` response and the capture in Webhook Inspector. Localhost webhook URLs are outside the hosted destination policy.
 
 Headers and credentials you enter, the full destination, and the body pass through the server. Use HTTPS for sensitive requests. The workspace keeps up to 25 sanitized summaries in memory. **Export cURL** can copy a redacted POSIX command or ask for confirmation before copying the full request. Upstream HTTP errors remain inspectable responses.
 
@@ -124,10 +134,6 @@ Start with the fictional shop sample, create an empty database, or import a stan
 Production builds display **Coming Soon** by default. To test a release candidate, build with `VITE_SQL_PLAYGROUND_ENABLED=true`, then serve `frontend/dist` from Go using the same-origin workflow above. On a separately approved release, pass `--build-arg VITE_SQL_PLAYGROUND_ENABLED=true` to Docker or set that build variable in Railway and rebuild. Roll back by removing the variable or setting it to `false` and rebuilding. Keep `CHROMASTONE_RUNNER_ENABLED=false` for API Runner until its separate release. [SQLite design, limits, and release checks](docs/decisions/0003-browser-local-sqlite.md)
 
 ### Frontend verification
-
-#### API Runner browser-direct release
-
-Set the Railway service build variable `VITE_API_RUNNER_DIRECT_ENABLED=true` and rebuild to offer browser-direct execution. Keep `CHROMASTONE_RUNNER_ENABLED=false` while hosted beta controls are pending. The destination must support HTTPS and CORS for the site origin and expose the response headers you need. Browser-direct uses a dedicated worker, omits ambient credentials, refuses redirects, and sends explicit request data to the destination. The worker captures up to 1 MiB of browser-decoded response data and has a 10-second deadline. The main document retains its existing CSP. To roll back, unset the build variable or set it to `false` and rebuild.
 
 From `frontend/`, verify the app with:
 

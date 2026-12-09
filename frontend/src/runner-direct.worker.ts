@@ -3,8 +3,8 @@ import type { RunnerRequest, RunnerResponse } from './runner'
 self.onmessage = async ({ data }: MessageEvent<RunnerRequest>) => {
   try {
     const url = new URL(data.url)
-    if (url.protocol !== 'https:' || url.port || url.username || url.password || url.origin === self.location.origin) {
-      throw new Error('Use an external HTTPS API on port 443.')
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.origin === self.location.origin) {
+      throw new Error('Choose an HTTP or HTTPS destination on a different origin.')
     }
     const started = performance.now()
     const response = await fetch(url, {
@@ -25,7 +25,7 @@ self.onmessage = async ({ data }: MessageEvent<RunnerRequest>) => {
           const chunk = next.value.subarray(0, limit - size)
           bytes.set(chunk, size)
           size += chunk.length
-          if (chunk.length < next.value.length) { truncated = true; break }
+          if (size === limit) { truncated = true; break }
         }
       } finally { void reader.cancel().catch(() => {}) }
     }

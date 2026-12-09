@@ -58,6 +58,10 @@ const reservedHeaders = new Set([
   'x-client-ip', 'x-cluster-client-ip', 'x-rewrite-url', 'cdn-loop', 'fastly-client-ip', 'x-http-method',
   'x-http-method-override', 'x-method-override', 'origin', 'referer', 'alt-used',
 ])
+const browserReservedHeaders = new Set([
+  'accept-charset', 'access-control-request-headers', 'access-control-request-method', 'cookie', 'cookie2',
+  'date', 'dnt', 'permissions-policy', 'set-cookie', 'user-agent',
+])
 
 export function createDraft(url = ''): Draft {
   return {
@@ -77,7 +81,7 @@ function enabledFields(rows: Row[], group: string): Field[] {
   })
 }
 
-export function compose(draft: Draft): RunnerRequest {
+export function compose(draft: Draft, browserMode = false): RunnerRequest {
   const raw = draft.url.trim()
   if (!/^https?:\/\//i.test(raw) || /[#\\\s]/u.test(raw) || /%(?![\da-f]{2})/i.test(raw) ||
       /@/.test(raw.split(/[/?]/)[2] ?? '')) {
@@ -91,7 +95,7 @@ export function compose(draft: Draft): RunnerRequest {
   } catch {
     throw new Error('Enter a valid destination URL.')
   }
-  if (url.port) throw new Error('Use port 80 for HTTP or port 443 for HTTPS.')
+  if (!browserMode && url.port) throw new Error('Use port 80 for HTTP or port 443 for HTTPS.')
   const headers = enabledFields(draft.headers, 'header')
   const query = enabledFields(draft.query, 'query parameter')
   const { auth } = draft
@@ -149,6 +153,7 @@ export function compose(draft: Draft): RunnerRequest {
     if (reservedHeaders.has(normalized) || /^(proxy-|x-proxy-|x-forwarded|forwarded-|x-original-|sec-|cf-|x-envoy-|x-railway-)/.test(normalized)) {
       throw new Error('A header is reserved for the transport.')
     }
+    if (browserMode && browserReservedHeaders.has(normalized)) throw new Error('Browser Mode cannot set this browser-managed header.')
     if (names.has(lower)) throw new Error('Each header name can appear only once, including authentication.')
     names.add(lower)
     headerBytes += utf8Size(name) + utf8Size(value) + 4

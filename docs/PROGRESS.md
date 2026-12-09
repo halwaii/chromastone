@@ -2,7 +2,17 @@
 
 ## Release follow-up
 
-PR #22 was squash-merged at `97661845f3d0f5bda86d8a514e3bc25087eca37c`. SQL production activation requires the Railway build variable `VITE_SQL_PLAYGROUND_ENABLED=true`. Hosted API execution stays disabled pending verified ingress, egress, destination approval, logging and abuse controls. The browser-direct fallback has its own default-off build flag. The production document policy and hosted SSRF controls remain in place.
+PR #22 was squash-merged at `97661845f3d0f5bda86d8a514e3bc25087eca37c`. SQL production activation requires the Railway build variable `VITE_SQL_PLAYGROUND_ENABLED=true`. Hosted API execution stays disabled pending verified ingress, egress, destination approval, logging and abuse controls.
+
+## API Runner public Browser Mode
+
+The owner approved preparing anonymous Browser Mode for public release. The new feature branch reuses the existing request and response workspace and the dedicated Fetch worker. The build enables Browser Mode by default and preserves a separate rollback flag. Hosted Mode follows the existing runtime status and defaults to Coming Soon. The production document keeps its CSP. Only the hashed Browser Mode worker can connect to user-selected HTTP(S) destinations.
+
+Browser Mode uses a 15-second deadline, cancels streaming when it captures 1 MiB, and reports that an exactly capped response may be truncated. Browser Mode never falls back to hosted execution. Its open event is the existing fixed `api_runner_open` event. Test fixtures use a real loopback server on a distinct origin to check native CORS, preflight, credential omission, and response limits.
+
+Verification passed for the locked npm install, lint, type checking, 48 unit tests and the build. Chromium passed 27 tests in Vite and 29 in the default Go-served production build. The skipped tests apply to different build modes. Go formatting, tests, vet, and build passed. Linux CI runs the Docker smoke test and race suite because Docker is unavailable locally and the Windows compiler lacks 64-bit race build support.
+
+Next step: review the new pull request. After approval and merge, rebuild from `main` with hosted execution disabled. The public deployment remains pending owner approval.
 
 ## Milestone 1 — Backend Foundation
 

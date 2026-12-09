@@ -119,15 +119,17 @@ test('counts opening the enabled runner without sending source URLs or execution
     await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } })
   })
   await page.goto(site + '/?private=source#' + '/workspace/api-runner')
-  await expect(page.getByRole('heading', { name: 'Coming Soon' })).toBeVisible()
-  await page.getByRole('link', { name: 'JSON Studio' }).click()
+  await expect(page.getByRole('button', { name: /Hosted Mode.*Coming Soon/ })).toBeDisabled()
   await expect.poll(() => events.length).toBe(1)
+  await page.getByRole('link', { name: 'JSON Studio' }).click()
+  await expect.poll(() => events.length).toBe(2)
 
   enabled = true
   await page.reload()
-  await expect.poll(() => events.length).toBe(2)
-  await page.getByRole('link', { name: /API Runner/ }).click()
   await expect.poll(() => events.length).toBe(3)
+  await page.getByRole('link', { name: /API Runner/ }).click()
+  await expect.poll(() => events.length).toBe(4)
+  await page.getByRole('button', { name: 'Hosted Mode', exact: true }).click()
   await page.route(site + '/api/runner/execute', (route) => route.fulfill({ json: {
     status: 200, status_text: 'OK', duration_ms: 20, body_bytes: 14, headers: [], body: 'private-result', body_state: 'text', truncated: false,
   } }))
@@ -138,8 +140,8 @@ test('counts opening the enabled runner without sending source URLs or execution
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByLabel('Response body')).toHaveValue('private-result')
   await page.getByRole('link', { name: 'JSON Studio' }).click()
-  await expect.poll(() => events.length).toBe(4)
-  expect(events).toEqual(['json_open', 'json_open', 'api_runner_open', 'json_open']
+  await expect.poll(() => events.length).toBe(5)
+  expect(events).toEqual(['api_runner_open', 'json_open', 'json_open', 'api_runner_open', 'json_open']
     .map((name) => ({ type: 'event', payload: { ...metadata, name } })))
 })
 

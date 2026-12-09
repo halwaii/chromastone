@@ -5,7 +5,7 @@ type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-t
 
 export const sqlPlaygroundEnabled = import.meta.env.DEV ? import.meta.env.VITE_SQL_PLAYGROUND_ENABLED !== 'false' :
   import.meta.env.VITE_SQL_PLAYGROUND_ENABLED === 'true'
-export const directRunnerEnabled = import.meta.env.VITE_API_RUNNER_DIRECT_ENABLED === 'true'
+export const directRunnerEnabled = import.meta.env.VITE_API_RUNNER_DIRECT_ENABLED !== 'false'
 
 export interface Tool {
   id: ToolId

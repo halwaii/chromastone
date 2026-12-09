@@ -9,6 +9,7 @@ import { addHistory, authModes, bodyModes, compose, createDraft, curlCommand, fo
 import type { AuthMode, BodyMode, Draft, HistoryEntry, Row, RunnerResponse } from './runner'
 
 const exampleURL = 'https://example.com/'
+const browserExampleURL = 'https://api.github.com/'
 const sections = ['Query', 'Headers', 'Auth', 'Body'] as const
 
 function Rows({ label, rows, onChange, nextId }: {
@@ -68,7 +69,8 @@ function Authentication({ auth, onChange }: { auth: Draft['auth']; onChange: (va
   )
 }
 
-function ResponseInspector({ response, busy, feedback }: {
+function ResponseInspector({ response, busy, feedback, browser }: {
+  browser: boolean
   response: RunnerResponse | null; busy: boolean; feedback: { text: string; error?: boolean } | null
 }) {
   const [view, setView] = useState<'formatted' | 'raw'>('formatted')
@@ -97,8 +99,9 @@ function ResponseInspector({ response, busy, feedback }: {
           <span className={`runner-status ${response.status >= 400 ? 'runner-status-error' : ''}`}>
             {response.status} {response.status_text}
           </span>
-          <span>{response.duration_ms} ms</span>
+          <span>{response.duration_ms} ms {browser ? 'in browser' : 'upstream'}</span>
           <span>{response.truncated ? '≥ ' : ''}{response.body_bytes.toLocaleString()} bytes</span>
+          <span>captured body</span>
         </div>}
       </div>
       {busy ? <div className="empty-state" role="status"><p>Waiting for the upstream response…</p></div> : feedback ?
@@ -113,7 +116,8 @@ function ResponseInspector({ response, busy, feedback }: {
                 {response.headers.length > 0 && <dl>{response.headers.map(({ name, value }, index) =>
                   <div key={index}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
               </details>
-              {response.truncated && <p className="inspector-note">Response truncated at the capture limit.</p>}
+              {response.truncated && <p className="inspector-note">{browser ?
+                'Capture limit reached. The response may be truncated.' : 'Response truncated at the capture limit.'}</p>}
               {response.body_state === 'empty' && <p className="inspector-note">The response has no body.</p>}
               {response.body_state === 'unsupported' && <p className="inspector-note">This response body uses an unsupported format, compression, or character encoding.</p>}
               {response.body_state === 'text' && <>
@@ -143,6 +147,7 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
 }) {
   const [preferDirect, setPreferDirect] = useState(directRunnerEnabled)
   const direct = !hosted || preferDirect
+  const [responseFromBrowser, setResponseFromBrowser] = useState(false)
   const [draft, setDraft] = useState(() => createDraft())
   const [section, setSection] = useState<typeof sections[number]>('Query')
   const [validation, setValidation] = useState('')
@@ -171,9 +176,9 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
     if (active.current) return
     let request
     try {
-      request = compose(draft)
-      if (direct && (new URL(request.url).protocol !== 'https:' || new URL(request.url).origin === location.origin)) {
-        throw new Error('Use an external HTTPS API on port 443.')
+      request = compose(draft, direct)
+      if (direct && new URL(request.url).origin === location.origin) {
+        throw new Error('Choose an HTTP or HTTPS API on a different origin.')
       }
     } catch (error) {
       setValidation((error as Error).message)
@@ -191,11 +196,12 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
     const deadline = window.setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, direct ? 10000 : 32000)
+    }, direct ? 15000 : 32000)
     try {
       const result = await (direct ? executeDirect(request, controller.signal) : api.executeRunner(request, controller.signal))
       if (active.current !== controller) return
       controller.signal.throwIfAborted()
+      setResponseFromBrowser(direct)
       setResponse(result)
       setHistory((entries) => addHistory(entries, request, timestamp, result.status, result.duration_ms))
     } catch (error) {
@@ -226,7 +232,7 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
   async function exportCurl(includeSecrets: boolean) {
     let command: string
     try {
-      command = curlCommand(compose(draft), includeSecrets)
+      command = curlCommand(compose(draft, direct), includeSecrets)
     } catch (error) {
       setValidation((error as Error).message)
       return
@@ -243,18 +249,25 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
   return (
     <div className="runner-workspace">
       <p className="inspector-note runner-notice">{direct ?
-        'Browser-direct sends requests from your browser to external HTTPS APIs. The destination must allow this site through CORS. Browser network policies apply.' :
+        'Send HTTP requests directly from your browser. No signup required. Subject to browser CORS restrictions.' :
         'Requests, credentials, and responses pass through the Chromastone server. This beta reaches only approved public hosts.'} <a className="text-link" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and retention</a></p>
-      {hosted && directRunnerEnabled && <label className="inspector-label">Execution mode
-        <select className="inspector-input" disabled={busy} value={direct ? 'direct' : 'hosted'} onChange={(event) => setPreferDirect(event.target.value === 'direct')}>
-          <option value="direct">Browser-direct</option><option value="hosted">Hosted beta</option>
-        </select>
-      </label>}
+      <div className="runner-actions" role="group" aria-label="Execution mode">
+        {directRunnerEnabled && <button type="button" className="button button-outline json-toggle" aria-pressed={direct}
+          disabled={busy} onClick={() => setPreferDirect(true)}>Browser Mode <span className="inspector-note">Free</span></button>}
+        <button type="button" className="button button-outline json-toggle" aria-pressed={!direct} disabled={!hosted || busy}
+          onClick={() => setPreferDirect(false)}>Hosted Mode {!hosted && <span className="inspector-note">Coming Soon</span>}</button>
+        <p className="inspector-note">Hosted Mode executes requests through Chromastone’s servers without browser CORS restrictions.</p>
+      </div>
+      {direct && <details className="runner-response-headers">
+        <summary>Browser request limits and CORS setup</summary>
+        <p className="inspector-note">Use HTTPS when possible. Mixed-content and local-network rules may block HTTP or private destinations. Browsers control some request headers and only expose permitted response headers. Redirects stop before the next request, and their status and headers may be unavailable.</p>
+        <p className="inspector-note">On an API you own, allow this site’s origin with Access-Control-Allow-Origin. For preflighted requests, handle OPTIONS and allow the requested method and headers. Use Access-Control-Expose-Headers for extra response headers. Export cURL when browser execution is unsuitable.</p>
+      </details>}
       <div className="runner-grid">
         <section className="workspace-panel min-w-0" aria-labelledby="runner-request">
           <div className="panel-heading flex items-center justify-between gap-2 flex-wrap">
             <h2 id="runner-request">Request</h2>
-            <button type="button" className="button button-outline" onClick={() => edit(createDraft(exampleURL))}>Load example</button>
+            <button type="button" className="button button-outline" onClick={() => edit(createDraft(direct ? browserExampleURL : exampleURL))}>Load example</button>
           </div>
           <form className="inspector-panel-content runner-fields" onSubmit={(event) => void send(event)} noValidate autoComplete="off">
             <div className="runner-address">
@@ -316,7 +329,7 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
             {copy && <p className="inspector-note" role="status">{copy}</p>}
           </form>
         </section>
-        <ResponseInspector key={response ? 'result' : 'pending'} response={response} busy={busy} feedback={feedback} />
+        <ResponseInspector key={response ? 'result' : 'pending'} response={response} busy={busy} feedback={feedback} browser={responseFromBrowser} />
       </div>
       <section className="workspace-panel" aria-labelledby="runner-history">
         <div className="panel-heading flex items-center justify-between gap-2 flex-wrap">

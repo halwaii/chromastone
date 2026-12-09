@@ -7,6 +7,7 @@ async function openRunner(page: Page) {
   await page.route('**/api/runner/status', (route) => route.fulfill({ json: { enabled: true } }))
   await page.goto(path)
   await expect(page.getByRole('heading', { name: 'Request', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Hosted Mode', exact: true }).click()
 }
 
 const fixtureResponse = {
@@ -14,12 +15,11 @@ const fixtureResponse = {
   headers: [{ name: 'X-Test', value: 'upstream fixture' }], body_state: 'text', body: '{"created":true}', truncated: false,
 }
 
-test('keeps the disabled tool Coming Soon and rejects direct execution', async ({ page }) => {
+test('shows Browser Mode while the hosted endpoint remains disabled', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /API Runner.*Coming Soon/ })).toBeVisible()
-  await page.getByRole('link', { name: /API Runner.*Coming Soon/ }).click()
-  await expect(page.getByRole('heading', { name: 'Coming Soon' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: /API Runner.*Available/ }).click()
+  await expect(page.getByRole('button', { name: /Hosted Mode.*Coming Soon/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /Browser Mode/ })).toHaveAttribute('aria-pressed', 'true')
   const response = await page.request.post('/api/runner/execute', { data: { method: 'GET', url: 'https://example.com/' } })
   expect(response.status()).toBe(503)
   expect(await response.json()).toMatchObject({ error: { code: 'runner_disabled' } })
@@ -70,7 +70,7 @@ test('edits request inputs, validates and formats JSON, and inspects the respons
   await page.getByRole('button', { name: 'Format JSON' }).click()
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByText('201 Created')).toBeVisible()
-  await expect(page.getByText('37 ms').first()).toBeVisible()
+  await expect(page.getByText('37 ms upstream')).toBeVisible()
   await expect(page.getByText('16 bytes')).toBeVisible()
   await expect(page.getByLabel('Response body')).toHaveValue('{\n  "created": true\n}')
   await page.getByText('Response headers (1)').click()

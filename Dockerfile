@@ -4,7 +4,7 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
 ARG VITE_SQL_PLAYGROUND_ENABLED=false
-ARG VITE_API_RUNNER_DIRECT_ENABLED=false
+ARG VITE_API_RUNNER_DIRECT_ENABLED=true
 RUN npm run build
 
 FROM golang:1.27-alpine AS backend

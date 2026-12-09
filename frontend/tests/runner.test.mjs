@@ -5,6 +5,16 @@ import { addHistory, compose, createDraft, curlCommand, formatJSON } from '../sr
 
 const row = (id, name, value, enabled = true) => ({ id, name, value, enabled })
 
+test('browser composition accepts explicit HTTP ports and rejects browser-managed headers', () => {
+  const draft = createDraft('http://127.0.0.1:8081/path')
+  assert.throws(() => compose(draft), /port 80/)
+  assert.equal(compose(draft, true).url, draft.url)
+  draft.headers = [row(1, 'Cookie', 'fixture')]
+  assert.throws(() => compose(draft, true), /browser-managed/)
+  draft.headers = [row(1, 'Authorization', 'Bearer explicit-fixture')]
+  assert.equal(compose(draft, true).headers[0].value, 'Bearer explicit-fixture')
+})
+
 test('composes duplicate query/form keys, disabled rows, explicit API keys, and form encoding', () => {
   const draft = createDraft('https://example.com/a?signature=one%20two')
   draft.method = 'POST'

@@ -9,7 +9,10 @@ export function executeDirect(request: RunnerRequest, signal: AbortSignal): Prom
       worker.terminate()
     }
     function abort() { finish(); reject(signal.reason) }
-    function fail() { finish(); reject(new Error('The browser could not read the API response. Check HTTPS, CORS, redirects, and connectivity.')) }
+    function fail() {
+      finish()
+      reject(new Error('Your browser could not complete or read this request. Check that the API allows this origin and any preflight, and check the URL, redirects, and network connection. The request may have reached the destination.'))
+    }
     worker.onmessage = ({ data }: MessageEvent<RunnerResponse | null>) => {
       if (!data) { fail(); return }
       finish()
