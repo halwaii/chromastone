@@ -1239,6 +1239,58 @@ textarea.json-editor-layer:focus-visible {
   .runner-history time { grid-column: span 2; }
 }
 
+.sql-workspace, .sql-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.sql-workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
+@media (min-width: 1120px) {
+  .sql-workspace-grid { grid-template-columns: minmax(245px, 1fr) minmax(0, 2.5fr); }
+}
+.sql-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.sql-actions .button, .sql-wrap { overflow-wrap: anywhere; }
+.sql-actions .button { text-align: start; min-width: 0; }
+.sql-example { width: auto; max-width: 100%; }
+.sql-editor {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(13rem, 36vh, 26rem);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: #100f13;
+  font: 0.84rem/1.6 var(--font-mono);
+}
+.sql-editor pre, .sql-editor textarea { padding: 11px 10px; margin: 0; font: inherit; tab-size: 2; white-space: pre; }
+.sql-line-numbers { text-align: right; color: var(--color-muted); overflow: hidden; border-right: 1px solid var(--color-line); user-select: none; }
+.sql-editor-input { position: relative; min-width: 0; }
+.sql-editor-input > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sql-editor-input pre { overflow: hidden; pointer-events: none; }
+.sql-editor textarea { background: transparent; resize: none; overflow: auto; outline-offset: -2px; }
+.sql-editor-colored textarea { color: transparent; caret-color: var(--color-ink); }
+.sql-editor textarea::selection { color: var(--color-ink); background: #4b3b65; }
+.sql-token-comment { color: #a59ab3; }
+.sql-token-string { color: #a7d8bc; }
+.sql-token-number { color: #e2ba96; }
+.sql-token-keyword { color: #cbb0fc; }
+.sql-relations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.sql-relations details { border: 1px solid var(--color-line); border-radius: 6px; padding: 7px 9px; }
+.sql-relations summary { cursor: pointer; overflow-wrap: anywhere; }
+.sql-relations summary > span + span { margin-inline-start: 8px; }
+.sql-relations dl { padding-block: 6px; font: 0.77rem/1.55 var(--font-mono); overflow-wrap: anywhere; }
+.sql-relations dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 8px; padding-block: 4px; }
+.sql-relations dd { color: var(--color-muted); }
+.sql-key { margin-inline-start: 6px; color: var(--color-violet-ink); }
+.sql-table-scroll { max-height: 23rem; max-width: 100%; overflow: auto; border: 1px solid var(--color-line); border-radius: 6px; }
+.sql-table-scroll table { border-collapse: separate; border-spacing: 0; width: 100%; font: 0.8rem/1.5 var(--font-mono); }
+.sql-table-scroll th, .sql-table-scroll td {
+  text-align: start; vertical-align: top; padding: 7px 10px; min-width: 5rem; max-width: 22rem;
+  border-bottom: 1px solid var(--color-line); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sql-table-scroll th { position: sticky; top: 0; background: var(--color-panel); color: var(--color-violet-ink); }
+.sql-null { color: var(--color-muted); font-style: italic; }
+.sql-history-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.sql-history-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; border-bottom: 1px solid var(--color-line); padding-block: 5px; }
+.sql-history-list code { flex: 1 1 160px; min-width: 0; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .cron-controls, .cron-preview-body {
   display: grid;
   gap: 12px;

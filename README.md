@@ -115,6 +115,14 @@ Headers and credentials you enter, the full destination, and the body pass throu
 
 To disable, set `CHROMASTONE_RUNNER_ENABLED=false` or remove it, restart the backend, and reload the workspace. The same image and frontend build work in both modes. See the [runner contract, limits, and beta release checks](docs/decisions/0002-secure-api-runner.md).
 
+### SQL Playground
+
+In `npm run dev`, open **SQL Playground** and run the sample sales query. The editor runs the current selection when it has one. Use **Run query**, **Ctrl+Enter**, or **Cmd+Enter**. Expand a table or view to inspect its columns or preview up to 20 rows. SQL Playground uses **SQLite SQL**. PostgreSQL and MySQL dialects are outside its scope.
+
+Start with the fictional shop sample, create an empty database, or import a standalone `.sqlite` or `.db` file up to 10 MiB. CSV files up to 5 MiB use the first row for column names and store values as `TEXT` in a new table. The browser keeps the database and 25-query history in memory. Leaving or reloading the tool clears both. Cancel terminates the worker, discards the database and reloads the sample. Use **Download database** to retain a copy. Copy JSON or download CSV from a statement’s results. CSV export prefixes spreadsheet-sensitive text with an apostrophe.
+
+Production builds display **Coming Soon** by default. To test a release candidate, build with `VITE_SQL_PLAYGROUND_ENABLED=true`, then serve `frontend/dist` from Go using the same-origin workflow above. On a separately approved release, pass `--build-arg VITE_SQL_PLAYGROUND_ENABLED=true` to Docker or set that build variable in Railway and rebuild. Roll back by removing the variable or setting it to `false` and rebuilding. Keep `CHROMASTONE_RUNNER_ENABLED=false` for API Runner until its separate release. [SQLite design, limits, and release checks](docs/decisions/0003-browser-local-sqlite.md)
+
 ### Frontend verification
 
 From `frontend/`, verify the app with:

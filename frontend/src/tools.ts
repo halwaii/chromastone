@@ -1,7 +1,10 @@
-import { Binary, Braces, CalendarClock, Fingerprint, Regex, Terminal, Webhook } from 'lucide-react'
+import { Binary, Braces, CalendarClock, Database, Fingerprint, Regex, Terminal, Webhook } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'regex-playground' | 'cron-builder' | 'api-runner'
+type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-toolkit' | 'regex-playground' | 'cron-builder' | 'api-runner' | 'sql-playground'
+
+export const sqlPlaygroundEnabled = import.meta.env.DEV ? import.meta.env.VITE_SQL_PLAYGROUND_ENABLED !== 'false' :
+  import.meta.env.VITE_SQL_PLAYGROUND_ENABLED === 'true'
 
 export interface Tool {
   id: ToolId
@@ -60,6 +63,13 @@ export const tools: Tool[] = [
     description: 'Send HTTP requests and inspect responses.',
     icon: Terminal,
     availability: 'Coming Soon',
+  },
+  {
+    id: 'sql-playground',
+    name: 'SQL Playground',
+    description: 'Write SQL queries, explore databases, and inspect results directly in your browser.',
+    icon: Database,
+    availability: sqlPlaygroundEnabled ? 'Available' : 'Coming Soon',
   },
 ]
 

@@ -392,6 +392,8 @@ Pending review, Railway deployment, and verification in the authenticated Umami 
 
 The owner approved implementing the runner before persistent infrastructure and authentication. The feature branch adds a controlled-beta HTTP workspace and dedicated Go service. The server is disabled by default, so production continues to display **Coming Soon**. The [architecture decision record](decisions/0002-secure-api-runner.md) documents the API, threat model, limits, and operator controls.
 
+The owner approved the squash merge of [PR #21](https://github.com/halwaii/chromastone/pull/21) at `0f95746ae67c4f1aba0871a900f94f49cff4c4d4`. The merged tree matched reviewed head `c931825`. Go, Frontend and Production CI passed. The live status endpoint returned `{"enabled":false}` after the merge. The `api_runner_open` event remains gated on runtime availability.
+
 ### Decisions
 
 - Keep the allowlist hostname-scoped and require exact entries. Validate all DNS results and dial one vetted address while verifying the original TLS hostname. Use one fresh HTTP/1.1 transport per execution.
@@ -407,4 +409,24 @@ The owner approved implementing the runner before persistent infrastructure and 
 
 ### Pending work and proposed next step
 
-Review the draft pull request and the Linux CI results. Keep hosted execution disabled during review. Before a controlled beta, obtain owner approval, verify actual ingress and egress controls, review approved hosts and routes, and confirm platform logging and cost controls. Review abuse and security separately before public release. Persistent infrastructure and authentication require separate approval.
+Before a controlled beta, obtain owner approval, verify actual ingress and egress controls, review approved hosts and routes, and confirm platform logging and cost controls. Review abuse and security separately before public release.
+
+## Milestone 11 — SQL Playground
+
+The owner approved SQL Playground ahead of persistent infrastructure and authentication. The tool runs SQLite in a dedicated browser worker and is unreleased by default in production builds. Its sample and empty databases, imports, and workspace state are temporary. The [architecture decision record](decisions/0003-browser-local-sqlite.md) describes the pinned engine, worker lifecycle, CSP, resource limits, file handling, and release steps.
+
+### Decisions
+
+- Use the official SQLite WASM bindings to enforce connection limits and statement authorization. Keep the memory database in one worker and terminate it for cancellation or a hard timeout.
+- Display bounded statement results incrementally, report SQLite’s actual success or failure per statement, and preserve type information and duplicate columns in JSON exports.
+- Use a build-time release flag and a worker-specific WASM CSP. Keep the fixed `sql_open` event gated on availability alongside the independent `api_runner_open` event.
+
+### Verification
+
+- `npm ci`, frontend lint, type checking, 47 Node tests with real SQLite WASM, and both production build variants passed.
+- Chromium passed 25 tests in Vite, 27 against the default Go-served bundle, and 29 against the enabled Go-served bundle. The skips were specific to the other modes. The enabled bundle loaded the same-origin WASM asset with its worker CSP. Both tool-open events were tested with an intercepted collector.
+- Local Go formatting, tests, vet, and build passed. The Windows compiler cannot run the 64-bit race build and Docker is unavailable locally. The Linux Go workflow runs `go test -race ./...`, and Production CI builds the enabled verification image, checks the WASM asset and worker policy, and runs the existing production smoke tests.
+
+### Pending work and proposed next step
+
+Review the SQL Playground draft and its CI results. Keep the tool unreleased until the owner separately approves the merge and release. No subsequent milestone is approved by this implementation.

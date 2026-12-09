@@ -1,5 +1,5 @@
 import { ChevronRight, PanelTop } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ApiRunner } from './ApiRunner'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
@@ -9,10 +9,12 @@ import { JsonStudio } from './JsonStudio'
 import { JwtDebugger } from './JwtDebugger'
 import { RegexPlayground } from './RegexPlayground'
 import type { HistoryEntry } from './runner'
-import { toolHref, toolsFor } from './tools'
+import { sqlPlaygroundEnabled, toolHref, toolsFor } from './tools'
 import type { Tool } from './tools'
 import { WebhookInspector } from './WebhookInspector'
 import type { InspectorSessions } from './WebhookInspector'
+
+const SqlPlayground = sqlPlaygroundEnabled ? lazy(() => import('./SqlPlayground')) : null
 
 function Sidebar({ active, runnerEnabled }: { active: Tool; runnerEnabled: boolean }) {
   return (
@@ -74,6 +76,20 @@ export function Workspace({ active, runnerEnabled, disableRunner }: {
           </div>
         </section>
       )
+      break
+    case 'sql-playground':
+      toolView = SqlPlayground ? <Suspense fallback={<p role="status" className="inspector-note">Loading SQL Playground…</p>}>
+        <SqlPlayground />
+      </Suspense> : (
+        <section className="workspace-panel" aria-labelledby="workspace-panel-title">
+          <div className="empty-state">
+            <span className="empty-icon tool-icon tool-icon-accent"><active.icon size={25} aria-hidden="true" /></span>
+            <h2 id="workspace-panel-title">Coming Soon</h2>
+            <p>SQL Playground awaits release on this instance.</p>
+          </div>
+        </section>
+      )
+      break
   }
 
   return (

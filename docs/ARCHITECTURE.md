@@ -78,6 +78,12 @@ The runner is a Go standard-library service under `backend/internal/runner`. Its
 
 The frontend reads the non-cacheable runtime status endpoint to gate the tool registry, workspace, and fixed `api_runner_open` event. The runner’s form and current response live in the tool view. Sanitized history lives in workspace memory and survives navigation between tools in that workspace. A single flag controls both the availability response and execution route. The image includes the base CA bundle for normal outbound HTTPS verification.
 
+## SQL Playground
+
+The registry gates SQL Playground at build time. When available, the workspace lazily imports the view and creates a dedicated module worker. The worker loads the local SQLite WASM asset, owns one active in-memory connection, and receives typed initialization, query, schema, preview, import, export, and reset commands. The main thread owns the watchdog, terminates the worker on cancellation or navigation, and renders bounded results as text. [Browser-local SQLite decision record](decisions/0003-browser-local-sqlite.md)
+
+The Go static handler grants `wasm-unsafe-eval` on the hashed SQL worker JavaScript response only. The root document, privacy page, APIs, other workers, and WASM asset retain the existing script policy. The analytics sender uses the fixed `sql_open` event only for an available tool, with the same origin checks and privacy controls as other tool-open events.
+
 ## Production boundary
 
 ### Usage analytics
@@ -92,7 +98,7 @@ Direct browser requests keep the collector visible to content blockers and let U
 
 1. Open the [production site](https://chromastone-production.up.railway.app/) in a fresh browser tab with DevTools Network open. Use a test browser without privacy signals or a blocker for this check. Filter for `gateway.umami.is/api/send`. Confirm that the landing load makes one successful POST and that navigating across the workspace makes one successful POST for each tool you open.
 2. Use synthetic data in tools and add a synthetic query string to the landing URL. Inspect each POST's Payload and Headers panels. Expect the public website ID, hostname, fixed home URL, and a fixed event name for tool opens. Check for absent cookies, referrer, query strings, fragments, and tool data. Return to the landing view within the same document and confirm the pageview is counted once.
-3. In Umami, select the Chromastone website and check Realtime or a date range covering the run. Look for the landing view, estimated visitors, and `webhook_open`, `json_open`, `jwt_open`, `encoding_open`, `regex_open`, and `cron_open` under Events. Keep replay, heatmap, and error collection off.
+3. In Umami, select the Chromastone website and check Realtime or a date range covering the run. Look for the landing view, estimated visitors, and `webhook_open`, `json_open`, `jwt_open`, `encoding_open`, `regex_open`, and `cron_open` under Events. `sql_open` and `api_runner_open` are emitted only when their respective tool is enabled. Keep replay, heatmap, and error collection off.
 4. Repeat with a content blocker or Global Privacy Control enabled. Confirm that tool functionality remains available. The privacy page and localhost do not send analytics.
 
 ### Deployment and request handling

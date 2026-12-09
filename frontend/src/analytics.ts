@@ -12,6 +12,7 @@ const toolEvents = {
   'regex-playground': 'regex_open',
   'cron-builder': 'cron_open',
   'api-runner': 'api_runner_open',
+  'sql-playground': 'sql_open',
 } as const satisfies Record<Tool['id'], string>
 
 let landingRecorded = false

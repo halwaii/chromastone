@@ -49,4 +49,13 @@ jobs:
       - name: Production runner and analytics regression tests
         env:
           PLAYWRIGHT_PRODUCTION: '1'
-        run: npm run test:e2e -- api-runner.spec.ts analytics.spec.ts
+        run: npm run test:e2e -- api-runner.spec.ts analytics.spec.ts sql-playground.spec.ts
+      - name: Build the SQL-enabled verification bundle
+        env:
+          VITE_SQL_PLAYGROUND_ENABLED: 'true'
+        run: npm run build
+      - name: Production SQL Playground and analytics regression tests
+        env:
+          PLAYWRIGHT_PRODUCTION: '1'
+          VITE_SQL_PLAYGROUND_ENABLED: 'true'
+        run: npm run test:e2e -- sql-playground.spec.ts analytics.spec.ts

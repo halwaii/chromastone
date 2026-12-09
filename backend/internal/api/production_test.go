@@ -138,3 +138,24 @@ func TestFrontendAndSecurityHeadersPreserveAPIPaths(t *testing.T) {
 		t.Fatal("frontend started without its entrypoint")
 	}
 }
+
+func TestWASMCompilationPolicyIsScopedToSQLWorker(t *testing.T) {
+	handler := WithSecurityHeaders(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	for _, test := range []struct {
+		path string
+		wasm bool
+	}{
+		{"/assets/sql.worker-AbC123.js", true},
+		{"/", false}, {"/privacy", false}, {"/assets/json.worker-AbC123.js", false},
+		{"/assets/sqlite3-AbC123.wasm", false}, {"/assets/sql.worker-AbC123/index.js", false}, {"/api/sql.worker-AbC123.js", false},
+	} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, test.path, nil))
+		policy := response.Header().Get("Content-Security-Policy")
+		if strings.Contains(policy, "'wasm-unsafe-eval'") != test.wasm || strings.Contains(policy, "'unsafe-eval'") {
+			t.Errorf("%s: unexpected policy %q", test.path, policy)
+		}
+	}
+}

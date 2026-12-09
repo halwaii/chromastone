@@ -23,13 +23,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Build production container
-        run: docker build -t chromastone:ci .
+      - name: Build SQL-enabled production verification container
+        run: docker build --build-arg VITE_SQL_PLAYGROUND_ENABLED=true -t chromastone:ci .
       - name: Smoke-test production routes
         run: |
           test "$(docker inspect --format '{{.Config.User}}' chromastone:ci)" = '65532:65532'
           docker run -d --read-only --name chromastone-ci -e PORT=8182 -p 127.0.0.1:8182:8182 chromastone:ci
-          node scripts/production-smoke.mjs http://127.0.0.1:8182
+          assets=$(mktemp -d)
+          docker cp chromastone-ci:/app/frontend/assets/. "$assets"
+          worker=$(find "$assets" -maxdepth 1 -name 'sql.worker-*.js' -printf '%f\n')
+          wasm=$(find "$assets" -maxdepth 1 -name 'sqlite3-*.wasm' -printf '%f\n')
+          test -n "$worker" && test -n "$wasm"
+          node scripts/production-smoke.mjs http://127.0.0.1:8182 "$worker" "$wasm"
       - name: Remove test container
         if: always()
         run: |
