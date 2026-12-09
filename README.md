@@ -125,6 +125,10 @@ Production builds display **Coming Soon** by default. To test a release candidat
 
 ### Frontend verification
 
+#### API Runner browser-direct release
+
+Set the Railway service build variable `VITE_API_RUNNER_DIRECT_ENABLED=true` and rebuild to offer browser-direct execution. Keep `CHROMASTONE_RUNNER_ENABLED=false` while hosted beta controls are pending. The destination must support HTTPS and CORS for the site origin and expose the response headers you need. Browser-direct uses a dedicated worker, omits ambient credentials, refuses redirects, and sends explicit request data to the destination. The worker captures up to 1 MiB of browser-decoded response data and has a 10-second deadline. The main document retains its existing CSP. To roll back, unset the build variable or set it to `false` and rebuild.
+
 From `frontend/`, verify the app with:
 
 ```sh

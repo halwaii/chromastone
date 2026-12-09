@@ -5,6 +5,7 @@ type ToolId = 'webhook-inspector' | 'json-studio' | 'jwt-debugger' | 'encoding-t
 
 export const sqlPlaygroundEnabled = import.meta.env.DEV ? import.meta.env.VITE_SQL_PLAYGROUND_ENABLED !== 'false' :
   import.meta.env.VITE_SQL_PLAYGROUND_ENABLED === 'true'
+export const directRunnerEnabled = import.meta.env.VITE_API_RUNNER_DIRECT_ENABLED === 'true'
 
 export interface Tool {
   id: ToolId
@@ -80,7 +81,7 @@ export function toolHref(id: ToolId) {
 const betaTools = tools.map((tool): Tool => tool.id === 'api-runner' ? { ...tool, availability: 'Available' } : tool)
 
 export function toolsFor(runnerEnabled: boolean) {
-  return runnerEnabled ? betaTools : tools
+  return runnerEnabled || directRunnerEnabled ? betaTools : tools
 }
 
 export function toolFromHash(hash: string, runnerEnabled: boolean) {

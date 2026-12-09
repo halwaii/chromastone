@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import { api, ApiError, InvalidResponse } from './api'
 import { JsonEditor } from './JsonEditor'
+import { executeDirect } from './runner-direct'
+import { directRunnerEnabled } from './tools'
 import { addHistory, authModes, bodyModes, compose, createDraft, curlCommand, formatJSON, methods, rowLimit } from './runner'
 import type { AuthMode, BodyMode, Draft, HistoryEntry, Row, RunnerResponse } from './runner'
 
@@ -136,9 +138,11 @@ function ResponseInspector({ response, busy, feedback }: {
   )
 }
 
-export function ApiRunner({ history, setHistory, onDisable }: {
-  history: HistoryEntry[]; setHistory: Dispatch<SetStateAction<HistoryEntry[]>>; onDisable: () => void
+export function ApiRunner({ history, setHistory, onDisable, hosted }: {
+  history: HistoryEntry[]; setHistory: Dispatch<SetStateAction<HistoryEntry[]>>; onDisable: () => void; hosted: boolean
 }) {
+  const [preferDirect, setPreferDirect] = useState(directRunnerEnabled)
+  const direct = !hosted || preferDirect
   const [draft, setDraft] = useState(() => createDraft())
   const [section, setSection] = useState<typeof sections[number]>('Query')
   const [validation, setValidation] = useState('')
@@ -168,6 +172,9 @@ export function ApiRunner({ history, setHistory, onDisable }: {
     let request
     try {
       request = compose(draft)
+      if (direct && (new URL(request.url).protocol !== 'https:' || new URL(request.url).origin === location.origin)) {
+        throw new Error('Use an external HTTPS API on port 443.')
+      }
     } catch (error) {
       setValidation((error as Error).message)
       return
@@ -184,9 +191,9 @@ export function ApiRunner({ history, setHistory, onDisable }: {
     const deadline = window.setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, 32000)
+    }, direct ? 10000 : 32000)
     try {
-      const result = await api.executeRunner(request, controller.signal)
+      const result = await (direct ? executeDirect(request, controller.signal) : api.executeRunner(request, controller.signal))
       if (active.current !== controller) return
       controller.signal.throwIfAborted()
       setResponse(result)
@@ -203,6 +210,7 @@ export function ApiRunner({ history, setHistory, onDisable }: {
       if (timeout) text = 'The request timed out.'
       else if (cancelled) text = 'Request cancelled.'
       else if (error instanceof ApiError || error instanceof InvalidResponse) text = error.message
+      else if (direct && error instanceof Error) text = error.message
       setFeedback({ text, error: !cancelled })
       const duration = Math.round(performance.now() - started)
       setHistory((entries) => addHistory(entries, request, timestamp, timeout ? 'Timed out' : cancelled ? 'Cancelled' : 'Failed', duration))
@@ -234,7 +242,14 @@ export function ApiRunner({ history, setHistory, onDisable }: {
   const nextId = () => ++rowId.current
   return (
     <div className="runner-workspace">
-      <p className="inspector-note runner-notice">Requests, credentials, and responses pass through the Chromastone server. This beta reaches only approved public hosts. Localhost and private networks are blocked. <a className="text-link" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and retention</a></p>
+      <p className="inspector-note runner-notice">{direct ?
+        'Browser-direct sends requests from your browser to external HTTPS APIs. The destination must allow this site through CORS. Browser network policies apply.' :
+        'Requests, credentials, and responses pass through the Chromastone server. This beta reaches only approved public hosts.'} <a className="text-link" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and retention</a></p>
+      {hosted && directRunnerEnabled && <label className="inspector-label">Execution mode
+        <select className="inspector-input" disabled={busy} value={direct ? 'direct' : 'hosted'} onChange={(event) => setPreferDirect(event.target.value === 'direct')}>
+          <option value="direct">Browser-direct</option><option value="hosted">Hosted beta</option>
+        </select>
+      </label>}
       <div className="runner-grid">
         <section className="workspace-panel min-w-0" aria-labelledby="runner-request">
           <div className="panel-heading flex items-center justify-between gap-2 flex-wrap">

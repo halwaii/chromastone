@@ -59,3 +59,10 @@ jobs:
           PLAYWRIGHT_PRODUCTION: '1'
           VITE_SQL_PLAYGROUND_ENABLED: 'true'
         run: npm run test:e2e -- sql-playground.spec.ts analytics.spec.ts
+      - name: Browser-direct production regression
+        env:
+          PLAYWRIGHT_PRODUCTION: '1'
+          VITE_API_RUNNER_DIRECT_ENABLED: 'true'
+        run: |
+          npm run build
+          npm run test:e2e -- runner-direct.spec.ts
