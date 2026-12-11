@@ -1,5 +1,13 @@
 # Progress
 
+## Hosted API Runner first · Phase 1 authentication
+
+Added optional GitHub OAuth and PostgreSQL accounts and sessions. The same-origin flow uses single-use browser-bound state and S256 PKCE. The database transaction updates the public username by GitHub numeric ID and rotates the opaque session. Migrations are an explicit command, and the frontend shares account state across the landing page and workspace. Auth remains off by default and anonymous tools do not need a database. The Browser Mode worker received a type-only correction for the locked TypeScript toolchain.
+
+Verification passed for formatting on changed Go files, Go tests, vet, and build, mocked GitHub flows, concurrent migration and upsert against an isolated PostgreSQL 17 instance, frontend lint and type checking, 48 unit tests, and the frontend production build. Chromium passed 30 tests against Vite and 32 against the Go-served build. Skips were specific to each build mode. Linux Go CI runs the race suite with PostgreSQL. The local Windows compiler is 32-bit and could not compile the 64-bit race runtime.
+
+The [authentication ADR](decisions/0004-github-authentication.md) documents the decision, setup, deployment gates, and rollback. Live GitHub OAuth requires separate credentials and was not exercised. Review this phase before approving any quota or Hosted Mode work. Railway and Render deployment and beta activation remain pending separate approval.
+
 ## Release follow-up
 
 PR #22 was squash-merged at `97661845f3d0f5bda86d8a514e3bc25087eca37c`. SQL production activation requires the Railway build variable `VITE_SQL_PLAYGROUND_ENABLED=true`. Hosted API execution stays disabled pending verified ingress, egress, destination approval, logging and abuse controls.

@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react'
 import { ApiRunner } from './ApiRunner'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
+import { AccountControl } from './Account'
 import { CronBuilder } from './CronBuilder'
 import { EncodingToolkit } from './EncodingToolkit'
 import { JsonStudio } from './JsonStudio'
@@ -101,6 +102,7 @@ export function Workspace({ active, runnerEnabled, disableRunner }: {
           <span>Workspace</span>
           <ChevronRight size={14} aria-hidden="true" />
           <span className="breadcrumb-current">{active.name}</span>
+          <AccountControl />
         </header>
 
         <main id="main-content" tabIndex={-1} className="workspace-content">

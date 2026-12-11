@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Brand, Crystal } from './Brand'
+import { AccountControl } from './Account'
 import { sqlPlaygroundEnabled, toolHref, toolsFor } from './tools'
 
 const workspaceHref = toolHref('webhook-inspector')
@@ -16,6 +17,7 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
               <span>Open Workspace</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
+            <AccountControl />
           </nav>
         </div>
       </header>
