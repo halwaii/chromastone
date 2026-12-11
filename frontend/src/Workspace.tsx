@@ -19,13 +19,19 @@ const SqlPlayground = sqlPlaygroundEnabled ? lazy(() => import('./SqlPlayground'
 function Sidebar({ active, runnerEnabled }: { active: Tool; runnerEnabled: boolean }) {
   return (
     <aside className="workspace-sidebar">
-      <div className="sidebar-brand"><Brand /></div>
+      <div className="sidebar-brand">
+        <Brand />
+      </div>
       <nav className="sidebar-nav" aria-label="Workspace tools">
         <p className="eyebrow">Tools</p>
         <ul>
           {toolsFor(runnerEnabled).map((tool) => (
             <li key={tool.id}>
-              <a className="nav-tool" href={toolHref(tool.id)} aria-current={active.id === tool.id ? 'page' : undefined}>
+              <a
+                className="nav-tool"
+                href={toolHref(tool.id)}
+                aria-current={active.id === tool.id ? 'page' : undefined}
+              >
                 <tool.icon size={17} strokeWidth={1.7} aria-hidden="true" />
                 <span>{tool.name}</span>
                 {tool.availability === 'Coming Soon' && <span className="nav-soon">Soon</span>}
@@ -34,13 +40,25 @@ function Sidebar({ active, runnerEnabled }: { active: Tool; runnerEnabled: boole
           ))}
         </ul>
       </nav>
+      <div className="sidebar-footer">
+        <p>A focused place to build.</p>
+        <a className="text-link" href="/privacy">
+          Data and privacy
+        </a>
+      </div>
       {(active.id === 'webhook-inspector' || active.id === 'api-runner') && <BackendStatus />}
     </aside>
   )
 }
 
-export function Workspace({ active, runnerEnabled, disableRunner }: {
-  active: Tool; runnerEnabled: boolean; disableRunner: () => void
+export function Workspace({
+  active,
+  runnerEnabled,
+  disableRunner,
+}: {
+  active: Tool
+  runnerEnabled: boolean
+  disableRunner: () => void
 }) {
   const [sessions, setSessions] = useState<InspectorSessions>({ entries: [], activeId: null })
   const [runnerHistory, setRunnerHistory] = useState<HistoryEntry[]>([])
@@ -65,25 +83,43 @@ export function Workspace({ active, runnerEnabled, disableRunner }: {
       toolView = <CronBuilder />
       break
     case 'api-runner':
-      toolView = runnerEnabled || directRunnerEnabled ? <ApiRunner history={runnerHistory} setHistory={setRunnerHistory} onDisable={disableRunner} hosted={runnerEnabled} /> : (
+      toolView =
+        runnerEnabled || directRunnerEnabled ? (
+          <ApiRunner
+            history={runnerHistory}
+            setHistory={setRunnerHistory}
+            onDisable={disableRunner}
+            hosted={runnerEnabled}
+          />
+        ) : (
+          <section className="workspace-panel" aria-labelledby="workspace-panel-title">
+            <div className="empty-state">
+              <span className="empty-icon tool-icon tool-icon-accent">
+                <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
+              </span>
+              <h2 id="workspace-panel-title">Coming Soon</h2>
+              <p>Hosted API Runner execution is disabled on this instance.</p>
+            </div>
+          </section>
+        )
+      break
+    case 'sql-playground':
+      toolView = SqlPlayground ? (
+        <Suspense
+          fallback={
+            <p role="status" className="inspector-note">
+              Loading SQL Playground…
+            </p>
+          }
+        >
+          <SqlPlayground />
+        </Suspense>
+      ) : (
         <section className="workspace-panel" aria-labelledby="workspace-panel-title">
           <div className="empty-state">
             <span className="empty-icon tool-icon tool-icon-accent">
-              <active.icon size={25} strokeWidth={1.5} aria-hidden="true" />
+              <active.icon size={25} aria-hidden="true" />
             </span>
-            <h2 id="workspace-panel-title">Coming Soon</h2>
-            <p>Hosted API Runner execution is disabled on this instance.</p>
-          </div>
-        </section>
-      )
-      break
-    case 'sql-playground':
-      toolView = SqlPlayground ? <Suspense fallback={<p role="status" className="inspector-note">Loading SQL Playground…</p>}>
-        <SqlPlayground />
-      </Suspense> : (
-        <section className="workspace-panel" aria-labelledby="workspace-panel-title">
-          <div className="empty-state">
-            <span className="empty-icon tool-icon tool-icon-accent"><active.icon size={25} aria-hidden="true" /></span>
             <h2 id="workspace-panel-title">Coming Soon</h2>
             <p>SQL Playground awaits release on this instance.</p>
           </div>
@@ -101,6 +137,9 @@ export function Workspace({ active, runnerEnabled, disableRunner }: {
           <span>Workspace</span>
           <ChevronRight size={14} aria-hidden="true" />
           <span className="breadcrumb-current">{active.name}</span>
+          <a className="text-link" href="/">
+            Home
+          </a>
         </header>
 
         <main id="main-content" tabIndex={-1} className="workspace-content">

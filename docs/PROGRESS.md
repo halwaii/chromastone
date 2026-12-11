@@ -1,5 +1,28 @@
 # Progress
 
+## UI revamp — 2026-12-12
+
+Implemented the owner-requested visual refresh on `codex/ui-revamp`. The landing page now pairs a compact product introduction with an interactive synthetic webhook inspector, a sticky header, searchable tool directory, and a short getting-started section. The shared workspace and privacy page use updated typography, slate surfaces, lavender actions, clearer active navigation, and more comfortable spacing. The preview uses a full-width payload pane on phones. See [design decisions and sourced research](UI_REVAMP.md).
+
+### Decisions and review
+
+- Keep the original crystal as the brand mark and demonstrate the actual inspection workflow in the hero using native HTML and CSS. Sample selection never creates an endpoint or sends a webhook.
+- Preserve the existing tool registry, fragment navigation, tool processing, analytics contract, SQL build flag, and Hosted Mode runtime gate. Search is local and temporary. No backend or runtime dependencies changed.
+- Use system font fallbacks and short, finite animations. Enable spatial motion only when reduced motion is not requested. No continuously moving decoration is present.
+- Reviewed the diff and desktop/mobile screenshots of the landing, privacy, and all eight workspace views. External PR review remains pending.
+
+### Verification
+
+- Locked dependency installation, ESLint, strict TypeScript checking, all 48 unit tests, and production build passed.
+- Playwright in Vite mode: 30 passed, 5 mode-specific tests skipped. Go-served default production build: 32 passed, 3 SQL-enabled-build tests skipped as expected.
+- Added browser tests for keyboard sample selection, no webhook sends from the sample, case-insensitive and description search, empty search recovery, tool opening, reduced motion, and widths from 320 to 1440 pixels. Existing navigation tests use the refreshed landing copy and actions.
+- An isolated axe-core audit found no WCAG A/AA violations or page overflow across 30 initial page/viewport combinations: landing, privacy, and eight workspace views at 320, 390, and 1440 pixels. After the final mobile preview refinement, landing checks also passed at 320, 390, 768, and 1440 pixels. These automated checks do not replace manual assistive-technology testing.
+- No Go sources changed. Production browser tests exercised the existing Go server, webhook lifecycle, SSE, release gates, and production CSP.
+
+### Pending work and proposed next step
+
+Review the draft UI pull request and its CI checks, then obtain explicit owner approval before merging. Production deployment and the separate authentication/infrastructure work are outside this milestone. System font rendering varies by platform; visual verification here used Chromium on macOS.
+
 ## Release follow-up
 
 PR #22 was squash-merged at `97661845f3d0f5bda86d8a514e3bc25087eca37c`. SQL production activation requires the Railway build variable `VITE_SQL_PLAYGROUND_ENABLED=true`. Hosted API execution stays disabled pending verified ingress, egress, destination approval, logging and abuse controls.
