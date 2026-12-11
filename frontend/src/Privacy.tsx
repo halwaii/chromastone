@@ -32,6 +32,11 @@ export function Privacy() {
           <p>When the controlled beta is enabled, Chromastone’s server processes the destination URL, headers, credentials, and body you enter. It sends them to the selected destination and relays the bounded response to your browser. The destination can retain what you send. Use synthetic data or narrowly scoped credentials and choose HTTPS for requests with secrets.</p>
           <p>Chromastone’s runner does not log or retain request or response content. The workspace keeps the current request and response in page memory. Session history holds up to 25 entries with the method, destination origin, time, status, and duration. Leaving the workspace or reloading clears that history. Analytics may count opening the enabled tool and receives no runner request data, destinations, or history.</p>
         </section>
+        <section className="workspace-panel" aria-labelledby="privacy-account">
+          <h2 id="privacy-account">Optional GitHub sign-in</h2>
+          <p>When sign-in is available and you choose to use it, Chromastone stores your numeric GitHub ID and public username in an account record. Your browser loads your public avatar from GitHub, which receives your IP address and browser information. Chromastone uses GitHub's access token to read your public identity and discards it after that lookup.</p>
+          <p>A short-lived cookie binds the sign-in attempt to your browser. After sign-in, another cookie holds a random session token. Chromastone stores its hash and expiration. Signing out revokes the session. Expired sessions stop working immediately and are cleaned up in batches. Account records persist after logout. Browser-local tools remain available without an account.</p>
+        </section>
         <section className="workspace-panel" aria-labelledby="privacy-logs">
           <h2 id="privacy-logs">Hosting and logs</h2>
           <p>The application emits server lifecycle logs. Railway handles hosting and can retain HTTP metadata such as request paths and source IP addresses under its own logging settings. Avoid putting secrets in URLs.</p>

@@ -8,7 +8,7 @@ self.onmessage = async ({ data }: MessageEvent<RunnerRequest>) => {
     }
     const started = performance.now()
     const response = await fetch(url, {
-      method: data.method, headers: data.headers.map(({ name, value }) => [name, value]),
+      method: data.method, headers: data.headers.map(({ name, value }): [string, string] => [name, value]),
       body: data.body || undefined, credentials: 'omit', redirect: 'error', mode: 'cors',
       cache: 'no-store', referrerPolicy: 'no-referrer',
     })

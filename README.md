@@ -111,6 +111,8 @@ Browser Mode waits up to 15 seconds and allows one active request. The composer 
 
 ### API Runner Hosted Mode controlled beta
 
+Optional GitHub sign-in is a separate, default-off feature. Existing tools keep anonymous access. To try sign-in locally, create a dedicated PostgreSQL database and GitHub OAuth App, set the variables in [the placeholder example](docs/auth.env.example), and run `go run ./cmd/server migrate-auth` from `backend/` before starting the server. The [authentication ADR](docs/decisions/0004-github-authentication.md#setup-and-operations) gives exact callback URLs, configuration, and rollback steps.
+
 Hosted Mode appears as **Coming Soon** by default. For local testing or an owner-approved isolated beta instance, start Go from `backend/` with an exact hostname allowlist. This example authorizes the public IANA example site only.
 
 ```powershell

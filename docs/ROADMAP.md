@@ -20,7 +20,7 @@ Milestones are completed in order and require explicit approval before starting 
    - **9E — Cron Builder (implemented)** — visual and manual Unix cron editing with UTC and browser-local previews. This is the final utility in the initial launch scope.
 10. **API Runner** — free Browser Mode for CORS-enabled APIs, available by default after review and deployment. Hosted Mode retains its independent default-off gate, destination allowlist, and security review requirements.
 11. **SQL Playground (browser-local, unreleased by default)** — run and learn SQLite with a temporary database, schema explorer, CSV and SQLite file import, and results export. The owner approved this utility ahead of persistent infrastructure and authentication.
-12. **Persistent infrastructure and authentication** — evaluate durable storage and user identity requirements. Starts after separate owner approval.
-13. **Monetization** — define and implement premium capabilities after product validation.
+12. **December 2026 Hosted API Runner closed beta** — Phase 1 adds optional PostgreSQL accounts, GitHub OAuth and sessions. Subsequent approved phases add persistent quotas, bandwidth and concurrency controls, isolated Render deployment with independently verified egress, and beta release gates. Browser Mode stays anonymous and Railway production stays separate. Hosted Mode remains disabled until the release gates pass.
+13. **Post-launch** — saved requests, collections, Cloud Sync, cross-device workspaces, and subscription billing.
 
 The order and scope of future milestones may change based on user feedback and product validation.

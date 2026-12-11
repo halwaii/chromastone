@@ -1463,3 +1463,64 @@ textarea.json-editor-layer:focus-visible {
   .landing-header .brand .crystal { width: 20px; }
   .landing-header nav { gap: 0; }
 }
+.account-control {
+  position: relative;
+  margin-inline-start: auto;
+  font-size: 0.8rem;
+}
+
+.account-button {
+  min-height: 34px;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+}
+
+.account-button img {
+  border-radius: 50%;
+  flex: none;
+}
+
+.account-details summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.account-details summary::-webkit-details-marker { display: none; }
+
+.account-login {
+  max-width: min(24vw, 9rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-dropdown,
+.account-error {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: 12rem;
+  padding: 0.75rem;
+  border: 1px solid #4b3a68;
+  border-radius: 0.65rem;
+  background: #211830;
+  color: #f0e8ff;
+}
+
+.account-dropdown {
+  inset-block-start: calc(100% + 0.35rem);
+  display: grid;
+  gap: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.account-error { inset-block-start: calc(100% + 0.35rem); }
+
+@media (max-width: 440px) {
+  .landing-header .site-width:has(.account-control),
+  .workspace-topbar:has(.account-control) {
+    flex-wrap: wrap;
+    padding-block: 0.5rem;
+  }
+
+  .landing-header nav:has(.account-control) { gap: 0.5rem; }
+}

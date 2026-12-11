@@ -64,8 +64,11 @@ test('handles expired and malformed tokens, ignores key URLs, and rejects alg:no
   const decode = page.getByRole('button', { name: 'Decode token' })
   const requests: string[] = []
   const favicon = new URL('/assets/chromastone-icon.svg', page.url()).href
+  const accountStatus = new URL('/api/auth/status', page.url()).href
   page.on('request', (request) => {
-    if (request.method() !== 'GET' || request.url() !== favicon) requests.push(request.url())
+    if (request.method() !== 'GET' || (request.url() !== favicon && request.url() !== accountStatus)) {
+      requests.push(request.url())
+    }
   })
   const header = Buffer.from('{"alg":"none","jku":"https://example.invalid/keys","x5u":"https://example.invalid/cert"}').toString('base64url')
   const payload = Buffer.from('{"exp":1,"sub":42,"label":"<img onerror=alert(1)>"}').toString('base64url')

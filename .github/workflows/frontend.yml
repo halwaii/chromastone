@@ -46,10 +46,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Dashboard regression tests
         run: npm run test:e2e
-      - name: Production runner and analytics regression tests
+      - name: Production account, runner and analytics regression tests
         env:
           PLAYWRIGHT_PRODUCTION: '1'
-        run: npm run test:e2e -- api-runner.spec.ts runner-direct.spec.ts analytics.spec.ts sql-playground.spec.ts
+        run: npm run test:e2e -- account.spec.ts api-runner.spec.ts runner-direct.spec.ts analytics.spec.ts sql-playground.spec.ts
       - name: Build the SQL-enabled verification bundle
         env:
           VITE_SQL_PLAYGROUND_ENABLED: 'true'
