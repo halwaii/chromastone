@@ -10,7 +10,7 @@ import {
   Webhook,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Brand } from './Brand'
+import { Brand, CrystalShowcase } from './Brand'
 import { toolHref, toolsFor } from './tools'
 
 const workspaceHref = toolHref('webhook-inspector')
@@ -117,20 +117,20 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
   return (
     <div className="landing min-h-screen">
       <header className="landing-header">
-        <div className="site-width flex items-center justify-between gap-4">
+        <div className="site-width landing-header-inner">
           <Brand />
-          <nav className="flex items-center gap-5 sm:gap-7" aria-label="Main navigation">
+          <nav className="landing-navigation" aria-label="Main navigation">
             <a className="header-link" href="#tools">
               Explore tools
             </a>
             <a className="header-link" href="#workflow">
               How it works
             </a>
-            <a className="button button-outline header-workspace" href={workspaceHref}>
-              <span>Open Workspace</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
           </nav>
+          <a className="button button-primary header-workspace" href={workspaceHref}>
+            <span>Open Workspace</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
         </div>
       </header>
 
@@ -164,7 +164,7 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
               <Check size={14} aria-hidden="true" /> No account needed <span /> Open and get to work
             </p>
           </div>
-          <InspectorPreview />
+          <CrystalShowcase />
         </section>
 
         <div className="toolkit-notes" role="group" aria-label="Toolkit features">
@@ -181,6 +181,26 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
             <span>Nothing to install</span>
           </p>
         </div>
+        <section className="preview-section" aria-labelledby="preview-heading">
+          <div className="preview-section-copy">
+            <p className="preview-section-label">
+              <Webhook size={16} aria-hidden="true" /> Webhook Inspector
+            </p>
+            <h2 id="preview-heading">
+              Every request.
+              <br />
+              Out in the open.
+            </h2>
+            <p>
+              See what actually arrived. Inspect the headers and payload, follow incoming events, and get to the answer
+              faster.
+            </p>
+            <a className="text-link" href={workspaceHref}>
+              Open the inspector <ArrowRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+          <InspectorPreview />
+        </section>
         <section id="tools" className="tools-section" aria-labelledby="tools-title">
           <div className="tools-heading flex flex-wrap items-baseline justify-between gap-3">
             <div>

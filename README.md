@@ -41,7 +41,7 @@ Production hosting needs HTTPS termination at an edge that preserves streaming a
 
 ## Run the frontend
 
-The UI uses a shared slate-and-lavender workbench design. The landing page includes a selectable sample webhook inspector and a searchable tool directory. See [UI design decisions and research](docs/UI_REVAMP.md) for the visual system, accessibility, and motion choices.
+The UI uses a shared slate-and-lavender workbench design with bundled Space Grotesk and DM Sans fonts. The landing page includes the animated crystal logo with pause and reduced-motion support, a selectable sample webhook inspector, and a searchable tool directory. See [UI design decisions and research](docs/UI_REVAMP.md) for the visual system, accessibility, and motion choices.
 
 Keep the Go server running in its own terminal. In a second terminal, use Node.js 24 and npm from the repository root:
 

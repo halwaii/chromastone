@@ -1,8 +1,31 @@
 # Progress
 
+## Header, typography, and animated crystal refinement — 2026-12-12
+
+**Local-only revision:** `codex/ui-header-refinement`. The contributor explicitly requested no further pushes or PR updates and will handle contribution later. The earlier draft PR contains the previous design; this revision is retained locally.
+
+### Decisions and review
+
+- Restore the original faceted crystal at hero scale, with richer facet shading, a slow float, and a visible pause/play control. The header keeps a larger crystal and adds a brief logo nod on hover or keyboard focus. Reduced-motion mode leaves the artwork static.
+- Replace the previous system-font presentation with locally bundled Space Grotesk headings and DM Sans interface text. Include the source SIL license notices and preload the WOFF2 assets from the existing `/assets/` path. No backend policy change or third-party font request is needed.
+- Recompose the header as an inset navigation bar with a stronger workspace action. Keep both section links visible at phone widths, with one navigation tree and scroll offsets that account for the second row.
+- Keep the interactive synthetic inspector in its own section below the crystal hero. Review desktop and mobile screenshots and retain the existing tool behavior and independent release gates.
+
+### Verification
+
+- ESLint, strict TypeScript checking, formatting, all 48 unit tests, and the production build passed.
+- Playwright: 32 passed with 5 mode-specific skips in Vite; 34 passed with 3 SQL-release-specific skips against the Go-served default production build.
+- New browser coverage verifies same-origin WOFF2 responses, font loading, logo visibility, pause/resume, reduced motion, visible mobile navigation, and section anchors below the sticky header.
+- Axe WCAG A/AA and page-overflow checks passed across 30 initial page/viewport combinations: landing, privacy, and eight workspace views at 320, 390, and 1440 pixels. Manual visual review included desktop and phone layouts. Assistive-technology and other-browser testing remain broader verification limits.
+- No Go sources or runtime dependencies changed.
+
+### Pending work and proposed next step
+
+Review the local preview. The contributor can prepare their contribution after reviewing the revised visual direction. Do not push or update the existing PR without a new instruction.
+
 ## UI revamp — 2026-12-12
 
-Implemented the owner-requested visual refresh on `codex/ui-revamp`. The landing page now pairs a compact product introduction with an interactive synthetic webhook inspector, a sticky header, searchable tool directory, and a short getting-started section. The shared workspace and privacy page use updated typography, slate surfaces, lavender actions, clearer active navigation, and more comfortable spacing. The preview uses a full-width payload pane on phones. See [design decisions and sourced research](UI_REVAMP.md).
+Implemented the contributor-requested visual refresh on `codex/ui-revamp`. The landing page now pairs a compact product introduction with an interactive synthetic webhook inspector, a sticky header, searchable tool directory, and a short getting-started section. The shared workspace and privacy page use updated typography, slate surfaces, lavender actions, clearer active navigation, and more comfortable spacing. The preview uses a full-width payload pane on phones. See [design decisions and sourced research](UI_REVAMP.md).
 
 ### Decisions and review
 
