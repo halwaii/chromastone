@@ -1,5 +1,87 @@
 # Progress
 
+## Tool directory and sidebar refinement — 2026-12-12
+
+The landing directory now precedes the interactive webhook example. Each equal-size card uses one link, a larger tool symbol, and one directional arrow. Hover and keyboard focus share feedback, with movement gated by the reduced-motion preference. Unreleased tools retain their availability label.
+
+The workspace sidebar owns its collapse control. A narrow desktop rail keeps the restore button reachable. The phone layout keeps that control in the brand row. The workspace root hash opens Webhook Inspector.
+
+Reviewed the directory and sidebar locally. Lint, type checking, 48 unit tests, a production build, and 34 development-mode browser tests passed. Five browser tests target other configurations. The changes await local design review.
+
+## Dark workspace with cat identity
+
+Restored the purple-dark landing and collapsible workspace sidebar. The brand uses the supplied geometric cat, with a face crop for navigation and favicon. The hero cat follows the pointer with bounded pupil movement and alternates a single blink with a double blink. The icon control pauses both motions, and reduced-motion users see the static mark. The archived light UI was deleted at the contributor’s request. The final dark UI is approved for feature-branch publication and a pull request targeting main. Owner review and merge approval remain pending.
+
+## Workspace sidebar toggle — 2026-12-12
+
+Added a persistent header control that collapses and restores the workspace sidebar on desktop and phones. The button exposes its current state and controlled region to assistive technology. Hidden navigation leaves the tab order, while the active tool stays mounted so editor input and inspector sessions survive toggling. The preference lasts while the workspace is mounted. It resets when the user leaves the workspace or reloads.
+
+Reviewed the collapsed desktop layout. Browser coverage exercises keyboard collapse and restore, retained editor input, and viewport overflow at 320, 390, and 1440 pixels. Formatting, lint, type checking, all 48 unit tests, and production build passed. The full Chromium suite passed 34 tests with five configuration-specific skips.
+
+The contributor authorized publication of the accumulated UI changes in the existing draft PR targeting main. Owner review and explicit merge approval remain pending.
+
+## Orbital motion and larger landing typography — 2026-12-12
+
+The approved landing refinement uses Space Grotesk throughout the headline, larger navigation and feature labels, and larger SVG feature icons. Three tilted rings carry orbiting light points around the crystal. An icon button replaces the visible pause text while retaining its accessible name and tooltip. It pauses drift, rotation, and all orbital motion. Feature icons animate briefly on arrival. Reduced-motion preferences keep the new effects static.
+
+CSS transforms drive the orbital effects without adding a graphics dependency. Desktop and phone screenshots were reviewed. Lint, type checking, production build, and the six landing browser tests passed, including pause and reduced-motion checks for the new orbits.
+
+Changes are local on `codex/orbital-landing` for contributor review and eventual PR submission.
+
+## Crystal hero and navigation — 2026-12-12
+
+The landing header groups the wordmark and section links along one edge and keeps the workspace action at the other. A short highlight moves across the header crystal on entry. The hero pairs a serif accent with a rotating, 24-facet rendition of the mark and direct links to Webhook Inspector and JSON Studio. CSS transforms handle rotation without a frame loop or graphics dependency. Pause stops both rotation and drift. Reduced-motion preferences show the static composition.
+
+Verified the desktop and phone renders, lint, type checking, production build, and all 48 unit tests. The development Chromium suite passed 32 tests with five configuration-specific skips. The six landing-page tests passed again after adding coverage for tool shortcuts and rotation.
+
+The revision is local on `codex/crystal-hero`. Contributor review and PR submission are pending.
+
+## Header, typography, and animated crystal refinement — 2026-12-12
+
+**Local-only revision:** `codex/ui-header-refinement`. The contributor explicitly requested no further pushes or PR updates and will handle contribution later. The earlier draft PR contains the previous design; this revision is retained locally.
+
+### Decisions and review
+
+- Restore the original faceted crystal at hero scale, with richer facet shading, a slow float, and a visible pause/play control. The header keeps a larger crystal and adds a brief logo nod on hover or keyboard focus. Reduced-motion mode leaves the artwork static.
+- Replace the previous system-font presentation with locally bundled Space Grotesk headings and DM Sans interface text. Include the source SIL license notices and preload the WOFF2 assets from the existing `/assets/` path. No backend policy change or third-party font request is needed.
+- Recompose the header as an inset navigation bar with a stronger workspace action. Keep both section links visible at phone widths, with one navigation tree and scroll offsets that account for the second row.
+- Keep the interactive synthetic inspector in its own section below the crystal hero. Review desktop and mobile screenshots and retain the existing tool behavior and independent release gates.
+
+### Verification
+
+- ESLint, strict TypeScript checking, formatting, all 48 unit tests, and the production build passed.
+- Playwright: 32 passed with 5 mode-specific skips in Vite; 34 passed with 3 SQL-release-specific skips against the Go-served default production build.
+- New browser coverage verifies same-origin WOFF2 responses, font loading, logo visibility, pause/resume, reduced motion, visible mobile navigation, and section anchors below the sticky header.
+- Axe WCAG A/AA and page-overflow checks passed across 30 initial page/viewport combinations: landing, privacy, and eight workspace views at 320, 390, and 1440 pixels. Manual visual review included desktop and phone layouts. Assistive-technology and other-browser testing remain broader verification limits.
+- No Go sources or runtime dependencies changed.
+
+### Pending work and proposed next step
+
+Review the local preview. The contributor can prepare their contribution after reviewing the revised visual direction. Do not push or update the existing PR without a new instruction.
+
+## UI revamp — 2026-12-12
+
+Implemented the contributor-requested visual refresh on `codex/ui-revamp`. The landing page now pairs a compact product introduction with an interactive synthetic webhook inspector, a sticky header, searchable tool directory, and a short getting-started section. The shared workspace and privacy page use updated typography, slate surfaces, lavender actions, clearer active navigation, and more comfortable spacing. The preview uses a full-width payload pane on phones. See [design decisions and sourced research](UI_REVAMP.md).
+
+### Decisions and review
+
+- Keep the original crystal as the brand mark and demonstrate the actual inspection workflow in the hero using native HTML and CSS. Sample selection never creates an endpoint or sends a webhook.
+- Preserve the existing tool registry, fragment navigation, tool processing, analytics contract, SQL build flag, and Hosted Mode runtime gate. Search is local and temporary. No backend or runtime dependencies changed.
+- Use system font fallbacks and short, finite animations. Enable spatial motion only when reduced motion is not requested. No continuously moving decoration is present.
+- Reviewed the diff and desktop/mobile screenshots of the landing, privacy, and all eight workspace views. External PR review remains pending.
+
+### Verification
+
+- Locked dependency installation, ESLint, strict TypeScript checking, all 48 unit tests, and production build passed.
+- Playwright in Vite mode: 30 passed, 5 mode-specific tests skipped. Go-served default production build: 32 passed, 3 SQL-enabled-build tests skipped as expected.
+- Added browser tests for keyboard sample selection, no webhook sends from the sample, case-insensitive and description search, empty search recovery, tool opening, reduced motion, and widths from 320 to 1440 pixels. Existing navigation tests use the refreshed landing copy and actions.
+- An isolated axe-core audit found no WCAG A/AA violations or page overflow across 30 initial page/viewport combinations: landing, privacy, and eight workspace views at 320, 390, and 1440 pixels. After the final mobile preview refinement, landing checks also passed at 320, 390, 768, and 1440 pixels. These automated checks do not replace manual assistive-technology testing.
+- No Go sources changed. Production browser tests exercised the existing Go server, webhook lifecycle, SSE, release gates, and production CSP.
+
+### Pending work and proposed next step
+
+Review the draft UI pull request and its CI checks, then obtain explicit owner approval before merging. Production deployment and the separate authentication/infrastructure work are outside this milestone. System font rendering varies by platform; visual verification here used Chromium on macOS.
+
 ## Release follow-up
 
 PR #22 was squash-merged at `97661845f3d0f5bda86d8a514e3bc25087eca37c`. SQL production activation requires the Railway build variable `VITE_SQL_PLAYGROUND_ENABLED=true`. Hosted API execution stays disabled pending verified ingress, egress, destination approval, logging and abuse controls.

@@ -6,7 +6,7 @@ const path = '/#/workspace/json-studio'
 test('opens from the landing page and formats, validates, copies, and downloads locally', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('link', { name: /JSON Studio.*Available/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /JSON Studio/ }).click()
   await expect(page.getByRole('heading', { name: 'JSON Studio', level: 1 })).toBeVisible()
   const input = page.getByLabel('Input', { exact: true })
   const output = page.getByLabel('Output', { exact: true })

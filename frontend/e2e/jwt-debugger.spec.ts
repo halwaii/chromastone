@@ -6,7 +6,7 @@ const demoKey = 'chromastone-demo-key-for-hs256-only'
 test('decodes dummy JWTs, copies their JSON, and verifies without sending or saving credentials', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('link', { name: /JWT Debugger.*Available/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /JWT Debugger/ }).click()
   await expect(page.getByRole('heading', { name: 'JWT Debugger', level: 1 })).toBeVisible()
   const requests: string[] = []
   const favicon = new URL('/assets/chromastone-icon.svg', page.url()).href
