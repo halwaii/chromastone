@@ -13,14 +13,17 @@ test('keeps the crystal prominent, loads local fonts, and lets users pause its m
     expect(response.headers()['content-type']).toContain('font/woff2')
     expect((await response.body()).toString('ascii', 0, 4)).toBe('wOF2')
   }
+  const rotation = page.locator('.crystal-turn')
   const crystal = page.locator('.crystal-float')
   await expect(crystal).toHaveCSS('animation-name', 'crystal-drift')
   await page.getByRole('button', { name: 'Pause crystal animation' }).click()
+  await expect(rotation).toHaveCSS('animation-play-state', 'paused')
   await expect(crystal).toHaveCSS('animation-play-state', 'paused')
   await page.getByRole('button', { name: 'Play crystal animation' }).click()
   await expect(crystal).toHaveCSS('animation-play-state', 'running')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(rotation).toHaveCSS('animation-name', 'none')
   await expect(crystal).toHaveCSS('animation-name', 'none')
   await expect(page.getByRole('button', { name: /crystal animation/ })).toBeHidden()
   await expect(page.getByText('Motion reduced', { exact: true })).toBeVisible()
@@ -42,6 +45,14 @@ test('keeps the header logo and navigation visible on phones and anchors below t
     const toolsBox = await page.locator('#tools').boundingBox()
     expect(toolsBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+test('opens both featured tools from the crystal', async ({ page }) => {
+  for (const name of ['Webhook Inspector', 'JSON Studio']) {
+    await page.goto('/')
+    await page.getByRole('navigation', { name: 'Featured tools' }).getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
   }
 })
 

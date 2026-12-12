@@ -25,26 +25,19 @@
 }
 
 .landing-header {
-  padding-block: 18px 0;
-  border: 0;
-  background: transparent;
+  padding: 0;
+  border-bottom: 1px solid #3a3147;
+  background: #131218f7;
 }
 
 .landing-header > .site-width {
-  min-height: 76px;
-  padding: 12px 22px;
-  border: 1px solid #45404f;
-  border-radius: 16px;
-  background: #1b1924f5;
-  box-shadow:
-    inset 0 1px 0 #ffffff08,
-    0 12px 32px #00000020;
-  backdrop-filter: blur(16px);
+  min-height: 72px;
+  padding-block: 10px;
 }
 
 .landing-header-inner {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 28px;
 }
@@ -59,14 +52,30 @@
   filter: drop-shadow(0 2px 8px #ad7eff40);
 }
 
+.landing-header .crystal-core {
+  background: linear-gradient(115deg, #d9bfff 32%, #fff5ff 50%, #d9bfff 68%);
+  background-size: 260% 100%;
+}
+@keyframes facet-light {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-header .crystal-core {
+    animation: facet-light 1.4s ease-out both;
+  }
+}
+
 .landing-navigation {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid #38323f;
-  border-radius: 10px;
-  background: #12111880;
+  gap: 6px;
+  border-left: 1px solid #484050;
+  padding-left: 20px;
 }
 
 .landing-navigation .header-link {
@@ -88,10 +97,17 @@
 
 .landing-header .header-workspace {
   justify-self: end;
+  background: #25202f;
+  border-color: #554461;
+  color: #e6d7f6;
   gap: 16px;
   min-height: 42px;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+.landing-header .header-workspace:hover {
+  background: #352a40;
 }
 
 .hero {
@@ -101,14 +117,22 @@
 }
 
 .hero h1 {
-  font-size: clamp(3rem, 4.5vw, 4.1rem);
+  font-size: clamp(3.6rem, 5.8vw, 5.4rem);
   font-weight: 500;
   letter-spacing: -0.065em;
   line-height: 1.09;
 }
 
+.hero h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  color: #d5b9ff;
+}
 .hero-intro {
-  font-size: 0.79rem;
+  font: 500 0.74rem var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: #beb4ce;
 }
 
@@ -123,147 +147,123 @@
   font-weight: 600;
 }
 
+/* The crystal sits on the same measured grid as its two tool shortcuts. */
 .crystal-showcase {
+  position: relative;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid #4b405f;
+  border-radius: 12px;
+  background: #16131e;
 }
-
 .crystal-scene {
   position: relative;
   display: grid;
-  min-height: 410px;
+  min-height: 360px;
+  overflow: hidden;
   place-items: center;
-  isolation: isolate;
   perspective: 900px;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, #995bf63b, transparent 65%), linear-gradient(#b6a4de0b 1px, transparent 1px),
+    linear-gradient(90deg, #b6a4de0b 1px, transparent 1px);
+  background-size:
+    auto,
+    28px 28px,
+    28px 28px;
 }
-
-.crystal-aura {
+.crystal-orbit {
   position: absolute;
-  z-index: -1;
-  width: min(460px, 110%);
-  aspect-ratio: 1;
+  width: 76%;
+  height: 45%;
+  border: 1px solid #bea2ff49;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #9255e62b 0%, #67419a12 43%, transparent 69%);
+  transform: rotate(-22deg);
 }
-
-.crystal-floor {
-  position: absolute;
-  bottom: 42px;
-  width: 200px;
-  height: 24px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #a57be430, transparent 70%);
-  filter: blur(7px);
+.orbit-inner {
+  width: 60%;
+  height: 74%;
+  border-style: dashed;
+  border-color: #bea2ff36;
+  transform: rotate(26deg);
 }
-
+.crystal-float,
+.crystal-turn {
+  transform-style: preserve-3d;
+}
 .crystal-float {
-  display: grid;
-  place-items: center;
   transform: rotate(-7deg);
 }
-
-.showcase-crystal {
-  width: 216px;
-  filter: drop-shadow(0 14px 34px #100a1f);
+.crystal-turn {
+  transform: rotateX(-11deg) rotateY(22deg);
 }
-
-.showcase-crystal .crystal-top {
-  background: linear-gradient(135deg, #debdff 8%, #a976ec 60%, #be8bff);
-}
-
-.showcase-crystal .crystal-left {
-  background: linear-gradient(110deg, #a673e4, #7848ba 62%, #bc85ef);
-}
-
-.showcase-crystal .crystal-right {
-  background: linear-gradient(130deg, #8e5bd0, #45266e 70%, #7547a5);
-}
-
-.showcase-crystal .crystal-core {
-  background: linear-gradient(150deg, #fff0ff, #d8b4ff 52%, #a874ec);
-}
-
-.showcase-crystal .crystal-edge {
-  background: linear-gradient(180deg, #f1d8ff, #c893ff 68%, #ecc9ff);
-}
-
-.crystal-spark {
+.gem-facet {
   position: absolute;
-  width: 9px;
-  height: 9px;
-  background: #dcc5ff;
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  width: 100px;
+  height: 100px;
+  transform-origin: top left;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: linear-gradient(120deg, #f6e6ff, #a685ef);
+}
+.gem-facet:nth-child(4n + 2) {
+  background: linear-gradient(125deg, #b085fc, #7146bd);
+}
+.gem-facet:nth-child(4n + 3) {
+  background: linear-gradient(35deg, #8050c9, #e5c5ff);
+}
+.gem-facet:nth-child(4n) {
+  background: linear-gradient(110deg, #55338b, #b58bee);
+}
+.gem-facet:nth-child(3n) {
+  filter: brightness(0.78);
+}
+.gem-facet:nth-child(5n) {
+  filter: brightness(1.15);
 }
 
-.crystal-spark-one {
-  left: 23%;
-  top: 24%;
+@keyframes crystal-turn {
+  from {
+    transform: rotateX(-11deg) rotateY(22deg);
+  }
+  to {
+    transform: rotateX(-11deg) rotateY(382deg);
+  }
 }
-
-.crystal-spark-two {
-  right: 20%;
-  top: 31%;
-  width: 5px;
-  height: 5px;
-  opacity: 0.55;
+@media (prefers-reduced-motion: no-preference) {
+  .crystal-turn {
+    animation: crystal-turn 38s linear infinite;
+  }
+  .crystal-showcase[data-paused='true'] .crystal-turn {
+    animation-play-state: paused;
+  }
 }
-
-.crystal-chip {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  border: 1px solid #51425e;
-  border-radius: 9px;
-  padding: 12px 15px;
-  background: #201b2bef;
-  box-shadow: 0 12px 26px #08060f45;
-}
-
-.crystal-chip-request {
-  left: 0;
-  bottom: 56px;
-  transform: rotate(-4deg);
-}
-
-.crystal-chip-request code {
-  font-size: 0.65rem;
-  color: #c6b7d7;
-}
-
-.chip-method,
-.chip-status {
-  font: 500 0.62rem var(--font-mono);
-  color: #bce5cb;
-}
-
-.chip-status {
-  border-left: 1px solid #51425e;
-  padding-left: 11px;
-}
-
-.crystal-chip-json {
-  right: -4px;
-  top: 50px;
-  transform: rotate(5deg);
-  color: #d6c8e9;
-  font-size: 0.72rem;
-}
-
-.chip-braces {
-  font: 0.9rem var(--font-mono);
-  color: #cbb0f4;
-}
-
 .crystal-caption {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 9px 20px;
-  color: #a79cb9;
-  font-size: 0.67rem;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #c5b6d8;
+  font: 0.65rem var(--font-mono);
 }
-
+.crystal-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid #45394f;
+}
+.crystal-tools a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 14px clamp(10px, 2vw, 20px);
+  font: 0.75rem var(--font-mono);
+  color: #ded0f0;
+}
+.crystal-tools a + a {
+  border-left: 1px solid #45394f;
+}
+.crystal-tools a:hover,
+.crystal-tools a:focus-visible {
+  background: #30243e;
+}
 .crystal-motion-toggle {
   display: inline-flex;
   align-items: center;
@@ -386,21 +386,6 @@
   .hero h1 {
     font-size: clamp(2.8rem, 4.8vw, 3.6rem);
   }
-  .showcase-crystal {
-    width: 180px;
-  }
-  .crystal-chip-json {
-    right: 0;
-    font-size: 0.65rem;
-  }
-  .crystal-chip-request {
-    left: -12px;
-    padding: 11px;
-    gap: 8px;
-  }
-  .crystal-chip-request code {
-    font-size: 0.56rem;
-  }
   .preview-section {
     gap: 32px;
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr);
@@ -427,19 +412,6 @@
   .crystal-scene {
     min-height: 340px;
   }
-  .showcase-crystal {
-    width: 195px;
-  }
-  .crystal-chip-request {
-    left: 0;
-    bottom: 24px;
-  }
-  .crystal-chip-json {
-    top: 22px;
-  }
-  .crystal-floor {
-    bottom: 16px;
-  }
   .preview-section {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -452,12 +424,12 @@
 
 @media (max-width: 700px) {
   .landing-header {
-    padding-top: 10px;
+    padding-top: 0;
   }
   .landing-header > .site-width {
     width: calc(100% - 24px);
     padding: 12px;
-    border-radius: 12px;
+    padding-inline: 0;
   }
   .landing-header-inner {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -515,26 +487,11 @@
   .crystal-scene {
     min-height: 315px;
   }
-  .showcase-crystal {
-    width: 168px;
-  }
-  .crystal-chip-request {
-    left: 0;
-    bottom: 22px;
-  }
-  .crystal-chip-json {
-    right: 0;
-    font-size: 0.62rem;
-    padding: 10px 12px;
-  }
   .crystal-caption {
     gap: 5px 12px;
     font-size: 0.62rem;
   }
   .crystal-motion-toggle {
     font-size: 0.6rem;
-  }
-  .crystal-aura {
-    width: 100%;
   }
 }

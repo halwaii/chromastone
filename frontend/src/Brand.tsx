@@ -1,5 +1,6 @@
-import { Pause, Play } from 'lucide-react'
+import { ArrowUpRight, Pause, Play } from 'lucide-react'
 import { useState } from 'react'
+import { toolHref } from './tools'
 
 export function Crystal({ className = '' }: { className?: string }) {
   return (
@@ -24,36 +25,60 @@ export function Brand() {
   )
 }
 
+// Project a unit triangle onto each cut of the hexagonal crystal.
+type Point = [number, number, number]
+
+function facet(origin: Point, b: Point, c: Point) {
+  const edge = (point: Point) => point.map((value, i) => (value - origin[i]) / 100)
+  return `matrix3d(${[...edge(b), 0, ...edge(c), 0, 0, 0, 1, 0, ...origin, 1]})`
+}
+
+const cuts = Array.from({ length: 6 }, (_, i) => {
+  const angle = (i * Math.PI) / 3
+  return [Math.cos(angle) * 78, -36, Math.sin(angle) * 78] as Point
+})
+
+const facets = cuts.flatMap((a, i) => {
+  const b = cuts[(i + 1) % cuts.length]
+  const lower = (p: Point): Point => [p[0] * 0.81, 48, p[2] * 0.81]
+  return [
+    facet([0, -122, 0], a, b),
+    facet(a, b, lower(a)),
+    facet(lower(a), b, lower(b)),
+    facet([0, 127, 0], lower(b), lower(a)),
+  ]
+})
+
 export function CrystalShowcase() {
   const [paused, setPaused] = useState(false)
   return (
     <div className="crystal-showcase" data-paused={paused}>
       <div className="crystal-scene" role="img" aria-label="Chromastone's faceted violet crystal logo">
-        <span className="crystal-aura" />
-        <span className="crystal-floor" />
+        <span className="crystal-orbit" />
+        <span className="crystal-orbit orbit-inner" />
         <div className="crystal-float">
-          <Crystal className="showcase-crystal" />
-        </div>
-        <span className="crystal-spark crystal-spark-one" />
-        <span className="crystal-spark crystal-spark-two" />
-        <div className="crystal-chip crystal-chip-request">
-          <span className="chip-method">POST</span>
-          <code>/webhooks/your-endpoint</code>
-          <span className="chip-status">202</span>
-        </div>
-        <div className="crystal-chip crystal-chip-json">
-          <span className="chip-braces">{'{ }'}</span>
-          <span>Make the complex clear.</span>
+          <div className="crystal-turn">
+            {facets.map((transform, i) => (
+              <span className="gem-facet" key={i} style={{ transform }} />
+            ))}
+          </div>
         </div>
       </div>
       <div className="crystal-caption">
-        <span>One crystal. A whole toolkit.</span>
         <button className="crystal-motion-toggle" type="button" onClick={() => setPaused(!paused)}>
           {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
           {paused ? 'Play crystal animation' : 'Pause crystal animation'}
         </button>
         <span className="crystal-static-label">Motion reduced</span>
       </div>
+      <nav className="crystal-tools" aria-label="Featured tools">
+        <a href={toolHref('webhook-inspector')}>
+          Webhook Inspector <ArrowUpRight size={14} />
+        </a>
+        <a href={toolHref('json-studio')}>
+          JSON Studio <ArrowUpRight size={14} />
+        </a>
+      </nav>
     </div>
   )
 }

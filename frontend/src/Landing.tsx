@@ -141,16 +141,15 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
               <span className="hero-mark">
                 <Code2 size={14} aria-hidden="true" />
               </span>{' '}
-              A little less setup. A lot more building.
+              Developer toolkit
             </p>
             <h1 id="hero-title">
               Your backend.
               <br />
-              Under a better lens.
+              <em>In focus.</em>
             </h1>
             <p className="hero-description">
-              Catch the webhook. Untangle the JSON. Test the request. The everyday developer tools you need, together in
-              one focused workspace.
+              Catch a webhook, untangle JSON, or test a request. Open the tool you need and get straight to the payload.
             </p>
             <div className="hero-actions">
               <a className="button button-primary" href={workspaceHref}>
@@ -161,7 +160,7 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
               </a>
             </div>
             <p className="hero-footnote">
-              <Check size={14} aria-hidden="true" /> No account needed <span /> Open and get to work
+              <Check size={14} aria-hidden="true" /> No account needed
             </p>
           </div>
           <CrystalShowcase />

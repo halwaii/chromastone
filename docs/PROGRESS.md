@@ -1,5 +1,13 @@
 # Progress
 
+## Crystal hero and navigation — 2026-12-12
+
+The landing header groups the wordmark and section links along one edge and keeps the workspace action at the other. A short highlight moves across the header crystal on entry. The hero pairs a serif accent with a rotating, 24-facet rendition of the mark and direct links to Webhook Inspector and JSON Studio. CSS transforms handle rotation without a frame loop or graphics dependency. Pause stops both rotation and drift. Reduced-motion preferences show the static composition.
+
+Verified the desktop and phone renders, lint, type checking, production build, and all 48 unit tests. The development Chromium suite passed 32 tests with five configuration-specific skips. The six landing-page tests passed again after adding coverage for tool shortcuts and rotation.
+
+The revision is local on `codex/crystal-hero`. Contributor review and PR submission are pending.
+
 ## Header, typography, and animated crystal refinement — 2026-12-12
 
 **Local-only revision:** `codex/ui-header-refinement`. The contributor explicitly requested no further pushes or PR updates and will handle contribution later. The earlier draft PR contains the previous design; this revision is retained locally.
