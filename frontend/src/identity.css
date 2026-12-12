@@ -604,3 +604,13 @@
     height: 290px;
   }
 }
+
+.workspace[data-sidebar-collapsed='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace-sidebar[hidden] {
+  display: none;
+}
+.sidebar-toggle {
+  color: #c7badb;
+}

@@ -1,5 +1,13 @@
 # Progress
 
+## Workspace sidebar toggle — 2026-12-12
+
+Added a persistent header control that collapses and restores the workspace sidebar on desktop and phones. The button exposes its current state and controlled region to assistive technology. Hidden navigation leaves the tab order, while the active tool stays mounted so editor input and inspector sessions survive toggling. The preference lasts while the workspace is mounted. It resets when the user leaves the workspace or reloads.
+
+Reviewed the collapsed desktop layout. Browser coverage exercises keyboard collapse and restore, retained editor input, and viewport overflow at 320, 390, and 1440 pixels. Formatting, lint, type checking, all 48 unit tests, and production build passed. The full Chromium suite passed 34 tests with five configuration-specific skips.
+
+The contributor authorized publication of the accumulated UI changes in the existing draft PR targeting main. Owner review and explicit merge approval remain pending.
+
 ## Orbital motion and larger landing typography — 2026-12-12
 
 The approved landing refinement uses Space Grotesk throughout the headline, larger navigation and feature labels, and larger SVG feature icons. Three tilted rings carry orbiting light points around the crystal. An icon button replaces the visible pause text while retaining its accessible name and tooltip. It pauses drift, rotation, and all orbital motion. Feature icons animate briefly on arrival. Reduced-motion preferences keep the new effects static.

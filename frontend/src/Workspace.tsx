@@ -1,4 +1,4 @@
-import { ChevronRight, PanelTop } from 'lucide-react'
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { ApiRunner } from './ApiRunner'
 import { BackendStatus } from './BackendStatus'
@@ -16,9 +16,9 @@ import type { InspectorSessions } from './WebhookInspector'
 
 const SqlPlayground = sqlPlaygroundEnabled ? lazy(() => import('./SqlPlayground')) : null
 
-function Sidebar({ active, runnerEnabled }: { active: Tool; runnerEnabled: boolean }) {
+function Sidebar({ active, runnerEnabled, collapsed }: { active: Tool; runnerEnabled: boolean; collapsed: boolean }) {
   return (
-    <aside className="workspace-sidebar">
+    <aside id="workspace-sidebar" className="workspace-sidebar" hidden={collapsed}>
       <div className="sidebar-brand">
         <Brand />
       </div>
@@ -60,6 +60,7 @@ export function Workspace({
   runnerEnabled: boolean
   disableRunner: () => void
 }) {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [sessions, setSessions] = useState<InspectorSessions>({ entries: [], activeId: null })
   const [runnerHistory, setRunnerHistory] = useState<HistoryEntry[]>([])
   let toolView
@@ -129,11 +130,25 @@ export function Workspace({
   }
 
   return (
-    <div className="workspace">
-      <Sidebar active={active} runnerEnabled={runnerEnabled} />
+    <div className="workspace" data-sidebar-collapsed={sidebarCollapsed}>
+      <Sidebar active={active} runnerEnabled={runnerEnabled} collapsed={sidebarCollapsed} />
       <div className="workspace-pane min-w-0">
         <header className="workspace-topbar flex items-center gap-2.5">
-          <PanelTop size={16} aria-hidden="true" />
+          <button
+            className="icon-button sidebar-toggle"
+            type="button"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-controls="workspace-sidebar"
+            aria-expanded={!sidebarCollapsed}
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen size={18} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={18} aria-hidden="true" />
+            )}
+          </button>
           <span>Workspace</span>
           <ChevronRight size={14} aria-hidden="true" />
           <span className="breadcrumb-current">{active.name}</span>
