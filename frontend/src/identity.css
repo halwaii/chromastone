@@ -562,3 +562,19 @@
     transform: rotate(-4deg);
   }
 }
+
+
+.workspace-sidebar,
+.workspace-drawer {
+  background: #17151e;
+}
+
+.workspace-sidebar-header .brand,
+.workspace-header-brand .brand {
+  gap: 10px;
+  font-size: 1.05rem;
+}
+
+.sidebar-toggle {
+  color: #c7badb;
+}
