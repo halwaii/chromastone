@@ -1,5 +1,11 @@
 # Progress
 
+## Workspace Dock ? 2026-12-13
+
+Replaced the workspace sidebar with an icon Dock and a keyboard-accessible Tools sheet at widths of 640 px and below. The workspace scrolls in its own row above the Dock, giving editors the available width and keeping output reachable. Both navigation views use the existing tool registry and hash links. The header holds the brand, privacy link, and backend status where relevant.
+
+Verified desktop and mobile layouts in Chromium at widths from 320 to 1440 px, including direct links, Back and Forward, visible labels on focus and hover, sheet dismissal, focus restoration, and the production SQL feature gate. Frontend lint, type checking, 48 unit tests, and the production build passed. Chromium passed 37 development tests and five targeted production tests, with configuration-specific tests skipped. Desktop and mobile review screenshots are in [the workspace Dock screenshot folder](screenshots/workspace-dock/). The next step is owner review of the draft.
+
 ## Tool directory and sidebar refinement — 2026-12-12
 
 The landing directory now precedes the interactive webhook example. Each equal-size card uses one link, a larger tool symbol, and one directional arrow. Hover and keyboard focus share feedback, with movement gated by the reduced-motion preference. Unreleased tools retain their availability label.
