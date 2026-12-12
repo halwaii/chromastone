@@ -7,7 +7,7 @@ test('builds a schedule from a preset, previews ten times, and copies the expres
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.clock.setFixedTime(new Date('2026-12-07T09:08:24Z'))
   await page.goto('/')
-  await page.getByRole('link', { name: /Cron Builder.*Open tool/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /Cron Builder/ }).click()
   await expect(page.getByRole('heading', { name: 'Cron Builder', level: 1 })).toBeVisible()
   const expression = page.getByRole('textbox', { name: 'Cron expression' })
   const run = page.getByRole('button', { name: 'Preview schedule' })

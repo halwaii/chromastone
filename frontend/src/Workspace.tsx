@@ -16,13 +16,34 @@ import type { InspectorSessions } from './WebhookInspector'
 
 const SqlPlayground = sqlPlaygroundEnabled ? lazy(() => import('./SqlPlayground')) : null
 
-function Sidebar({ active, runnerEnabled, collapsed }: { active: Tool; runnerEnabled: boolean; collapsed: boolean }) {
+function Sidebar({
+  active,
+  runnerEnabled,
+  collapsed,
+  onToggle,
+}: {
+  active: Tool
+  runnerEnabled: boolean
+  collapsed: boolean
+  onToggle: () => void
+}) {
   return (
-    <aside id="workspace-sidebar" className="workspace-sidebar" hidden={collapsed}>
+    <aside id="workspace-sidebar" className="workspace-sidebar">
       <div className="sidebar-brand">
         <Brand />
+        <button
+          className="icon-button sidebar-toggle"
+          type="button"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-controls="workspace-tools"
+          aria-expanded={!collapsed}
+          onClick={onToggle}
+        >
+          {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+        </button>
       </div>
-      <nav className="sidebar-nav" aria-label="Workspace tools">
+      <nav id="workspace-tools" className="sidebar-nav" aria-label="Workspace tools">
         <p className="eyebrow">Tools</p>
         <ul>
           {toolsFor(runnerEnabled).map((tool) => (
@@ -131,24 +152,14 @@ export function Workspace({
 
   return (
     <div className="workspace" data-sidebar-collapsed={sidebarCollapsed}>
-      <Sidebar active={active} runnerEnabled={runnerEnabled} collapsed={sidebarCollapsed} />
+      <Sidebar
+        active={active}
+        runnerEnabled={runnerEnabled}
+        collapsed={sidebarCollapsed}
+        onToggle={() => setSidebarCollapsed((value) => !value)}
+      />
       <div className="workspace-pane min-w-0">
         <header className="workspace-topbar flex items-center gap-2.5">
-          <button
-            className="icon-button sidebar-toggle"
-            type="button"
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-controls="workspace-sidebar"
-            aria-expanded={!sidebarCollapsed}
-            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen size={18} aria-hidden="true" />
-            ) : (
-              <PanelLeftClose size={18} aria-hidden="true" />
-            )}
-          </button>
           <span>Workspace</span>
           <ChevronRight size={14} aria-hidden="true" />
           <span className="breadcrumb-current">{active.name}</span>

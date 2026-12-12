@@ -1,23 +1,11 @@
 import { ArrowUpRight, Pause, Play } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toolHref } from './tools'
-
-export function Crystal({ className = '' }: { className?: string }) {
-  return (
-    <span className={`crystal ${className}`} aria-hidden="true">
-      <span className="crystal-top" />
-      <span className="crystal-left" />
-      <span className="crystal-right" />
-      <span className="crystal-core" />
-      <span className="crystal-edge" />
-    </span>
-  )
-}
 
 export function Brand() {
   return (
     <a className="brand inline-flex items-center gap-2.5" href="/#/" aria-label="Chromastone home">
-      <Crystal />
+      <img className="cat-mark" src="/assets/chromastone-icon.svg" alt="" width="34" height="34" />
       <span>
         Chromastone<span className="brand-period">.</span>
       </span>
@@ -25,65 +13,82 @@ export function Brand() {
   )
 }
 
-// Project a unit triangle onto each cut of the hexagonal crystal.
-type Point = [number, number, number]
-
-function facet(origin: Point, b: Point, c: Point) {
-  const edge = (point: Point) => point.map((value, i) => (value - origin[i]) / 100)
-  return `matrix3d(${[...edge(b), 0, ...edge(c), 0, 0, 0, 1, 0, ...origin, 1]})`
-}
-
-const cuts = Array.from({ length: 6 }, (_, i) => {
-  const angle = (i * Math.PI) / 3
-  return [Math.cos(angle) * 78, -36, Math.sin(angle) * 78] as Point
-})
-
-const facets = cuts.flatMap((a, i) => {
-  const b = cuts[(i + 1) % cuts.length]
-  const lower = (p: Point): Point => [p[0] * 0.81, 48, p[2] * 0.81]
-  return [
-    facet([0, -122, 0], a, b),
-    facet(a, b, lower(a)),
-    facet(lower(a), b, lower(b)),
-    facet([0, 127, 0], lower(b), lower(a)),
-  ]
-})
-
-export function CrystalShowcase() {
+export function CatShowcase() {
   const [paused, setPaused] = useState(false)
+  const pupilsRef = useRef<SVGUseElement>(null)
+
+  useEffect(() => {
+    const pupils = pupilsRef.current
+    const svg = pupils?.ownerSVGElement
+    if (!pupils || !svg || paused) return
+
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    let frame = 0
+    let cursor: { x: number; y: number } | undefined
+
+    function updateGaze() {
+      frame = 0
+      const matrix = svg?.getScreenCTM()
+      if (!matrix || !cursor || !motion.matches) return
+      const point = new DOMPoint(cursor.x, cursor.y).matrixTransform(matrix.inverse())
+      // Measure from the midpoint between the eyes in the cat's SVG coordinate system.
+      const dx = point.x - 543
+      const dy = point.y - 371
+      const distance = Math.max(160, Math.hypot(dx, dy))
+      pupils?.setAttribute('transform', `translate(${14 * dx / distance} ${11 * dy / distance})`)
+    }
+
+    function schedule() {
+      if (cursor && !frame && motion.matches) frame = requestAnimationFrame(updateGaze)
+    }
+    function follow(event: PointerEvent) {
+      if (event.pointerType === 'touch' || !motion.matches) return
+      cursor = { x: event.clientX, y: event.clientY }
+      schedule()
+    }
+    function center() {
+      cursor = undefined
+      pupils?.removeAttribute('transform')
+    }
+
+    window.addEventListener('pointermove', follow)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    document.documentElement.addEventListener('pointerleave', center)
+    motion.addEventListener('change', center)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pointermove', follow)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      document.documentElement.removeEventListener('pointerleave', center)
+      motion.removeEventListener('change', center)
+    }
+  }, [paused])
   return (
-    <div className="crystal-showcase" data-paused={paused}>
-      <div className="crystal-scene" role="img" aria-label="Chromastone's faceted violet crystal logo">
-        <div className="orbital-system">
-          {[0, 1, 2].map((orbit) => (
-            <div className={`orbital-plane orbital-plane-${orbit}`} key={orbit}>
-              <span className="crystal-orbit">
-                <span className="orbital-electron" />
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="crystal-float">
-          <div className="crystal-turn">
-            {facets.map((transform, i) => (
-              <span className="gem-facet" key={i} style={{ transform }} />
-            ))}
-          </div>
-        </div>
+    <div className="cat-showcase" data-paused={paused}>
+      <div className="cat-scene">
+        <svg className="hero-cat" viewBox="210 98 604 828" role="img" aria-label="Chromastone's black cat with yellow eyes">
+          <use href="/assets/chromastone-cat.svg#silhouette" />
+          <g className="cat-eyes">
+            <use href="/assets/chromastone-cat.svg#eyes" />
+            <use ref={pupilsRef} className="cat-gaze" href="/assets/chromastone-cat.svg#pupils" />
+          </g>
+        </svg>
       </div>
-      <div className="crystal-caption">
+      <div className="cat-caption">
         <button
-          className="crystal-motion-toggle"
+          className="cat-motion-toggle"
           type="button"
-          aria-label={paused ? 'Play crystal animation' : 'Pause crystal animation'}
+          aria-label={paused ? 'Play cat animation' : 'Pause cat animation'}
           title={paused ? 'Play animation' : 'Pause animation'}
           onClick={() => setPaused(!paused)}
         >
           {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
         </button>
-        <span className="crystal-static-label sr-only">Motion reduced</span>
+        <span className="cat-static-label sr-only">Motion reduced</span>
       </div>
-      <nav className="crystal-tools" aria-label="Featured tools">
+      <nav className="cat-tools" aria-label="Featured tools">
         <a href={toolHref('webhook-inspector')}>
           Webhook Inspector <ArrowUpRight size={14} />
         </a>

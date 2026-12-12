@@ -17,7 +17,7 @@ const fixtureResponse = {
 
 test('shows Browser Mode while the hosted endpoint remains disabled', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /API Runner.*Open tool/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /API Runner/ }).click()
   await expect(page.getByRole('button', { name: /Hosted Mode.*Coming Soon/ })).toBeDisabled()
   await expect(page.getByRole('button', { name: /Browser Mode/ })).toHaveAttribute('aria-pressed', 'true')
   const response = await page.request.post('/api/runner/execute', { data: { method: 'GET', url: 'https://example.com/' } })

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-test('keeps the crystal prominent, loads local fonts, and lets users pause its motion', async ({ page }) => {
+test('keeps the cat prominent, loads local fonts, and lets users pause its motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
-  await expect(page.getByRole('img', { name: "Chromastone's faceted violet crystal logo" })).toBeVisible()
+  await expect(page.getByRole('img', { name: "Chromastone's black cat with yellow eyes" })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   expect(await page.evaluate(() => document.fonts.check('500 16px "Space Grotesk"'))).toBe(true)
   expect(await page.evaluate(() => document.fonts.check('400 16px "DM Sans"'))).toBe(true)
@@ -13,23 +13,15 @@ test('keeps the crystal prominent, loads local fonts, and lets users pause its m
     expect(response.headers()['content-type']).toContain('font/woff2')
     expect((await response.body()).toString('ascii', 0, 4)).toBe('wOF2')
   }
-  const orbit = page.locator('.crystal-orbit').first()
-  await expect(orbit).toHaveCSS('animation-name', 'electron-orbit')
-  const rotation = page.locator('.crystal-turn')
-  const crystal = page.locator('.crystal-float')
-  await expect(crystal).toHaveCSS('animation-name', 'crystal-drift')
-  await page.getByRole('button', { name: 'Pause crystal animation' }).click()
-  await expect(orbit).toHaveCSS('animation-play-state', 'paused')
-  await expect(rotation).toHaveCSS('animation-play-state', 'paused')
-  await expect(crystal).toHaveCSS('animation-play-state', 'paused')
-  await page.getByRole('button', { name: 'Play crystal animation' }).click()
-  await expect(crystal).toHaveCSS('animation-play-state', 'running')
-
+  const eyes = page.locator('.cat-eyes')
+  await expect(eyes).toHaveCSS('animation-name', 'cat-blink')
+  await page.getByRole('button', { name: 'Pause cat animation' }).click()
+  await expect(eyes).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Play cat animation' }).click()
+  await expect(eyes).toHaveCSS('animation-play-state', 'running')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(orbit).toHaveCSS('animation-name', 'none')
-  await expect(rotation).toHaveCSS('animation-name', 'none')
-  await expect(crystal).toHaveCSS('animation-name', 'none')
-  await expect(page.getByRole('button', { name: /crystal animation/ })).toBeHidden()
+  await expect(eyes).toHaveCSS('animation-name', 'none')
+  await expect(page.getByRole('button', { name: /cat animation/ })).toBeHidden()
   await expect(page.getByText('Motion reduced', { exact: true })).toBeVisible()
 })
 
@@ -86,6 +78,7 @@ test('finds tools by name and description and recovers from empty results', asyn
   await page.goto('/')
   const search = page.getByRole('searchbox', { name: 'Find a developer tool' })
   const tools = page.locator('.tool-grid')
+  await expect(page.locator('#tools ~ .preview-section')).toHaveCount(1)
   await search.fill('  jSoN  ')
   await expect(tools.getByRole('link')).toHaveCount(1)
   await expect(tools.getByRole('heading', { name: 'JSON Studio' })).toBeVisible()

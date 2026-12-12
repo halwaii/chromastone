@@ -1,5 +1,17 @@
 # Progress
 
+## Tool directory and sidebar refinement — 2026-12-12
+
+The landing directory now precedes the interactive webhook example. Each equal-size card uses one link, a larger tool symbol, and one directional arrow. Hover and keyboard focus share feedback, with movement gated by the reduced-motion preference. Unreleased tools retain their availability label.
+
+The workspace sidebar owns its collapse control. A narrow desktop rail keeps the restore button reachable. The phone layout keeps that control in the brand row. The workspace root hash opens Webhook Inspector.
+
+Reviewed the directory and sidebar locally. Lint, type checking, 48 unit tests, a production build, and 34 development-mode browser tests passed. Five browser tests target other configurations. The changes await local design review.
+
+## Dark workspace with cat identity
+
+Restored the purple-dark landing and collapsible workspace sidebar. The brand uses the supplied geometric cat, with a face crop for navigation and favicon. The hero cat follows the pointer with bounded pupil movement and alternates a single blink with a double blink. The icon control pauses both motions, and reduced-motion users see the static mark. The archived light UI was deleted at the contributor’s request. The final dark UI is approved for feature-branch publication and a pull request targeting main. Owner review and merge approval remain pending.
+
 ## Workspace sidebar toggle — 2026-12-12
 
 Added a persistent header control that collapses and restores the workspace sidebar on desktop and phones. The button exposes its current state and controlled region to assistive technology. Hidden navigation leaves the tab order, while the active tool stays mounted so editor input and inspector sessions survive toggling. The preference lasts while the workspace is mounted. It resets when the user leaves the workspace or reloads.
