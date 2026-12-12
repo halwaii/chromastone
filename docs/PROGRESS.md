@@ -1,5 +1,13 @@
 # Progress
 
+## Orbital motion and larger landing typography — 2026-12-12
+
+The approved landing refinement uses Space Grotesk throughout the headline, larger navigation and feature labels, and larger SVG feature icons. Three tilted rings carry orbiting light points around the crystal. An icon button replaces the visible pause text while retaining its accessible name and tooltip. It pauses drift, rotation, and all orbital motion. Feature icons animate briefly on arrival. Reduced-motion preferences keep the new effects static.
+
+CSS transforms drive the orbital effects without adding a graphics dependency. Desktop and phone screenshots were reviewed. Lint, type checking, production build, and the six landing browser tests passed, including pause and reduced-motion checks for the new orbits.
+
+Changes are local on `codex/orbital-landing` for contributor review and eventual PR submission.
+
 ## Crystal hero and navigation — 2026-12-12
 
 The landing header groups the wordmark and section links along one edge and keeps the workspace action at the other. A short highlight moves across the header crystal on entry. The hero pairs a serif accent with a rotating, 24-facet rendition of the mark and direct links to Webhook Inspector and JSON Studio. CSS transforms handle rotation without a frame loop or graphics dependency. Pause stops both rotation and drift. Reduced-motion preferences show the static composition.

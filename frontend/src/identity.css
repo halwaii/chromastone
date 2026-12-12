@@ -44,7 +44,7 @@
 
 .landing-header .brand {
   width: fit-content;
-  font-size: 1.22rem;
+  font-size: 1.4rem;
 }
 
 .landing-header .brand .crystal {
@@ -86,7 +86,7 @@
   padding: 6px 15px;
   border-radius: 7px;
   color: #c4bdce;
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   font-weight: 500;
 }
 
@@ -102,7 +102,7 @@
   color: #e6d7f6;
   gap: 16px;
   min-height: 42px;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 600;
 }
 
@@ -123,19 +123,10 @@
   line-height: 1.09;
 }
 
-.hero h1 em {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.055em;
-  color: #d5b9ff;
-}
 .hero-intro {
-  font: 500 0.74rem var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #beb4ce;
+  font-size: 0.95rem;
+  color: #c9bfd9;
 }
-
 .hero-description {
   max-width: 31rem;
   font-size: 1rem;
@@ -159,7 +150,7 @@
 .crystal-scene {
   position: relative;
   display: grid;
-  min-height: 360px;
+  min-height: 420px;
   overflow: hidden;
   place-items: center;
   perspective: 900px;
@@ -171,20 +162,66 @@
     28px 28px,
     28px 28px;
 }
+.orbital-system {
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  transform-style: preserve-3d;
+  transform: rotateX(12deg) rotateZ(-16deg);
+}
+.orbital-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.orbital-plane-0 {
+  transform: rotateY(62deg);
+}
+.orbital-plane-1 {
+  transform: rotateZ(60deg) rotateY(62deg);
+}
+.orbital-plane-2 {
+  transform: rotateZ(120deg) rotateY(62deg);
+}
 .crystal-orbit {
   position: absolute;
-  width: 76%;
-  height: 45%;
-  border: 1px solid #bea2ff49;
+  inset: 0;
+  border: 1px solid #c0a5f46b;
   border-radius: 50%;
-  transform: rotate(-22deg);
+  transform: rotateZ(30deg);
 }
-.orbit-inner {
-  width: 60%;
-  height: 74%;
-  border-style: dashed;
-  border-color: #bea2ff36;
-  transform: rotate(26deg);
+.orbital-electron {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  top: 50%;
+  left: -4px;
+  border-radius: 50%;
+  background: #eee0ff;
+  box-shadow:
+    0 0 12px #c49aff,
+    0 0 24px #a86cff80;
+}
+@keyframes electron-orbit {
+  to {
+    transform: rotateZ(390deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crystal-orbit {
+    animation: electron-orbit 12s linear infinite;
+  }
+  .orbital-plane-1 .crystal-orbit {
+    animation-duration: 16s;
+    animation-delay: -6s;
+  }
+  .orbital-plane-2 .crystal-orbit {
+    animation-duration: 20s;
+    animation-delay: -11s;
+  }
+  .crystal-showcase[data-paused='true'] .crystal-orbit {
+    animation-play-state: paused;
+  }
 }
 .crystal-float,
 .crystal-turn {
@@ -267,9 +304,10 @@
 .crystal-motion-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 4px 7px;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid #48404f;
   border-radius: 5px;
   color: #c5b6d8;
@@ -298,7 +336,7 @@
   align-items: center;
   gap: 8px;
   color: #c5addf;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .preview-section h2 {
@@ -462,7 +500,7 @@
   .landing-navigation .header-link {
     min-height: 28px;
     padding: 2px 5px;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
   }
   .tools-section,
   .workflow-section {
@@ -493,5 +531,76 @@
   }
   .crystal-motion-toggle {
     font-size: 0.6rem;
+  }
+}
+
+.toolkit-notes {
+  gap: 24px;
+  padding-block: 32px;
+}
+.toolkit-notes p {
+  justify-content: flex-start;
+  gap: 16px;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.toolkit-notes p + p {
+  padding-left: 26px;
+}
+.toolkit-notes svg {
+  flex-shrink: 0;
+  stroke-width: 1.4;
+}
+@keyframes feature-turn {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  45% {
+    transform: rotate(20deg);
+  }
+}
+@keyframes feature-confirm {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature-webhook {
+    animation: feature-turn 1.8s ease-in-out;
+  }
+  .feature-shield {
+    animation: feature-confirm 1.8s ease-in-out 0.2s;
+  }
+  .feature-globe {
+    animation: feature-turn 1.8s ease-in-out 0.4s;
+  }
+}
+@media (max-width: 700px) {
+  .toolkit-notes {
+    gap: 24px;
+    padding-block: 28px;
+  }
+  .toolkit-notes p {
+    font-size: 1.25rem;
+  }
+  .toolkit-notes p + p {
+    padding-left: 0;
+  }
+  .landing-header .brand {
+    font-size: 1.15rem;
+  }
+  .landing-navigation {
+    gap: 28px;
+  }
+  .orbital-system {
+    width: 290px;
+    height: 290px;
   }
 }

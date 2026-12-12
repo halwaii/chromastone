@@ -54,8 +54,15 @@ export function CrystalShowcase() {
   return (
     <div className="crystal-showcase" data-paused={paused}>
       <div className="crystal-scene" role="img" aria-label="Chromastone's faceted violet crystal logo">
-        <span className="crystal-orbit" />
-        <span className="crystal-orbit orbit-inner" />
+        <div className="orbital-system">
+          {[0, 1, 2].map((orbit) => (
+            <div className={`orbital-plane orbital-plane-${orbit}`} key={orbit}>
+              <span className="crystal-orbit">
+                <span className="orbital-electron" />
+              </span>
+            </div>
+          ))}
+        </div>
         <div className="crystal-float">
           <div className="crystal-turn">
             {facets.map((transform, i) => (
@@ -65,11 +72,16 @@ export function CrystalShowcase() {
         </div>
       </div>
       <div className="crystal-caption">
-        <button className="crystal-motion-toggle" type="button" onClick={() => setPaused(!paused)}>
+        <button
+          className="crystal-motion-toggle"
+          type="button"
+          aria-label={paused ? 'Play crystal animation' : 'Pause crystal animation'}
+          title={paused ? 'Play animation' : 'Pause animation'}
+          onClick={() => setPaused(!paused)}
+        >
           {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-          {paused ? 'Play crystal animation' : 'Pause crystal animation'}
         </button>
-        <span className="crystal-static-label">Motion reduced</span>
+        <span className="crystal-static-label sr-only">Motion reduced</span>
       </div>
       <nav className="crystal-tools" aria-label="Featured tools">
         <a href={toolHref('webhook-inspector')}>

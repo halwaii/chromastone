@@ -139,14 +139,14 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
           <div className="hero-copy">
             <p className="hero-intro">
               <span className="hero-mark">
-                <Code2 size={14} aria-hidden="true" />
+                <Code2 size={18} aria-hidden="true" />
               </span>{' '}
-              Developer toolkit
+              Tools for the work behind the web
             </p>
             <h1 id="hero-title">
               Your backend.
               <br />
-              <em>In focus.</em>
+              In focus.
             </h1>
             <p className="hero-description">
               Catch a webhook, untangle JSON, or test a request. Open the tool you need and get straight to the payload.
@@ -168,15 +168,15 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
 
         <div className="toolkit-notes" role="group" aria-label="Toolkit features">
           <p>
-            <Webhook size={18} aria-hidden="true" />
+            <Webhook className="feature-webhook" size={30} aria-hidden="true" />
             <span>Webhooks, in real time</span>
           </p>
           <p>
-            <ShieldCheck size={18} aria-hidden="true" />
+            <ShieldCheck className="feature-shield" size={30} aria-hidden="true" />
             <span>Browser-local utilities</span>
           </p>
           <p>
-            <Globe2 size={18} aria-hidden="true" />
+            <Globe2 className="feature-globe" size={30} aria-hidden="true" />
             <span>Nothing to install</span>
           </p>
         </div>
