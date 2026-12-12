@@ -1,5 +1,6 @@
-import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { LayoutGrid, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { ApiRunner } from './ApiRunner'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
@@ -16,59 +17,117 @@ import type { InspectorSessions } from './WebhookInspector'
 
 const SqlPlayground = sqlPlaygroundEnabled ? lazy(() => import('./SqlPlayground')) : null
 
-function Sidebar({
-  active,
-  runnerEnabled,
-  collapsed,
-  onToggle,
-}: {
+function ToolNavigation({ active, tools, variant, onSelect }: {
   active: Tool
-  runnerEnabled: boolean
-  collapsed: boolean
-  onToggle: () => void
+  tools: Tool[]
+  variant: 'dock' | 'sheet'
+  onSelect?: (event: MouseEvent<HTMLAnchorElement>) => void
 }) {
   return (
-    <aside id="workspace-sidebar" className="workspace-sidebar">
-      <div className="sidebar-brand">
-        <Brand />
-        <button
-          className="icon-button sidebar-toggle"
-          type="button"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-controls="workspace-tools"
-          aria-expanded={!collapsed}
-          onClick={onToggle}
-        >
-          {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
-        </button>
-      </div>
-      <nav id="workspace-tools" className="sidebar-nav" aria-label="Workspace tools">
-        <p className="eyebrow">Tools</p>
-        <ul>
-          {toolsFor(runnerEnabled).map((tool) => (
-            <li key={tool.id}>
-              <a
-                className="nav-tool"
-                href={toolHref(tool.id)}
-                aria-current={active.id === tool.id ? 'page' : undefined}
-              >
-                <tool.icon size={17} strokeWidth={1.7} aria-hidden="true" />
-                <span>{tool.name}</span>
+    <nav className={`workspace-${variant}-nav`} aria-label="Workspace tools">
+      <ul>
+        {tools.map((tool) => (
+          <li key={tool.id}>
+            <a
+              className="nav-tool"
+              href={toolHref(tool.id)}
+              aria-current={active.id === tool.id ? 'page' : undefined}
+              aria-label={tool.name}
+              aria-description={tool.availability === 'Coming Soon' ? 'Coming Soon' : undefined}
+              onClick={onSelect}
+            >
+              <tool.icon size={19} strokeWidth={1.7} aria-hidden="true" />
+              <span className="nav-tool-label" aria-hidden="true">
+                {tool.name}
                 {tool.availability === 'Coming Soon' && <span className="nav-soon">Soon</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="sidebar-footer">
-        <p>A focused place to build.</p>
-        <a className="text-link" href="/privacy">
-          Data and privacy
-        </a>
-      </div>
-      {(active.id === 'webhook-inspector' || active.id === 'api-runner') && <BackendStatus />}
-    </aside>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+function WorkspaceDock({ active, runnerEnabled }: { active: Tool; runnerEnabled: boolean }) {
+  const sheet = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const tools = toolsFor(runnerEnabled)
+
+  useEffect(() => {
+    if (sheet.current?.open) sheet.current.close()
+  }, [active.id])
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 641px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches && sheet.current?.open) sheet.current.close()
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
+
+  return (
+    <div className="workspace-dock">
+      <ToolNavigation active={active} tools={tools} variant="dock" />
+      <button
+        ref={trigger}
+        className="workspace-tools-trigger"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="workspace-tools-sheet"
+        aria-expanded={open}
+        onClick={(event) => {
+          event.currentTarget.focus()
+          sheet.current?.showModal()
+          closeButton.current?.focus()
+          setOpen(true)
+        }}
+      >
+        <LayoutGrid size={18} aria-hidden="true" />
+        Tools
+      </button>
+      <dialog
+        ref={sheet}
+        id="workspace-tools-sheet"
+        className="workspace-tools-sheet"
+        aria-labelledby="workspace-tools-title"
+        onClose={() => {
+          setOpen(false)
+          if (trigger.current?.getClientRects().length) {
+            trigger.current.focus()
+          } else {
+            document.querySelector<HTMLAnchorElement>('.workspace-dock-nav [aria-current="page"]')?.focus()
+          }
+        }}
+      >
+        <div className="workspace-sheet-heading">
+          <h2 id="workspace-tools-title">Tools</h2>
+          <button
+            ref={closeButton}
+            className="icon-button"
+            type="button"
+            aria-label="Close tools"
+            onClick={() => sheet.current?.close()}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <ToolNavigation
+          active={active}
+          tools={tools}
+          variant="sheet"
+          onSelect={(event) => {
+            if (event.currentTarget.getAttribute('aria-current') === 'page' &&
+                !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+              sheet.current?.close()
+            }
+          }}
+        />
+      </dialog>
+    </div>
   )
 }
 
@@ -81,7 +140,6 @@ export function Workspace({
   runnerEnabled: boolean
   disableRunner: () => void
 }) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [sessions, setSessions] = useState<InspectorSessions>({ entries: [], activeId: null })
   const [runnerHistory, setRunnerHistory] = useState<HistoryEntry[]>([])
   let toolView
@@ -151,21 +209,14 @@ export function Workspace({
   }
 
   return (
-    <div className="workspace" data-sidebar-collapsed={sidebarCollapsed}>
-      <Sidebar
-        active={active}
-        runnerEnabled={runnerEnabled}
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed((value) => !value)}
-      />
-      <div className="workspace-pane min-w-0">
-        <header className="workspace-topbar flex items-center gap-2.5">
-          <span>Workspace</span>
-          <ChevronRight size={14} aria-hidden="true" />
-          <span className="breadcrumb-current">{active.name}</span>
-          <a className="text-link" href="/">
-            Home
+    <div className="workspace">
+      <div className="workspace-pane">
+        <header className="workspace-topbar">
+          <Brand />
+          <a className="text-link" href="/privacy">
+            Data and privacy
           </a>
+          {(active.id === 'webhook-inspector' || active.id === 'api-runner') && <BackendStatus />}
         </header>
 
         <main id="main-content" tabIndex={-1} className="workspace-content">
@@ -182,6 +233,7 @@ export function Workspace({
           {toolView}
         </main>
       </div>
+      <WorkspaceDock active={active} runnerEnabled={runnerEnabled} />
     </div>
   )
 }

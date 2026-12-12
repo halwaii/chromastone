@@ -494,10 +494,6 @@
   }
 }
 
-.sidebar-toggle {
-  color: #c7badb;
-}
-
 .tool-card {
   padding: clamp(18px, 2vw, 28px);
 }
@@ -564,37 +560,5 @@
   }
   .tool-card:is(:hover, :focus-visible) .tool-emblem {
     transform: rotate(-4deg);
-  }
-}
-.sidebar-brand {
-  gap: 8px;
-  justify-content: space-between;
-}
-.workspace[data-sidebar-collapsed='true'] {
-  grid-template-columns: 56px minmax(0, 1fr);
-}
-.workspace[data-sidebar-collapsed='true']
-  .workspace-sidebar
-  > :not(.sidebar-brand),
-.workspace[data-sidebar-collapsed='true'] .sidebar-brand .brand {
-  display: none;
-}
-.workspace[data-sidebar-collapsed='true'] .sidebar-brand {
-  padding-inline: 0;
-  justify-content: center;
-}
-@media (max-width: 640px) {
-  .workspace[data-sidebar-collapsed='true'] .sidebar-brand {
-    justify-content: space-between;
-    padding-inline: 18px;
-  }
-  .workspace[data-sidebar-collapsed='true'] .sidebar-brand .brand {
-    display: inline-flex;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 800px) {
-  .sidebar-brand {
-    padding-inline: 12px;
   }
 }

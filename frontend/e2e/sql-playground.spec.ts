@@ -49,7 +49,8 @@ test('lazy-loads local WASM, executes selected SQL by keyboard, previews schema 
     response.headers()['content-type'] === 'application/wasm')
   const worker = production ? page.context().waitForEvent('response', (response) =>
     /\/assets\/sql\.worker-.*\.js$/.test(response.url())) : null
-  await page.getByRole('link', { name: 'SQL Playground', exact: true }).click()
+  await page.getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Tools' }).getByRole('link', { name: 'SQL Playground', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Run query' })).toBeEnabled()
   const wasmResponse = await wasm
   expect(wasmResponse.ok()).toBe(true)

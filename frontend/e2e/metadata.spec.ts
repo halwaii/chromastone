@@ -59,6 +59,7 @@ test('preserves mobile keyboard navigation and titles for all six tools', async 
   await page.getByRole('link', { name: 'Open Workspace' }).first().click()
   const nav = page.getByRole('navigation', { name: 'Workspace tools' })
   for (const tool of ['Webhook Inspector', 'JSON Studio', 'JWT Debugger', 'Encoding Toolkit', 'Regex Playground', 'Cron Builder']) {
+    await page.getByRole('button', { name: 'Tools', exact: true }).click()
     await nav.getByRole('link', { name: tool, exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveTitle(`${tool} · Chromastone`)
