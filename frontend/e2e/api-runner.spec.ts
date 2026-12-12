@@ -107,7 +107,7 @@ test('renders upstream errors and HTML as text and keeps only sanitized history 
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const navigation = page.getByRole('navigation', { name: 'Workspace tools' })
-  const tools = page.getByRole('button', { name: 'Tools', exact: true })
+  const tools = page.getByRole('button', { name: 'Open sidebar', exact: true })
   await tools.click()
   await navigation.getByRole('link', { name: 'JSON Studio' }).click()
   await tools.click()
