@@ -15,6 +15,10 @@ async function serveBuildAtProductionOrigin(page: Page, baseURL: string) {
       await route.abort()
       return
     }
+    if (url.pathname === '/api/auth/status') {
+      await route.fulfill({ json: { enabled: false } })
+      return
+    }
     const response = await route.fetch({ url: baseURL + url.pathname + url.search })
     await route.fulfill({ response })
   })
@@ -150,6 +154,10 @@ test('gates sql_open and excludes SQL, filenames, values and results', async ({ 
   // Context routing also intercepts static asset requests initiated by the dedicated worker.
   await page.context().route(site + '/**', async (route) => {
     const url = new URL(route.request().url())
+    if (url.pathname === '/api/auth/status') {
+      await route.fulfill({ json: { enabled: false } })
+      return
+    }
     const response = await route.fetch({ url: baseURL + url.pathname + url.search })
     await route.fulfill({ response })
   })
