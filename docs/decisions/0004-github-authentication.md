@@ -2,6 +2,8 @@
 
 Status: implemented for review. Authentication and Hosted Mode default to off.
 
+Phase 2 uses the session guard for Hosted Mode and adds database readiness checks and bounded OAuth login admission. See [Hosted Runner quotas](0005-hosted-runner-quotas.md).
+
 ## Request lifecycle
 
 1. The React provider calls `GET /api/auth/status` to discover availability and `GET /api/auth/me` for the current profile. An anonymous browser can use the existing tools throughout.

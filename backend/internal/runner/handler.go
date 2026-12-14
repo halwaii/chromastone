@@ -1,15 +1,20 @@
 package runner
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"mime"
 	"net"
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const StatusPath = "/api/runner/status"
+const UsagePath = "/api/runner/usage"
 const ExecutePath = "/api/runner/execute"
 
 type failure struct {
@@ -27,6 +32,9 @@ type Service struct {
 	dns       resolver
 	dial      dialContext
 	admission admission
+	hosted    *hosted
+	db        *pgxpool.Pool
+	metrics   runnerMetrics
 }
 
 func NewFromEnv(getenv func(string) string) (*Service, error) {
@@ -51,7 +59,84 @@ func (s *Service) Status(w http.ResponseWriter, r *http.Request) {
 	}{s.config.enabled})
 }
 
-func (s *Service) Execute(w http.ResponseWriter, r *http.Request, clientIP string) {
+func (s *Service) Enabled() bool { return s.config.enabled }
+
+func (s *Service) eligible(w http.ResponseWriter, r *http.Request, id int64) bool {
+	if s.hosted == nil {
+		reject(w, r, fail(503, "runner_unavailable", "Hosted API Runner is temporarily unavailable."))
+		return false
+	}
+	if _, ok := s.hosted.eligible[id]; !ok || id <= 0 {
+		reject(w, r, fail(403, "beta_ineligible", "This account is not eligible for Hosted Mode."))
+		return false
+	}
+	return true
+}
+
+func (s *Service) Usage(w http.ResponseWriter, r *http.Request, id int64) {
+	if !requireMethod(w, r, http.MethodGet) {
+		return
+	}
+	if !s.config.enabled {
+		reject(w, r, fail(503, "runner_disabled", "Hosted API Runner execution is disabled."))
+		return
+	}
+	if !s.eligible(w, r, id) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), quotaTimeout)
+	defer cancel()
+	value, err := s.hosted.store.read(ctx, id, s.hosted.limits)
+	if err != nil {
+		reject(w, r, fail(503, "runner_unavailable", "Hosted usage is temporarily unavailable."))
+		return
+	}
+	writeJSON(w, http.StatusOK, value)
+}
+
+func (s *Service) Execute(w http.ResponseWriter, r *http.Request, clientIP string, id int64) {
+	if s.config.enabled && r.Method == http.MethodPost && !s.eligible(w, r, id) {
+		s.metrics.rejected.Add(1)
+		return
+	}
+	s.executeRequest(w, r, clientIP, func() (func(), bool) {
+		h := s.hosted
+		release := h.slots.acquire(id, s.config.perClient, s.config.concurrent)
+		if release == nil {
+			retryAfter(w, time.Second)
+			reject(w, r, fail(429, "concurrency_limit", "Too many Hosted Mode requests are in flight."))
+			return nil, false
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), quotaTimeout)
+		reset, err := h.store.reserve(ctx, id, h.limits)
+		cancel()
+		if err != nil {
+			release()
+			if errors.Is(err, errQuota) {
+				s.metrics.exhausted.Add(1)
+				retryAfter(w, time.Until(reset))
+				reject(w, r, fail(429, "quota_exhausted", "Today's Hosted Mode quota is exhausted."))
+			} else {
+				reject(w, r, fail(503, "runner_unavailable", "Hosted usage is temporarily unavailable."))
+			}
+			return nil, false
+		}
+		return release, true
+	})
+}
+
+func retryAfter(w http.ResponseWriter, delay time.Duration) {
+	seconds := max(1, int64((delay+time.Second-1)/time.Second))
+	w.Header().Set("Retry-After", strconv.FormatInt(seconds, 10))
+}
+
+func (s *Service) executeRequest(w http.ResponseWriter, r *http.Request, clientIP string, reserve func() (func(), bool)) {
+	completed := false
+	defer func() {
+		if !completed {
+			s.metrics.rejected.Add(1)
+		}
+	}()
 	if !requireMethod(w, r, http.MethodPost) {
 		return
 	}
@@ -75,6 +160,14 @@ func (s *Service) Execute(w http.ResponseWriter, r *http.Request, clientIP strin
 		return
 	}
 	defer release()
+	releaseQuota, allowed := reserve()
+	if !allowed {
+		return
+	}
+	defer releaseQuota()
+	s.metrics.admitted.Add(1)
+	started := time.Now()
+	defer func() { s.metrics.latencyMillis.Add(uint64(time.Since(started).Milliseconds())) }()
 	input, invalid := readRequest(w, r, s.config)
 	if invalid != nil {
 		reject(w, r, invalid)
@@ -85,6 +178,8 @@ func (s *Service) Execute(w http.ResponseWriter, r *http.Request, clientIP strin
 		writeFailure(w, invalid)
 		return
 	}
+	completed = true
+	s.metrics.captureBytes.Add(uint64(response.BodyBytes))
 	writeJSON(w, http.StatusOK, response)
 }
 

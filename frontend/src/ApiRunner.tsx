@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import { api, ApiError, InvalidResponse } from './api'
 import { JsonEditor } from './JsonEditor'
+import { useAccountSession } from './Account'
 import { executeDirect } from './runner-direct'
 import { directRunnerEnabled } from './tools'
 import { addHistory, authModes, bodyModes, compose, createDraft, curlCommand, formatJSON, methods, rowLimit } from './runner'
@@ -145,8 +146,31 @@ function ResponseInspector({ response, busy, feedback, browser }: {
 export function ApiRunner({ history, setHistory, onDisable, hosted }: {
   history: HistoryEntry[]; setHistory: Dispatch<SetStateAction<HistoryEntry[]>>; onDisable: () => void; hosted: boolean
 }) {
-  const [preferDirect, setPreferDirect] = useState(directRunnerEnabled)
-  const direct = !hosted || preferDirect
+  const [direct, setDirect] = useState(true)
+  const session = useAccountSession()
+  const [usageRevision, refreshUsage] = useState(0)
+  const [usageResult, setUsageResult] = useState<
+    { session: typeof session; value: Awaited<ReturnType<typeof api.runnerUsage>> | 'ineligible' | 'unavailable' | 'signed-out' } | null
+  >(null)
+  const currentUsage = hosted && session?.kind === 'authenticated' && usageResult?.session === session
+    ? usageResult.value
+    : undefined
+  const available = typeof currentUsage === 'object'
+  const canSend = direct ? directRunnerEnabled : available && currentUsage.remaining > 0
+
+  useEffect(() => {
+    if (!hosted || session?.kind !== 'authenticated') return
+    const controller = new AbortController()
+    void api.runnerUsage(controller.signal).then((value) => {
+      if (!controller.signal.aborted) setUsageResult({ session, value })
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setUsageResult({
+        session, value: error instanceof ApiError && error.status === 401 ? 'signed-out' :
+          error instanceof ApiError && error.code === 'beta_ineligible' ? 'ineligible' : 'unavailable',
+      })
+    })
+    return () => controller.abort()
+  }, [hosted, session, usageRevision])
   const [responseFromBrowser, setResponseFromBrowser] = useState(false)
   const [draft, setDraft] = useState(() => createDraft())
   const [section, setSection] = useState<typeof sections[number]>('Query')
@@ -173,7 +197,7 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
 
   async function send(event: FormEvent) {
     event.preventDefault()
-    if (active.current) return
+    if (active.current || !canSend) return
     let request
     try {
       request = compose(draft, direct)
@@ -225,6 +249,7 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
       if (active.current === controller) {
         active.current = null
         setBusy(false)
+        if (!direct) refreshUsage((value) => value + 1)
       }
     }
   }
@@ -253,10 +278,24 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
         'Requests, credentials, and responses pass through the Chromastone server. This beta reaches only approved public hosts.'} <a className="text-link" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and retention</a></p>
       <div className="runner-actions" role="group" aria-label="Execution mode">
         {directRunnerEnabled && <button type="button" className="button button-outline json-toggle" aria-pressed={direct}
-          disabled={busy} onClick={() => setPreferDirect(true)}>Browser Mode <span className="inspector-note">Free</span></button>}
-        <button type="button" className="button button-outline json-toggle" aria-pressed={!direct} disabled={!hosted || busy}
-          onClick={() => setPreferDirect(false)}>Hosted Mode {!hosted && <span className="inspector-note">Coming Soon</span>}</button>
-        <p className="inspector-note">Hosted Mode executes requests through Chromastone’s servers without browser CORS restrictions.</p>
+          disabled={busy} onClick={() => setDirect(true)}>Browser Mode <span className="inspector-note">Free</span></button>}
+        <button type="button" className="button button-outline json-toggle" aria-pressed={!direct} disabled={!available || busy}
+          onClick={() => setDirect(false)}>Hosted Mode {!hosted && <span className="inspector-note">Coming Soon</span>}</button>
+        {hosted && (session?.kind === 'anonymous' || currentUsage === 'signed-out') &&
+          <a className="text-link" href="/api/auth/github/login">Continue with GitHub for Hosted Mode</a>}
+        {hosted && (session?.kind === 'checking' || session?.kind === 'loading' ||
+          (session?.kind === 'authenticated' && currentUsage === undefined)) &&
+          <p className="inspector-note">Checking Hosted Mode access</p>}
+        {currentUsage === 'ineligible' && <p className="inspector-note">This account is not eligible for Hosted Mode.</p>}
+        {hosted && (session?.kind === 'unavailable' || session?.kind === 'disabled' || currentUsage === 'unavailable') &&
+          <p className="inspector-note">Hosted Mode is temporarily unavailable.</p>}
+        {available && <p className="inspector-note">
+          {currentUsage.remaining === 0 ? 'Daily Hosted Mode quota exhausted.' :
+            `${currentUsage.remaining} hosted requests remaining today.`}
+          {' '}Resets <time dateTime={currentUsage.resetAt}>{new Date(currentUsage.resetAt).toUTCString()}</time>.
+        </p>}
+        {session?.kind === 'authenticated' && hosted && (currentUsage === 'unavailable' || (available && currentUsage.remaining === 0)) &&
+          <button type="button" className="button button-outline" onClick={() => refreshUsage((value) => value + 1)}>Refresh usage</button>}
       </div>
       {direct && <details className="runner-response-headers">
         <summary>Browser request limits and CORS setup</summary>
@@ -313,7 +352,7 @@ export function ApiRunner({ history, setHistory, onDisable, hosted }: {
               </>}
             </div>
             <div className="runner-actions">
-              <button type="submit" className="button button-primary" disabled={busy}><Play size={15} aria-hidden="true" /> Send</button>
+              <button type="submit" className="button button-primary" disabled={busy || !canSend}><Play size={15} aria-hidden="true" /> Send</button>
               <button type="button" className="button button-outline" disabled={!busy} onClick={() => active.current?.abort()}>Cancel</button>
               <button type="button" className="button button-outline" aria-expanded={showExport} aria-controls="runner-export"
                 onClick={() => setShowExport((visible) => !visible)}>Export cURL</button>

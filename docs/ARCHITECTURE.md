@@ -74,6 +74,8 @@ UTC previews step over calendar days and combine selected hours and minutes only
 
 ## Secure API Runner
 
+Phase 2 guards Hosted execution and read-only usage with the existing session middleware. PostgreSQL tracks UTC account and global attempts and nonrefundable payload reservations. A single serving process enforces concurrent slots. See [Hosted Mode lifecycle and limits](decisions/0005-hosted-runner-quotas.md).
+
 Optional account handling lives in `backend/internal/auth`. Its same-origin routes manage GitHub OAuth and opaque PostgreSQL-backed sessions. The account provider is shared across the landing and workspace views. The auth flag is independent of the runner flags and the session guard is available for future account-based endpoints. With auth disabled, the server opens no database pool. See the [authentication ADR](decisions/0004-github-authentication.md).
 
 The runner is a Go standard-library service under `backend/internal/runner`. Its handler validates and admits a bounded JSON request, then resolves an exact allowlisted DNS hostname and pins one validated public IP for one outbound HTTP transfer. The service returns upstream status, headers, and a bounded UTF-8 text preview inside a new JSON response. It keeps no request content after processing. The shared `api` boundary supplies the client identity from the existing trusted-proxy policy. The [architecture decision record](decisions/0002-secure-api-runner.md) describes the contract, threat model, controls, limits, and release gates.

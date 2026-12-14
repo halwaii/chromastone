@@ -185,8 +185,16 @@ export const api = {
     const result = await request('/api/runner/status', { signal, credentials: 'omit' })
     return isRecord(result) && result.enabled === true
   },
+  async runnerUsage(signal: AbortSignal) {
+    const value = await request('/api/runner/usage', { signal, credentials: 'same-origin' })
+    if (!isRecord(value) || !isIntegerBetween(value.remaining, 0, 1000) ||
+        typeof value.resetAt !== 'string' || !Number.isFinite(Date.parse(value.resetAt))) {
+      throw new InvalidResponse()
+    }
+    return { remaining: value.remaining, resetAt: value.resetAt }
+  },
   async executeRunner(json: RunnerRequest, signal: AbortSignal): Promise<RunnerResponse> {
-    const value = await request('/api/runner/execute', { method: 'POST', credentials: 'omit', signal, json })
+    const value = await request('/api/runner/execute', { method: 'POST', credentials: 'same-origin', signal, json })
     if (!isRecord(value) || !isIntegerBetween(value.status, 200, 599) || typeof value.status_text !== 'string' ||
         !isIntegerBetween(value.duration_ms, 0, Number.MAX_SAFE_INTEGER) || !isIntegerBetween(value.body_bytes, 0, 1024 * 1024) ||
         typeof value.truncated !== 'boolean' || typeof value.body !== 'string' || value.body.length > 1024 * 1024 ||

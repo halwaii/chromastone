@@ -25,7 +25,7 @@ type config struct {
 
 func readConfig(getenv func(string) string) (config, error) {
 	c := config{
-		deadline: 10 * time.Second, requestBytes: 256 << 10, bodyBytes: 1 << 20,
+		deadline: 10 * time.Second, requestBytes: 256 << 10, bodyBytes: 512 << 10,
 		urlBytes: 4 << 10, headerBytes: 16 << 10, concurrent: 10, perClient: 2,
 		clientRate: 10, globalRate: 300, clients: 1000,
 	}

@@ -2,6 +2,8 @@
 
 Status: implemented for review. Hosted execution is disabled by default. The owner approved this milestone before persistent infrastructure and authentication.
 
+Phase 2 supersedes this ADR's original unauthenticated Hosted Mode design. See [authenticated admission and persistent limits](0005-hosted-runner-quotas.md).
+
 ## Request lifecycle and API
 
 - `GET /api/runner/status` returns `{"enabled":false}` or `{"enabled":true}` with `Cache-Control: no-store`. The landing page and runner route use it to check Hosted Mode availability. Browser Mode has an independent build gate. Opening the available tool sends the fixed open event even when Hosted Mode is disabled. Direct links to other browser-local tools need no capability request.

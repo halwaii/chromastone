@@ -68,13 +68,20 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	handler = api.WithRunner(handler, runnerService, proxies)
 	authService, err := auth.New(ctx, os.Getenv)
 	if err != nil {
 		return err
 	}
 	defer authService.Close()
+	if err := runnerService.ConfigureHosted(ctx, authService.Enabled(), os.Getenv); err != nil {
+		return err
+	}
+	defer runnerService.Close()
+	handler = api.WithRunner(handler, runnerService, proxies, authService)
 	handler = authService.Wrap(handler)
+	if authService.Enabled() {
+		handler = api.WithOAuthLoginLimits(handler, proxies)
+	}
 	if dir := os.Getenv("CHROMASTONE_STATIC_DIR"); dir != "" {
 		handler, err = api.WithFrontend(handler, os.DirFS(dir))
 		if err != nil {
@@ -93,6 +100,11 @@ func run() error {
 	}
 
 	go history.RunCleanup(ctx)
+	runnerCleanupDone := make(chan struct{})
+	go func() {
+		defer close(runnerCleanupDone)
+		runnerService.RunCleanup(ctx)
+	}()
 	cleanupDone := make(chan struct{})
 	go func() {
 		defer close(cleanupDone)
@@ -101,6 +113,7 @@ func run() error {
 	defer func() {
 		stop()
 		<-cleanupDone
+		<-runnerCleanupDone
 	}()
 
 	serverErrors := make(chan error, 1)

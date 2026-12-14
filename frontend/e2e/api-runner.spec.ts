@@ -5,6 +5,10 @@ const requestPath = '**/api/runner/execute'
 
 async function openRunner(page: Page) {
   await page.route('**/api/runner/status', (route) => route.fulfill({ json: { enabled: true } }))
+  await page.route('**' + '/api/auth/status', (route) => route.fulfill({ json: { enabled: true } }))
+  await page.route('**' + '/api/auth/me', (route) => route.fulfill({ json: { login: 'fixture', avatar: 'https://avatars.githubusercontent.com/u/515?s=64' } }))
+  await page.route('**' + '/api/runner/usage', (route) => route.fulfill({ json: { remaining: 49, resetAt: '2099-01-01T00:00:00Z' } }))
+  await page.route('https://avatars.githubusercontent.com/**', (route) => route.abort())
   await page.goto(path)
   await expect(page.getByRole('heading', { name: 'Request', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Hosted Mode', exact: true }).click()
@@ -152,4 +156,37 @@ test('displays empty and unsupported bodies, timeout, network failure, and cance
   } finally {
     finish()
   }
+})
+
+test('keeps Browser Mode selected while Hosted Mode access changes', async ({ page }) => {
+  let signedIn = false
+  let eligible = false
+  let remaining = 0
+  await page.route('**/api/auth/status', (route) => route.fulfill({ json: { enabled: true } }))
+  await page.route('**/api/auth/me', (route) => signedIn
+    ? route.fulfill({ json: { login: 'fixture', avatar: 'https://avatars.githubusercontent.com/u/515?s=64' } })
+    : route.fulfill({ status: 401 }))
+  await page.route('https://avatars.githubusercontent.com/**', (route) => route.abort())
+  await page.route('**/api/runner/status', (route) => route.fulfill({ json: { enabled: true } }))
+  await page.route('**/api/runner/usage', (route) => eligible
+    ? route.fulfill({ json: { remaining, resetAt: '2099-01-01T00:00:00Z' } })
+    : route.fulfill({ status: 403, json: { error: { code: 'beta_ineligible', message: 'Not eligible.' } } }))
+  await page.goto(path)
+  const browser = page.getByRole('button', { name: /Browser Mode/ })
+  const hosted = page.getByRole('button', { name: 'Hosted Mode', exact: true })
+  await expect(page.getByRole('link', { name: 'Continue with GitHub for Hosted Mode' })).toBeVisible()
+  await expect(hosted).toBeDisabled()
+  signedIn = true
+  await page.reload()
+  await expect(page.getByText('This account is not eligible for Hosted Mode.')).toBeVisible()
+  eligible = true
+  await page.reload()
+  await expect(page.getByText(/Daily Hosted Mode quota exhausted/)).toBeVisible()
+  await expect(browser).toHaveAttribute('aria-pressed', 'true')
+  await hosted.click()
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeDisabled()
+  remaining = 5
+  await page.getByRole('button', { name: 'Refresh usage' }).click()
+  await expect(page.getByText(/5 hosted requests remaining/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeEnabled()
 })

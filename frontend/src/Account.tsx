@@ -82,6 +82,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={{ session, error, busy, logout }}>{children}</AuthContext.Provider>
 }
 
+export function useAccountSession() {
+  return useContext(AuthContext)?.session
+}
+
 export function AccountControl() {
   const auth = useContext(AuthContext)
   const [brokenAvatar, setBrokenAvatar] = useState('')
