@@ -57,6 +57,10 @@ jobs:
         working-directory: backend
         run: go test -race ./...
 
+      - name: Bounded Hosted Mode fixture measurements
+        working-directory: backend
+        run: go test -count=1 -v ./internal/runner -run '^(TestHostedLoadFixture|TestPostgresQuotaPersistence)$'
+
       - name: Vet
         working-directory: backend
         run: go vet ./...

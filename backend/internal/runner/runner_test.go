@@ -529,7 +529,16 @@ func TestHostedExecutionKeepsRejectedRequestsOutsideUpstream(t *testing.T) {
 		t.Fatal("cancelled request leaked a slot")
 	}
 	checkResult(t, call(1, t.Context()))
-	if upstreamCalls.Load() != 1 || budget.calls != 4 || s.hosted.slots.total != 0 {
+	s.dns = resolveFunc(func(context.Context, string, string) ([]netip.Addr, error) {
+		return nil, errors.New("synthetic resolver failure")
+	})
+	checkFailure(t, call(1, t.Context()), 502, "network_error")
+	if upstreamCalls.Load() != 1 || budget.calls != 5 || s.hosted.slots.total != 0 {
 		t.Fatal("admission, cancellation accounting, or slot release incorrect")
+	}
+	m := &s.metrics
+	if m.admitted.Load() != 3 || m.rejected.Load() != 4 || m.completed.Load() != 1 ||
+		m.failed.Load() != 1 || m.cancelled.Load() != 1 || m.exhausted.Load() != 1 {
+		t.Fatal("pre-reservation rejections and admitted outcomes were misclassified")
 	}
 }

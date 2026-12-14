@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -297,5 +298,60 @@ func TestCallbackConfiguration(t *testing.T) {
 	newService(c, nil).setCookie(w, "session", "example", time.Hour)
 	if cookie := w.Result().Cookies()[0]; cookie.Secure || !cookie.HttpOnly || strings.HasPrefix(cookie.Name, "__Host-") {
 		t.Fatal("unexpected development cookie attributes")
+	}
+}
+
+type waitingStore struct {
+	sessionStore
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (s waitingStore) find(ctx context.Context, token []byte) (user, error) {
+	s.entered <- struct{}{}
+	select {
+	case <-s.release:
+		return s.sessionStore.find(ctx, token)
+	case <-ctx.Done():
+		return user{}, ctx.Err()
+	}
+}
+
+func TestSessionGuardBackpressure(t *testing.T) {
+	f := setup(t)
+	cookie := f.finish()
+	wait := waitingStore{f.store, make(chan struct{}, cap(f.service.sessionChecks)), make(chan struct{})}
+	f.service.store = wait
+	var release sync.Once
+	defer release.Do(func() { close(wait.release) })
+	f.handler = f.service.RequireSession(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if len(f.service.sessionChecks) == cap(f.service.sessionChecks) {
+			t.Error("session check slot remained held during downstream handling")
+		}
+		w.WriteHeader(204)
+	}))
+	results := make(chan int, cap(f.service.sessionChecks))
+	for range cap(results) {
+		go func() { results <- f.call(http.MethodGet, "/protected", "", cookie).Code }()
+	}
+	for range cap(results) {
+		select {
+		case <-wait.entered:
+		case <-time.After(time.Second):
+			t.Fatal("session lookup did not begin")
+		}
+	}
+	res := f.call(http.MethodGet, "/protected", "", cookie)
+	if res.Code != 429 || res.Header().Get("Retry-After") != "1" || res.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("expected bounded backpressure, got %d", res.Code)
+	}
+	release.Do(func() { close(wait.release) })
+	for range cap(results) {
+		if code := <-results; code != 204 {
+			t.Fatalf("guard returned %d", code)
+		}
+	}
+	if got := f.call(http.MethodGet, "/protected", "", cookie).Code; got != 204 {
+		t.Fatalf("guard did not release slots: %d", got)
 	}
 }

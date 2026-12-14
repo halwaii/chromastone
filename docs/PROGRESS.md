@@ -1,5 +1,9 @@
 # Progress
 
+## Hosted beta security and readiness review
+
+Bounded session lookups and revocations before runner admission, separated reservation outcomes in metrics, and added bounded loopback and PostgreSQL contention measurements. Local Go and frontend checks, 25 targeted production browser tests, the Go-served smoke test and the loopback fixture passed. Review the [security audit](HOSTED_BETA_SECURITY_AUDIT.md) and [Render readiness checklist](HOSTED_BETA_RENDER_READINESS.md). Hosted Mode stays off pending verified egress, redaction, authenticated database TLS and a single-process deployment rehearsal.
+
 ## Authenticated Hosted API Runner beta
 
 Added account eligibility, transactional UTC quotas, a conservative byte budget, bounded OAuth login admission, and workspace access and quota states. Independent egress enforcement, real OAuth verification and production approval remain pending. See [the Hosted Runner ADR](decisions/0005-hosted-runner-quotas.md) for the request lifecycle, migrations, tests and engineering walkthrough.

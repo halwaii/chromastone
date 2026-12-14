@@ -84,7 +84,12 @@ func TestPostgresQuotaPersistence(t *testing.T) {
 	if err := auth.Migrate(ctx, isolated); err != nil {
 		t.Fatal(err)
 	}
-	pool, err := pgxpool.New(ctx, isolated)
+	cfg, err := pgxpool.ParseConfig(isolated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MaxConns = 3
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,18 +102,28 @@ func TestPostgresQuotaPersistence(t *testing.T) {
 	}
 	q := postgresQuota{pool}
 	limits := quotaLimits{account: 2, global: 10, bytes: 300, reservation: 100}
-	outcomes := make(chan error, 24)
+	type reservationSample struct {
+		err     error
+		latency time.Duration
+	}
+	outcomes := make(chan reservationSample, 24)
+	start := time.Now()
+	before := pool.Stat()
 	var group sync.WaitGroup
 	for i := range cap(outcomes) {
 		group.Go(func() {
+			begin := time.Now()
 			_, err := q.reserve(ctx, ids[i%2], limits)
-			outcomes <- err
+			outcomes <- reservationSample{err, time.Since(begin)}
 		})
 	}
 	group.Wait()
 	close(outcomes)
 	admitted := 0
-	for err := range outcomes {
+	var delays []time.Duration
+	for outcome := range outcomes {
+		delays = append(delays, outcome.latency)
+		err := outcome.err
 		if err == nil {
 			admitted++
 		} else if !errors.Is(err, errQuota) {
@@ -119,6 +134,14 @@ func TestPostgresQuotaPersistence(t *testing.T) {
 		t.Fatalf("got %d reservations, want 3", admitted)
 	}
 
+	after := pool.Stat()
+	t.Logf("postgres contenders=24 admitted=%d elapsed=%v p50=%v p95=%v p99=%v pool_max=%d pool_acquires=%d pool_waits=%d empty_acquire_wait=%v conns_after=%d",
+		admitted, time.Since(start), percentile(delays, 50), percentile(delays, 95), percentile(delays, 99), after.MaxConns(),
+		after.AcquireCount()-before.AcquireCount(), after.EmptyAcquireCount()-before.EmptyAcquireCount(),
+		after.EmptyAcquireWaitTime()-before.EmptyAcquireWaitTime(), after.TotalConns())
+	if after.AcquiredConns() != 0 {
+		t.Fatal("reservation leaked a database connection")
+	}
 	pool.Close()
 	restarted, err := pgxpool.New(ctx, isolated)
 	if err != nil {
