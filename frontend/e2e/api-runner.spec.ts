@@ -17,7 +17,7 @@ const fixtureResponse = {
 
 test('shows Browser Mode while the hosted endpoint remains disabled', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /API Runner.*Available/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /API Runner/ }).click()
   await expect(page.getByRole('button', { name: /Hosted Mode.*Coming Soon/ })).toBeDisabled()
   await expect(page.getByRole('button', { name: /Browser Mode/ })).toHaveAttribute('aria-pressed', 'true')
   const response = await page.request.post('/api/runner/execute', { data: { method: 'GET', url: 'https://example.com/' } })
@@ -107,7 +107,10 @@ test('renders upstream errors and HTML as text and keeps only sanitized history 
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const navigation = page.getByRole('navigation', { name: 'Workspace tools' })
+  const tools = page.getByRole('button', { name: 'Open sidebar', exact: true })
+  await tools.click()
   await navigation.getByRole('link', { name: 'JSON Studio' }).click()
+  await tools.click()
   await navigation.getByRole('link', { name: 'API Runner' }).click()
   await expect(page.getByLabel('Request URL')).toHaveValue('')
   await expect(history).toContainText('https://example.com')

@@ -41,6 +41,8 @@ Production hosting needs HTTPS termination at an edge that preserves streaming a
 
 ## Run the frontend
 
+The UI uses a shared slate-and-lavender workbench design with bundled Space Grotesk and DM Sans fonts. The landing page includes the animated black cat logo with pause and reduced-motion support, a selectable sample webhook inspector, and a searchable tool directory. See [UI design decisions and research](docs/UI_REVAMP.md) for the visual system, accessibility, and motion choices.
+
 Keep the Go server running in its own terminal. In a second terminal, use Node.js 24 and npm from the repository root:
 
 ```sh
@@ -49,7 +51,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` and choose **Open Workspace**. Use **Create endpoint** or **Connect existing** with an endpoint ID and management token. Copy the webhook URL, send a request to it, and select the captured request to inspect its body, headers, or query parameters. The sidebar shows the Go health check. Use **Check backend connection** if you start or restart Go after opening the workspace.
+Open `http://localhost:5173` and choose **Open Workspace**. Use **Create endpoint** or **Connect existing** with an endpoint ID and management token. Copy the webhook URL, send a request to it, and select the captured request to inspect its body, headers, or query parameters. Choose a tool in the workspace sidebar. Use **Open sidebar** at the top left to open it on a phone or restore it on desktop. The Webhook Inspector and API Runner headers show the Go health check. Use **Check backend connection** if you start or restart Go after opening the workspace.
 
 Open **Send an example request** beneath the generated webhook URL for a synthetic first capture. Save the endpoint ID and token securely if you need to reconnect. **Forget locally** removes the connection from the workspace. The running server endpoint remains active. The public `/privacy` page explains browser-local processing, webhook retention, management tokens, and hosting logs.
 

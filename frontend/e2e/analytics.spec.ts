@@ -68,7 +68,7 @@ test('sends only allowlisted metadata for landing and tool navigation', async ({
   await page.getByRole('button', { name: 'Manual entry' }).click()
   await page.getByRole('textbox', { name: 'Cron expression' }).fill('7 13 * * 2')
   await page.evaluate(() => { location.hash = 'synthetic-second-fragment' })
-  await expect(page.getByRole('heading', { name: /Backend tools/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Your backend/ })).toBeVisible()
   await open('json-studio', 'JSON Studio', 8)
 
   expect(requests).toEqual([

@@ -12,7 +12,7 @@ test('opens public privacy directly and from the landing page on mobile', async 
   await expect(page.getByRole('link', { name: 'Railway logging documentation' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByRole('link', { name: 'Chromastone home' }).click()
-  await expect(page.getByRole('heading', { name: /Backend tools/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Your backend/ })).toBeVisible()
 })
 
 test('shows the notice before creation and guides a first synthetic capture', async ({ page }) => {

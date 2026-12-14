@@ -5,7 +5,7 @@ const route = '/#/workspace/regex-playground'
 test('finds and highlights Unicode, inspects captures, and copies an untrusted replacement preview locally', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('link', { name: /Regex Playground.*Available/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /Regex Playground/ }).click()
   await expect(page.getByRole('heading', { name: 'Regex Playground', level: 1 })).toBeVisible()
   const patternInput = page.getByRole('textbox', { name: /^Pattern/ })
   const textInput = page.getByRole('textbox', { name: 'Test text' })

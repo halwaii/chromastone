@@ -34,7 +34,7 @@ test('serves public metadata and assets without running JavaScript', async ({ re
   const icon = await request.get(favicon)
   expect(icon.ok()).toBe(true)
   expect(icon.headers()['content-type']).toMatch(/^image\/svg\+xml/)
-  expect(await icon.text()).toContain('Chromastone crystal')
+  expect(await icon.text()).toContain('Chromastone cat')
   const image = await request.get(preview)
   expect(image.ok()).toBe(true)
   expect(image.headers()['content-type']).toMatch(/^image\/png/)
@@ -59,6 +59,7 @@ test('preserves mobile keyboard navigation and titles for all six tools', async 
   await page.getByRole('link', { name: 'Open Workspace' }).first().click()
   const nav = page.getByRole('navigation', { name: 'Workspace tools' })
   for (const tool of ['Webhook Inspector', 'JSON Studio', 'JWT Debugger', 'Encoding Toolkit', 'Regex Playground', 'Cron Builder']) {
+    await page.getByRole('button', { name: 'Open sidebar', exact: true }).click()
     await nav.getByRole('link', { name: tool, exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveTitle(`${tool} · Chromastone`)

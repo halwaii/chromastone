@@ -85,5 +85,6 @@ export function toolsFor(runnerEnabled: boolean) {
 }
 
 export function toolFromHash(hash: string, runnerEnabled: boolean) {
-  return toolsFor(runnerEnabled).find((tool) => toolHref(tool.id) === hash)
+  const route = hash === '#/workspace/' ? toolHref('webhook-inspector') : hash
+  return toolsFor(runnerEnabled).find((tool) => toolHref(tool.id) === route)
 }

@@ -38,7 +38,7 @@ Streaming is best-effort without replay. The dashboard uses fetch-based SSE to s
 
 ## Frontend foundation
 
-The `frontend/` app uses React, strict TypeScript, Vite, Tailwind CSS, and Lucide. The landing and workspace use fragment URLs, so direct workspace links and browser navigation work on a static host without deep-route rewrites. The workspace shares its navigation and layout across the four tool pages.
+The `frontend/` app uses React, strict TypeScript, Vite, Tailwind CSS, and Lucide. The landing and workspace use fragment URLs, so direct workspace links and browser navigation work on a static host without deep-route rewrites. The workspace shares its navigation and layout across the tool pages. The [UI design notes](UI_REVAMP.md) describe the shared visual system, static-first motion, and isolated landing-page sample inspector.
 
 The client validates Go response shapes at runtime, including endpoint identity, matching public receiver paths, request IDs, pagination metadata, Base64 bodies, and SSE summaries. Credentials stay in workspace React state. The dashboard masks the token by default and explicitly reveals or copies it at the user's request. Vite proxies same-origin `/health`, `/api`, and `/webhooks/` requests to Go in development.
 

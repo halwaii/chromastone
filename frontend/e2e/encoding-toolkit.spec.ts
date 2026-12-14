@@ -5,7 +5,7 @@ const path = '/#/workspace/encoding-toolkit'
 test('converts, swaps and copies Unicode text without sending or saving it', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('link', { name: /Encoding Toolkit.*Available/ }).click()
+  await page.locator('.tool-grid').getByRole('link', { name: /Encoding Toolkit/ }).click()
   await expect(page.getByRole('heading', { name: 'Encoding Toolkit', level: 1 })).toBeVisible()
   const input = page.getByRole('textbox', { name: 'Input', exact: true })
   const output = page.getByRole('textbox', { name: 'Output', exact: true })
