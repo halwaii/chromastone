@@ -1,5 +1,9 @@
 # Progress
 
+## Authenticated Hosted API Runner beta
+
+Added account eligibility, transactional UTC quotas, a conservative byte budget, bounded OAuth login admission, and workspace access and quota states. Independent egress enforcement, real OAuth verification and production approval remain pending. See [the Hosted Runner ADR](decisions/0005-hosted-runner-quotas.md) for the request lifecycle, migrations, tests and engineering walkthrough.
+
 ## Hosted API Runner first · Phase 1 authentication
 
 Added optional GitHub OAuth and PostgreSQL accounts and sessions. The same-origin flow uses single-use browser-bound state and S256 PKCE. The database transaction updates the public username by GitHub numeric ID and rotates the opaque session. Migrations are an explicit command, and the frontend shares account state across the landing page and workspace. Auth remains off by default and anonymous tools do not need a database. The Browser Mode worker received a type-only correction for the locked TypeScript toolchain.

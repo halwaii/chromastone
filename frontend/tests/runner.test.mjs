@@ -80,7 +80,7 @@ test('redacts history and cURL and quotes a confirmed POSIX export', () => {
   assert.match(curlCommand({ ...input, method: 'HEAD', body: '' }, false), / --head /)
 })
 
-test('uses only the runner API, omits ambient credentials, and distinguishes upstream and app errors', async (t) => {
+test('uses only the runner API, uses the same-origin session, and distinguishes upstream and app errors', async (t) => {
   const signal = new AbortController().signal
   const input = compose(createDraft('https://example.com'))
   const result = { status: 503, status_text: 'Service Unavailable', body_bytes: 4, body: 'oops', duration_ms: 25,
@@ -94,7 +94,7 @@ test('uses only the runner API, omits ambient credentials, and distinguishes ups
   assert.equal(path, '/api/runner/execute')
   assert.equal(options.method, 'POST')
   assert.equal(options.signal, signal)
-  assert.equal(options.credentials, 'omit')
+  assert.equal(options.credentials, 'same-origin')
   assert.equal(options.cache, 'no-store')
   assert.equal(options.redirect, 'error')
   assert.equal(options.headers.get('Content-Type'), 'application/json')

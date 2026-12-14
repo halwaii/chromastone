@@ -136,6 +136,10 @@ test('counts opening the enabled runner without sending source URLs or execution
   await page.getByRole('link', { name: 'JSON Studio' }).click()
   await expect.poll(() => events.length).toBe(2)
 
+  await page.route(site + '/api/auth/status', (route) => route.fulfill({ json: { enabled: true } }))
+  await page.route(site + '/api/auth/me', (route) => route.fulfill({ json: { login: 'fixture', avatar: 'https://avatars.githubusercontent.com/u/515?s=64' } }))
+  await page.route(site + '/api/runner/usage', (route) => route.fulfill({ json: { remaining: 49, resetAt: '2099-01-01T00:00:00Z' } }))
+  await page.route('https://avatars.githubusercontent.com/**', (route) => route.abort())
   enabled = true
   await page.reload()
   await expect.poll(() => events.length).toBe(3)

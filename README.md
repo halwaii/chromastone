@@ -39,6 +39,10 @@ Without Docker, run `npm ci` and `npm run build` in `frontend/`, then run Go fro
 
 Production hosting needs HTTPS termination at an edge that preserves streaming and disables buffering on the SSE route. Use a read timeout longer than the 15-second heartbeat. Only set `CHROMASTONE_TRUSTED_PROXY_CIDRS` to explicit CIDRs for proxies you control. That edge must overwrite `X-Forwarded-For` or append its verified client address, and the origin should accept traffic only from the edge. Keep request headers, URLs with query strings, credentials, and payloads out of proxy logs. See [architecture and remaining limits](docs/ARCHITECTURE.md#production-boundary).
 
+## Hosted Runner beta review
+
+Hosted Mode is off by default and requires enabled GitHub authentication, PostgreSQL migrations, an explicit internal-account allowlist, and the existing exact destination allowlist. Browser Mode remains anonymous. For local testing, quota configuration, and deployment prerequisites, see [the Hosted Runner ADR](docs/decisions/0005-hosted-runner-quotas.md).
+
 ## Run the frontend
 
 The UI uses a shared slate-and-lavender workbench design with bundled Space Grotesk and DM Sans fonts. The landing page includes the animated black cat logo with pause and reduced-motion support, a selectable sample webhook inspector, and a searchable tool directory. See [UI design decisions and research](docs/UI_REVAMP.md) for the visual system, accessibility, and motion choices.

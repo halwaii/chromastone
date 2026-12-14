@@ -53,6 +53,13 @@ func New(ctx context.Context, getenv func(string) string) (*Service, error) {
 		if err != nil {
 			return nil, err
 		}
+		op, cancel := context.WithTimeout(ctx, databaseTimeout)
+		defer cancel()
+		if _, err := db.pool.Exec(op, `SELECT u.id, u.github_id, u.login, s.token_hash, s.expires_at
+            FROM auth_users u JOIN auth_sessions s ON s.user_id = u.id LIMIT 0`); err != nil {
+			db.pool.Close()
+			return nil, errors.New("authentication database or migrations unavailable")
+		}
 		s.db, s.store = db, db
 	}
 	return s, nil

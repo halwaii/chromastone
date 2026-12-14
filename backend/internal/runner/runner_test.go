@@ -71,7 +71,7 @@ func invoke(t *testing.T, s *Service, ctx context.Context, peer string, input ex
 	r.Header.Set("Cookie", "browser-cookie=never-forward")
 	r.Header.Set("Authorization", "Bearer browser-credential")
 	w := httptest.NewRecorder()
-	s.Execute(w, r, peer)
+	s.executeRequest(w, r, peer, func() (func(), bool) { return func() {}, true })
 	return w
 }
 
@@ -265,7 +265,7 @@ func TestValidationAndLimits(t *testing.T) {
 		r.Header.Set("Content-Type", test.kind)
 		r.Header.Set("Sec-Fetch-Site", test.site)
 		w := httptest.NewRecorder()
-		s.Execute(w, r, "other")
+		s.executeRequest(w, r, "other", func() (func(), bool) { return func() {}, true })
 		checkFailure(t, w, test.status, test.code)
 	}
 }
@@ -461,5 +461,75 @@ func TestDisabledFlagAndSecretSafeErrors(t *testing.T) {
 		if strings.Contains(logs.String()+w.Body.String(), secret) {
 			t.Errorf("runner disclosed %s", secret)
 		}
+	}
+}
+
+type fakeBudget struct {
+	err   error
+	calls int
+}
+
+func (f *fakeBudget) reserve(context.Context, int64, quotaLimits) (time.Time, error) {
+	f.calls++
+	return time.Now().Add(time.Hour), f.err
+}
+
+func (f *fakeBudget) read(context.Context, int64, quotaLimits) (usage, error) {
+	return usage{Remaining: 5}, f.err
+}
+
+func TestHostedExecutionKeepsRejectedRequestsOutsideUpstream(t *testing.T) {
+	var upstreamCalls atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		upstreamCalls.Add(1)
+		if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+			t.Error("browser credentials escaped to upstream")
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer upstream.Close()
+	s := fixture(t, upstream)
+	budget := &fakeBudget{}
+	s.hosted = &hosted{
+		store: budget, eligible: map[int64]struct{}{1: {}},
+		slots: accountSlots{active: make(map[int64]int)},
+	}
+	call := func(id int64, ctx context.Context) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodPost, ExecutePath, strings.NewReader(
+			`{"method":"GET","url":"http://`+testHost+`/","headers":[]}`)).WithContext(ctx)
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Cookie", "chromastone-session=synthetic")
+		r.Header.Set("Authorization", "Bearer synthetic")
+		w := httptest.NewRecorder()
+		s.Execute(w, r, "fixture", id)
+		return w
+	}
+	checkFailure(t, call(0, t.Context()), 403, "beta_ineligible")
+	checkFailure(t, call(2, t.Context()), 403, "beta_ineligible")
+	if budget.calls != 0 || upstreamCalls.Load() != 0 {
+		t.Fatal("ineligible request entered admission")
+	}
+	budget.err = errors.New("private database error")
+	w := call(1, t.Context())
+	checkFailure(t, w, 503, "runner_unavailable")
+	if strings.Contains(w.Body.String(), "private database") {
+		t.Fatal("error leaked database details")
+	}
+	budget.err = errQuota
+	w = call(1, t.Context())
+	checkFailure(t, w, 429, "quota_exhausted")
+	if w.Header().Get("Retry-After") == "" || upstreamCalls.Load() != 0 {
+		t.Fatal("quota rejection reached upstream or omitted retry")
+	}
+	budget.err = nil
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	checkFailure(t, call(1, ctx), 408, "cancelled")
+	if s.hosted.slots.total != 0 {
+		t.Fatal("cancelled request leaked a slot")
+	}
+	checkResult(t, call(1, t.Context()))
+	if upstreamCalls.Load() != 1 || budget.calls != 4 || s.hosted.slots.total != 0 {
+		t.Fatal("admission, cancellation accounting, or slot release incorrect")
 	}
 }
