@@ -10,6 +10,7 @@ import {
   Webhook,
 } from 'lucide-react'
 import { useState } from 'react'
+import { AccountControl } from './Account'
 import { Brand, CatShowcase } from './Brand'
 import { toolHref, toolsFor } from './tools'
 
@@ -126,6 +127,7 @@ export function Landing({ runnerEnabled }: { runnerEnabled: boolean }) {
             <a className="header-link" href="#workflow">
               How it works
             </a>
+            <AccountControl />
           </nav>
           <a className="button button-primary header-workspace" href={workspaceHref}>
             <span>Open Workspace</span>

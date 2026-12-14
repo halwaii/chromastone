@@ -4,6 +4,7 @@ import type { MouseEvent, Ref } from 'react'
 import { ApiRunner } from './ApiRunner'
 import { BackendStatus } from './BackendStatus'
 import { Brand } from './Brand'
+import { AccountControl } from './Account'
 import { CronBuilder } from './CronBuilder'
 import { EncodingToolkit } from './EncodingToolkit'
 import { JsonStudio } from './JsonStudio'
@@ -220,6 +221,7 @@ export function Workspace({
           <a className="text-link" href="/privacy">
             Data and privacy
           </a>
+          <AccountControl />
           {(active.id === 'webhook-inspector' || active.id === 'api-runner') && <BackendStatus />}
         </header>
 

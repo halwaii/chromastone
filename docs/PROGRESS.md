@@ -1,5 +1,15 @@
 # Progress
 
+## Hosted API Runner first · Phase 1 authentication
+
+Added optional GitHub OAuth and PostgreSQL accounts and sessions. The same-origin flow uses single-use browser-bound state and S256 PKCE. The database transaction updates the public username by GitHub numeric ID and rotates the opaque session. Migrations are an explicit command, and the frontend shares account state across the landing page and workspace. Auth remains off by default and anonymous tools do not need a database. The Browser Mode worker received a type-only correction for the locked TypeScript toolchain.
+
+Verification passed for formatting on changed Go files, Go tests, vet, and build, mocked GitHub flows, concurrent migration and upsert against an isolated PostgreSQL 17 instance, frontend lint and type checking, 48 unit tests, and the frontend production build. Chromium passed 30 tests against Vite and 32 against the Go-served build. Skips were specific to each build mode. Linux Go CI runs the race suite with PostgreSQL. The local Windows compiler is 32-bit and could not compile the 64-bit race runtime.
+
+The [authentication ADR](decisions/0004-github-authentication.md) documents the decision, setup, deployment gates, and rollback. Live GitHub OAuth requires separate credentials and was not exercised. Review this phase before approving any quota or Hosted Mode work. Railway and Render deployment and beta activation remain pending separate approval.
+
+The PR #25 integration places sign-in and the account disclosure in the current landing and workspace headers, with the existing sidebar and mobile drawer. The reviewed Go authentication code is unchanged. The production build context includes the embedded migration and the current frontend assets, and the smoke test checks that authentication and Hosted Mode default to off. Live OAuth remains a separate local check with a dedicated OAuth app and database.
+
 ## Fixed workspace sidebar ? 2026-12-13
 
 The workspace uses a full-height left sidebar with an independently scrolling tool list at desktop widths. Closing the sidebar gives the editor the full width and returns focus to the top-left opener. At 640 px and below, the opener launches a modal drawer with Escape and backdrop dismissal. Choosing a tool closes the drawer and returns focus to the opener. Desktop sidebar state survives tool navigation and the existing tool registry still determines links and availability.

@@ -33,6 +33,14 @@ for (const pattern of [/src="(\/assets\/[^"]+\.js)"/, /href="(\/assets\/[^"]+\.c
 }
 assert.equal((await fetchAt('/assets/missing.js')).status, 404)
 assert.equal((await fetchAt('/api/unknown')).status, 404)
+assert.equal((await fetchAt('/privacy')).status, 200)
+assert.equal((await fetchAt('/assets/chromastone-cat.svg')).status, 200)
+assert.equal((await fetchAt('/assets/fonts/dm-sans-latin.woff2')).status, 200)
+const authStatus = await fetchAt('/api/auth/status')
+assert.equal(authStatus.status, 200)
+assert.equal(authStatus.headers.get('cache-control'), 'no-store')
+assert.deepEqual(await authStatus.json(), { enabled: false })
+assert.equal((await fetchAt('/api/auth/github/login', { redirect: 'manual' })).status, 404)
 const runnerStatus = await fetchAt('/api/runner/status')
 assert.equal(runnerStatus.status, 200)
 assert.equal(runnerStatus.headers.get('cache-control'), 'no-store')
@@ -115,4 +123,4 @@ try {
   clearTimeout(deadline)
 }
 
-console.log('Production smoke passed: frontend assets, security headers, disabled runner, API, capture, history, redaction and SSE beyond 30 seconds')
+console.log('Production smoke passed: frontend assets, security headers, disabled auth and runner, API, capture, history, redaction and SSE beyond 30 seconds')

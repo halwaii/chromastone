@@ -8,11 +8,23 @@ const metadata = {
   url: site + '/',
 }
 
+test.afterEach(async ({ page }) => {
+  // Let requests already intercepted by the page settle before its context is disposed.
+  await page.unrouteAll({ behavior: 'wait' })
+})
+
 async function serveBuildAtProductionOrigin(page: Page, baseURL: string) {
+  // The context routes still block external traffic while the page routes drain.
+  await page.context().route(site + '/**', (route) => route.abort())
+  await page.context().route(collector, (route) => route.abort())
   await page.route(site + '/**', async (route) => {
     const url = new URL(route.request().url())
     if (url.pathname.endsWith('/events')) {
       await route.abort()
+      return
+    }
+    if (url.pathname === '/api/auth/status') {
+      await route.fulfill({ json: { enabled: false } })
       return
     }
     const response = await route.fetch({ url: baseURL + url.pathname + url.search })
@@ -150,6 +162,10 @@ test('gates sql_open and excludes SQL, filenames, values and results', async ({ 
   // Context routing also intercepts static asset requests initiated by the dedicated worker.
   await page.context().route(site + '/**', async (route) => {
     const url = new URL(route.request().url())
+    if (url.pathname === '/api/auth/status') {
+      await route.fulfill({ json: { enabled: false } })
+      return
+    }
     const response = await route.fetch({ url: baseURL + url.pathname + url.search })
     await route.fulfill({ response })
   })
@@ -176,4 +192,9 @@ test('gates sql_open and excludes SQL, filenames, values and results', async ({ 
   await expect.poll(() => events.length).toBe(enabled ? 2 : 1)
   expect(events).toEqual((enabled ? ['sql_open', 'json_open'] : ['json_open'])
     .map((name) => ({ type: 'event', payload: { ...metadata, name } })))
+
+  // Block new page requests while intercepted worker and asset requests finish.
+  await page.route(site + '/**', (route) => route.abort())
+  await page.route(collector, (route) => route.abort())
+  await page.context().unrouteAll({ behavior: 'wait' })
 })

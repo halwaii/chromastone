@@ -22,6 +22,7 @@ export default defineConfig({
         CHROMASTONE_ADDR: '127.0.0.1:18082',
         CHROMASTONE_STATIC_DIR: production ? '../frontend/dist' : '',
         CHROMASTONE_RUNNER_ENABLED: 'false',
+        CHROMASTONE_AUTH_ENABLED: 'false',
       },
     },
     ...(production ? [] : [{

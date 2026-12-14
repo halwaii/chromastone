@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/halwaii/chromastone/backend/internal/api"
+	"github.com/halwaii/chromastone/backend/internal/auth"
 	"github.com/halwaii/chromastone/backend/internal/runner"
 	"github.com/halwaii/chromastone/backend/internal/webhook"
 )
@@ -29,6 +30,14 @@ func main() {
 }
 
 func run() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if len(os.Args) == 2 && os.Args[1] == "migrate-auth" {
+		return auth.Migrate(ctx, os.Getenv("CHROMASTONE_AUTH_DATABASE_URL"))
+	}
+	if len(os.Args) != 1 {
+		return errors.New("supported command: migrate-auth")
+	}
 	addr, err := listenAddress()
 	if err != nil {
 		return err
@@ -60,6 +69,12 @@ func run() error {
 		return err
 	}
 	handler = api.WithRunner(handler, runnerService, proxies)
+	authService, err := auth.New(ctx, os.Getenv)
+	if err != nil {
+		return err
+	}
+	defer authService.Close()
+	handler = authService.Wrap(handler)
 	if dir := os.Getenv("CHROMASTONE_STATIC_DIR"); dir != "" {
 		handler, err = api.WithFrontend(handler, os.DirFS(dir))
 		if err != nil {
@@ -69,7 +84,7 @@ func run() error {
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           api.WithSecurityHeaders(handler),
+		Handler:           api.WithSecurityHeadersForAuth(handler, authService.Enabled()),
 		MaxHeaderBytes:    32 << 10,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
@@ -77,9 +92,16 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	go history.RunCleanup(ctx)
+	cleanupDone := make(chan struct{})
+	go func() {
+		defer close(cleanupDone)
+		authService.RunCleanup(ctx)
+	}()
+	defer func() {
+		stop()
+		<-cleanupDone
+	}()
 
 	serverErrors := make(chan error, 1)
 	go func() {

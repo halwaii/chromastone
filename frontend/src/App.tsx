@@ -5,6 +5,7 @@ import { toolFromHash } from './tools'
 import { Workspace } from './Workspace'
 import { recordView } from './analytics'
 import { api } from './api'
+import { AuthProvider } from './Account'
 
 export function App() {
   const privacy = window.location.pathname === '/privacy'
@@ -44,9 +45,11 @@ export function App() {
       <button type="button" className="skip-link" onClick={() => document.getElementById('main-content')?.focus()}>
         Skip to content
       </button>
-      {privacy ? <Privacy /> : tool ?
-        <Workspace active={tool} runnerEnabled={runnerEnabled} disableRunner={() => setRunnerEnabled(false)} /> :
-        <Landing runnerEnabled={runnerEnabled} />}
+      {privacy ? <Privacy /> : <AuthProvider>
+        {tool ?
+          <Workspace active={tool} runnerEnabled={runnerEnabled} disableRunner={() => setRunnerEnabled(false)} /> :
+          <Landing runnerEnabled={runnerEnabled} />}
+      </AuthProvider>}
     </>
   )
 }
