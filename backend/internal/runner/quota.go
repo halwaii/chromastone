@@ -73,6 +73,9 @@ func (s *accountSlots) acquire(id int64, account, global int) func() {
 type runnerMetrics struct {
 	admitted      atomic.Uint64
 	rejected      atomic.Uint64
+	completed     atomic.Uint64
+	failed        atomic.Uint64
+	cancelled     atomic.Uint64
 	exhausted     atomic.Uint64
 	captureBytes  atomic.Uint64
 	latencyMillis atomic.Uint64
@@ -187,9 +190,11 @@ func (s *Service) RunCleanup(ctx context.Context) {
 			m := &s.metrics
 			admitted, rejected, exhausted := m.admitted.Swap(0), m.rejected.Swap(0), m.exhausted.Swap(0)
 			bytes, latency := m.captureBytes.Swap(0), m.latencyMillis.Swap(0)
-			if admitted != 0 || rejected != 0 || bytes != 0 || latency != 0 {
-				slog.Info("hosted runner activity", "admitted", admitted, "rejected", rejected,
-					"quota_exhausted", exhausted, "captured_body_bytes", bytes, "completed_latency_ms_total", latency)
+			completed, failed, cancelled := m.completed.Swap(0), m.failed.Swap(0), m.cancelled.Swap(0)
+			if admitted != 0 || rejected != 0 || completed != 0 || failed != 0 || cancelled != 0 {
+				slog.Info("hosted runner activity", "admitted", admitted, "rejected_before_reservation", rejected,
+					"completed", completed, "failed", failed, "cancelled", cancelled, "quota_exhausted", exhausted,
+					"captured_body_bytes", bytes, "admitted_handler_ms_total", latency)
 			}
 		}
 	}

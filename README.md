@@ -41,6 +41,8 @@ Production hosting needs HTTPS termination at an edge that preserves streaming a
 
 ## Hosted Runner beta review
 
+For release gates, pricing assumptions and the manual operator checklist, see the [security audit](docs/HOSTED_BETA_SECURITY_AUDIT.md) and [Render readiness review](docs/HOSTED_BETA_RENDER_READINESS.md).
+
 Hosted Mode is off by default and requires enabled GitHub authentication, PostgreSQL migrations, an explicit internal-account allowlist, and the existing exact destination allowlist. Browser Mode remains anonymous. For local testing, quota configuration, and deployment prerequisites, see [the Hosted Runner ADR](docs/decisions/0005-hosted-runner-quotas.md).
 
 ## Run the frontend

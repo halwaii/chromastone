@@ -131,9 +131,9 @@ func retryAfter(w http.ResponseWriter, delay time.Duration) {
 }
 
 func (s *Service) executeRequest(w http.ResponseWriter, r *http.Request, clientIP string, reserve func() (func(), bool)) {
-	completed := false
+	admitted := false
 	defer func() {
-		if !completed {
+		if !admitted {
 			s.metrics.rejected.Add(1)
 		}
 	}()
@@ -165,9 +165,21 @@ func (s *Service) executeRequest(w http.ResponseWriter, r *http.Request, clientI
 		return
 	}
 	defer releaseQuota()
+	admitted = true
 	s.metrics.admitted.Add(1)
 	started := time.Now()
-	defer func() { s.metrics.latencyMillis.Add(uint64(time.Since(started).Milliseconds())) }()
+	completed := false
+	defer func() {
+		s.metrics.latencyMillis.Add(uint64(time.Since(started).Milliseconds()))
+		switch {
+		case completed:
+			s.metrics.completed.Add(1)
+		case errors.Is(r.Context().Err(), context.Canceled):
+			s.metrics.cancelled.Add(1)
+		default:
+			s.metrics.failed.Add(1)
+		}
+	}()
 	input, invalid := readRequest(w, r, s.config)
 	if invalid != nil {
 		reject(w, r, invalid)
@@ -178,9 +190,8 @@ func (s *Service) executeRequest(w http.ResponseWriter, r *http.Request, clientI
 		writeFailure(w, invalid)
 		return
 	}
-	completed = true
 	s.metrics.captureBytes.Add(uint64(response.BodyBytes))
-	writeJSON(w, http.StatusOK, response)
+	completed = writeJSON(w, http.StatusOK, response) == nil
 }
 
 func requireMethod(w http.ResponseWriter, r *http.Request, method string) bool {
@@ -205,10 +216,10 @@ func writeFailure(w http.ResponseWriter, problem *failure) {
 	}{problem})
 }
 
-func writeJSON(w http.ResponseWriter, status int, value any) {
+func writeJSON(w http.ResponseWriter, status int, value any) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	// No request values or upstream errors are logged, including encoding and write failures.
-	_ = json.NewEncoder(w).Encode(value)
+	return json.NewEncoder(w).Encode(value)
 }

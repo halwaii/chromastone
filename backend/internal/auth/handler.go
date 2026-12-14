@@ -37,9 +37,10 @@ type Service struct {
 	oauth githubClient
 	now   func() time.Time
 
-	mu       sync.Mutex
-	attempts map[string]attempt
-	exchange chan struct{}
+	mu            sync.Mutex
+	attempts      map[string]attempt
+	exchange      chan struct{}
+	sessionChecks chan struct{}
 }
 
 func New(ctx context.Context, getenv func(string) string) (*Service, error) {
@@ -68,7 +69,7 @@ func New(ctx context.Context, getenv func(string) string) (*Service, error) {
 func newService(c config, store sessionStore) *Service {
 	return &Service{
 		config: c, store: store, oauth: newGitHub(c), now: time.Now,
-		attempts: make(map[string]attempt), exchange: make(chan struct{}, 8),
+		attempts: make(map[string]attempt), exchange: make(chan struct{}, 8), sessionChecks: make(chan struct{}, 8),
 	}
 }
 
@@ -238,6 +239,11 @@ func (s *Service) logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if token := s.sessionHash(r); token != nil {
+		release := s.limitSessionWork(w)
+		if release == nil {
+			return
+		}
+		defer release()
 		ctx, cancel := context.WithTimeout(r.Context(), databaseTimeout)
 		defer cancel()
 		if err := s.store.revoke(ctx, token); err != nil {
@@ -277,9 +283,26 @@ func (s *Service) RequireSession(next http.Handler) http.Handler {
 	})
 }
 
+// limitSessionWork bounds requests waiting for the shared database pool.
+func (s *Service) limitSessionWork(w http.ResponseWriter) func() {
+	select {
+	case s.sessionChecks <- struct{}{}:
+		return func() { <-s.sessionChecks }
+	default:
+		w.Header().Set("Retry-After", "1")
+		http.Error(w, "authentication temporarily busy", http.StatusTooManyRequests)
+		return nil
+	}
+}
+
 func (s *Service) authenticate(w http.ResponseWriter, r *http.Request) (user, bool) {
 	if s.enabled {
 		if token := s.sessionHash(r); token != nil {
+			release := s.limitSessionWork(w)
+			if release == nil {
+				return user{}, false
+			}
+			defer release()
 			ctx, cancel := context.WithTimeout(r.Context(), databaseTimeout)
 			defer cancel()
 			account, err := s.store.find(ctx, token)
