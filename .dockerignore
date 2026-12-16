@@ -26,4 +26,7 @@
 !frontend/src/*.ts
 !frontend/src/*.tsx
 !frontend/src/*.css
+!frontend/src/sql/
+!frontend/src/sql/*.ts
+!frontend/src/sql/*.tsx
 **/*_test.go

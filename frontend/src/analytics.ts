@@ -1,6 +1,6 @@
 import type { Tool } from './tools'
 
-const origin = 'https://chromastone-production.up.railway.app'
+const origin = 'https://chromastone.site'
 const hostname = new URL(origin).hostname
 const endpoint = 'https://gateway.umami.is/api/send'
 const website = '09d7654f-f37b-473a-b709-3dd75890d51e'
@@ -15,11 +15,19 @@ const toolEvents = {
   'sql-playground': 'sql_open',
 } as const satisfies Record<Tool['id'], string>
 
-let landingRecorded = false
-let previousTool: Tool['id'] | undefined
+let previousPath: string | undefined
+let toolOpenRecorded = false
 
-export async function recordView(tool: Tool | undefined) {
+export function recordView(tool: Tool | undefined) {
   if (!import.meta.env.PROD || window.location.origin !== origin || window.location.pathname !== '/') return
+
+  // Use the resolved tool ID so query strings and arbitrary fragments never reach Umami.
+  const path = tool ? `/workspace/${tool.id}` : '/'
+  const changed = path !== previousPath
+  if (changed) {
+    previousPath = path
+    toolOpenRecorded = false
+  }
 
   try {
     if (
@@ -28,12 +36,18 @@ export async function recordView(tool: Tool | undefined) {
       localStorage.getItem('umami.disabled')
     ) return
 
-    const name = tool?.availability === 'Available' ? toolEvents[tool.id] : undefined
-    const shouldSend = tool === undefined ? !landingRecorded : name && previousTool !== tool.id
-    previousTool = name ? tool?.id : undefined
-    if (!shouldSend) return
-    if (tool === undefined) landingRecorded = true
+    if (changed) void sendEvent(path)
+    if (tool?.availability === 'Available' && !toolOpenRecorded) {
+      toolOpenRecorded = true
+      void sendEvent(path, toolEvents[tool.id])
+    }
+  } catch {
+    // If the opt-out preference cannot be read, skip analytics.
+  }
+}
 
+async function sendEvent(path: string, name?: string) {
+  try {
     await fetch(endpoint, {
       method: 'POST',
       credentials: 'omit',
@@ -47,10 +61,10 @@ export async function recordView(tool: Tool | undefined) {
       },
       body: JSON.stringify({
         type: 'event',
-        payload: { website, hostname, url: origin + '/', name },
+        payload: { website, hostname, url: path, name },
       }),
     })
   } catch {
-    // Unavailable storage or a blocked collector must not affect the workspace.
+    // Best-effort delivery. Retrying could duplicate an event already accepted by Umami.
   }
 }

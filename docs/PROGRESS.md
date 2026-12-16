@@ -485,7 +485,7 @@ Local verification passed Go formatting, tests, vet and build, frontend lint, ty
 
 ### Final operator checks
 
-- [x] Confirm the public hostname and configure absolute canonical and social URLs. [Live Chromastone website](https://chromastone-production.up.railway.app/)
+- [x] Confirm the public hostname and configure absolute canonical and social URLs. [Live Chromastone website](https://chromastone.site/)
 - [ ] Inspect rendered share cards after deploying the metadata update.
 - [ ] Confirm public route and asset responses, tool navigation, and the production webhook flow.
 - [ ] Verify Railway ingress, logging, and billing safeguards. See the [full launch checklist](../README.md#final-production-launch-checklist).
@@ -552,3 +552,10 @@ The owner approved SQL Playground ahead of persistent infrastructure and authent
 ### Pending work and proposed next step
 
 Review the SQL Playground draft and its CI results. Keep the tool unreleased until the owner separately approves the merge and release. No subsequent milestone is approved by this implementation.
+
+## Production analytics recovery
+
+- PR #20 restricted analytics to the Railway origin. The landing effect survived the UI revamp and later merges, but the origin guard suppressed sends on `https://chromastone.site`. PR #19 documented earlier launch findings without changing analytics code.
+- Align the tracking origin and public metadata with the custom domain. Count one pageview per rendered view transition and retain separate allowlisted events for available tools. Retain the existing Umami website ID, privacy opt-outs, and exact CSP connection path. Include the nested SQL source in the Docker context and verify the shipped frontend configuration in the container smoke test.
+- Local lint, type checking, 48 frontend unit tests, both Vite production builds, Go tests, vet, build, and the production smoke script passed. Chromium passed 11 targeted regressions with the default Go-served bundle and 51 tests with the SQL-enabled bundle. The live collector returned HTTP 200 and grouped synthetic candidate-bundle events in the same session and visit.
+- Next, review the PR and verify the Docker image in Production CI. After approval and merge, check the Railway deployment SHA and run the browser and authenticated Umami dashboard checks. [Audit and production verification](PRODUCTION_ANALYTICS.md)

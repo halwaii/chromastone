@@ -32,7 +32,7 @@ export function App() {
 
   useEffect(() => {
     if (privacy) return
-    void recordView(tool)
+    recordView(tool)
     document.title = tool ? `${tool.name} · Chromastone` : 'Chromastone · Webhook Inspector and Developer Tools'
     if (previousTool.current !== tool?.id) {
       document.getElementById('main-content')?.focus()
