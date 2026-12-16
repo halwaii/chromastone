@@ -23,13 +23,22 @@ assert.match(home.headers.get('content-security-policy') ?? '', /frame-ancestors
 assert.equal(home.headers.get('x-content-type-options'), 'nosniff')
 const html = await home.text()
 assert.match(html, /id="root"/)
+assert.ok(html.includes('rel="canonical" href="https://chromastone.site/"'))
+assert.ok(html.includes('name="twitter:image" content="https://chromastone.site/assets/chromastone-social.png"'))
+assert.match(home.headers.get('content-security-policy') ?? '', /connect-src 'self' https:\/\/gateway\.umami\.is\/api\/send;/)
 for (const pattern of [/src="(\/assets\/[^"]+\.js)"/, /href="(\/assets\/[^"]+\.css)"/]) {
   const path = html.match(pattern)?.[1]
   assert.ok(path, 'compiled asset missing from the entrypoint')
   const asset = await fetchAt(path)
   assert.equal(asset.status, 200)
   assert.match(asset.headers.get('content-type') ?? '', /javascript|text\/css/)
-  assert.ok((await asset.arrayBuffer()).byteLength > 0)
+  const content = await asset.text()
+  assert.ok(content.length > 0)
+  if (path.endsWith('.js')) {
+    assert.ok(content.includes('https://chromastone.site'))
+    assert.ok(content.includes('https://gateway.umami.is/api/send'))
+    assert.ok(!content.includes('chromastone-production.up.railway.app'))
+  }
 }
 assert.equal((await fetchAt('/assets/missing.js')).status, 404)
 assert.equal((await fetchAt('/api/unknown')).status, 404)

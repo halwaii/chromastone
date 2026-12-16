@@ -2,7 +2,7 @@
 
 A developer toolkit for building, testing, and debugging backend systems. This repository is being built incrementally; see [docs/ROADMAP.md](docs/ROADMAP.md) for the planned milestones and [docs/PROGRESS.md](docs/PROGRESS.md) for current status.
 
-[Open the live Chromastone website](https://chromastone-production.up.railway.app/).
+[Open the live Chromastone website](https://chromastone.site/).
 
 ## Run the backend
 

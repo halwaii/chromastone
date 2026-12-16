@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 const title = 'Chromastone · Webhook Inspector and Developer Tools'
 const favicon = '/assets/chromastone-icon.svg'
 const preview = '/assets/chromastone-social.png'
-const productionOrigin = 'https://chromastone-production.up.railway.app'
+const productionOrigin = 'https://chromastone.site'
 
 test('serves public metadata and assets without running JavaScript', async ({ request }) => {
   const home = await request.get('/')
