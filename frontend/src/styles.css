@@ -761,11 +761,14 @@ body:has(.workspace) {
 }
 
 .workspace {
+  --sidebar-duration: 275ms;
+  --sidebar-easing: cubic-bezier(0.4, 0, 0.2, 1);
   display: grid;
   height: 100vh;
   height: 100dvh;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  overflow: clip;
 }
 
 .workspace-pane {
@@ -847,6 +850,13 @@ body:has(.workspace) {
   margin: 0;
   border-right: 1px solid var(--color-line);
   color: var(--color-ink);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.workspace-drawer[open] {
+  transform: translateX(0);
+  pointer-events: auto;
 }
 
 .workspace-drawer-content {
@@ -858,22 +868,83 @@ body:has(.workspace) {
 
 .workspace-drawer::backdrop {
   background: rgb(0 0 0 / 65%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.workspace-drawer[open]::backdrop {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @media (min-width: 641px) {
+  .workspace {
+    grid-template-columns: 0px minmax(0, 1fr);
+  }
+
   .workspace[data-sidebar-open='true'] {
     grid-template-columns: 264px minmax(0, 1fr);
   }
 
-  .workspace[data-sidebar-open='true'] .workspace-sidebar {
+  .workspace-sidebar {
     display: flex;
+    width: 264px;
     min-height: 0;
     flex-direction: column;
     border-right: 1px solid var(--color-line);
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+
+  .workspace[data-sidebar-open='true'] .workspace-sidebar {
+    transform: translateX(0);
+    visibility: visible;
   }
 
   .workspace[data-sidebar-open='true'] :is(.workspace-sidebar-opener, .workspace-header-brand) {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-drawer {
+    transition:
+      transform var(--sidebar-duration) var(--sidebar-easing),
+      display var(--sidebar-duration) allow-discrete,
+      overlay var(--sidebar-duration) allow-discrete;
+  }
+
+  .workspace-drawer::backdrop {
+    transition:
+      opacity var(--sidebar-duration) var(--sidebar-easing),
+      display var(--sidebar-duration) allow-discrete,
+      overlay var(--sidebar-duration) allow-discrete;
+  }
+
+  @starting-style {
+    .workspace-drawer[open] {
+      transform: translateX(-100%);
+    }
+
+    .workspace-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 641px) {
+    .workspace {
+      transition: grid-template-columns var(--sidebar-duration) var(--sidebar-easing);
+    }
+
+    .workspace-sidebar {
+      transition:
+        transform var(--sidebar-duration) var(--sidebar-easing),
+        visibility var(--sidebar-duration);
+    }
+
+    .workspace[data-sidebar-open='true'] .workspace-sidebar {
+      transition-property: transform;
+    }
   }
 }
 

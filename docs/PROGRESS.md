@@ -1,5 +1,11 @@
 # Progress
 
+## Workspace sidebar transitions
+
+The desktop sidebar and its grid track now slide and resize together over 275 ms. The sidebar stays mounted, becomes inert when collapsed, and restores keyboard focus when reopened. The mobile drawer uses the same timing for its transform and backdrop, with discrete CSS transitions retaining the native dialog during its exit. Reduced-motion preferences keep both transitions immediate. The existing tool state and independent scrolling are preserved.
+
+Verification passed for frontend lint, type checking, all 48 unit tests, the production build, and all seven sidebar browser tests in Chrome. Coverage includes intermediate desktop and mobile positions, horizontal overflow, focus restoration, retained editor state, dismissal, and reduced motion. Cross-browser visual verification remains pending. The next step is to confirm the transition in the deployed workspace after the main branch update.
+
 ## Hosted beta security and readiness review
 
 Bounded session lookups and revocations before runner admission, separated reservation outcomes in metrics, and added bounded loopback and PostgreSQL contention measurements. Local Go and frontend checks, 25 targeted production browser tests, the Go-served smoke test and the loopback fixture passed. Review the [security audit](HOSTED_BETA_SECURITY_AUDIT.md) and [Render readiness checklist](HOSTED_BETA_RENDER_READINESS.md). Hosted Mode stays off pending verified egress, redaction, authenticated database TLS and a single-process deployment rehearsal.

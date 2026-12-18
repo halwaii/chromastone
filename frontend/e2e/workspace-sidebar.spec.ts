@@ -22,7 +22,7 @@ test('keeps the desktop sidebar and header visible while the workspace scrolls',
   await expect(sidebar).toBeHidden()
   await expect(opener).toBeFocused()
   await expect(opener).toHaveAttribute('aria-expanded', 'false')
-  expect(await main.boundingBox()).toMatchObject({ x: 0, width: 1440 })
+  await expect.poll(() => main.boundingBox()).toMatchObject({ x: 0, width: 1440 })
   expect((await opener.boundingBox())!.y).toBeLessThan(openBounds.y)
   await expect(editor).toHaveValue('{"keep":"this"}')
 
@@ -30,6 +30,76 @@ test('keeps the desktop sidebar and header visible while the workspace scrolls',
   await expect(close).toBeFocused()
   await expect(close).toHaveAttribute('aria-expanded', 'true')
   await expect(editor).toHaveValue('{"keep":"this"}')
+})
+
+test('slides the desktop sidebar and resizes the workspace together', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#/workspace/json-studio')
+  const sidebar = page.locator('#workspace-sidebar')
+  for (const action of ['Close sidebar', 'Open sidebar']) {
+    const frames = await page.getByRole('button', { name: action }).evaluate(async (button) => {
+      const workspace = document.querySelector('.workspace')!
+      const sidebar = document.querySelector('#workspace-sidebar')!
+      const pane = document.querySelector('.workspace-pane')!
+      const frames = []
+      const trigger = button as HTMLButtonElement
+      trigger.click()
+      const start = performance.now()
+      while (performance.now() - start < 350) {
+        await new Promise(requestAnimationFrame)
+        frames.push({
+          sidebarRight: sidebar.getBoundingClientRect().right,
+          paneLeft: pane.getBoundingClientRect().left,
+          paneRight: pane.getBoundingClientRect().right,
+          overflow: workspace.scrollWidth > workspace.clientWidth,
+        })
+      }
+      return frames
+    })
+    const intermediate = frames.filter(({ paneLeft }) => paneLeft > 0 && paneLeft < 264)
+    expect(intermediate.length, `${action}: ${JSON.stringify(frames)}`).toBeGreaterThan(0)
+    for (const frame of frames) {
+      expect(Math.abs(frame.sidebarRight - frame.paneLeft)).toBeLessThan(1)
+      expect(frame.paneRight).toBeCloseTo(1440, 0)
+      expect(frame.overflow).toBe(false)
+    }
+    expect(frames.at(-1)?.paneLeft).toBe(action === 'Close sidebar' ? 0 : 264)
+    await expect(sidebar).toHaveJSProperty('inert', action === 'Close sidebar')
+  }
+})
+
+test('slides the mobile drawer in both directions and respects reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/workspace/json-studio')
+  const drawer = page.locator('#workspace-drawer')
+  for (const action of ['Open sidebar', 'Close sidebar']) {
+    const frames = await page.getByRole('button', { name: action }).evaluate(async (button) => {
+      const drawer = document.querySelector<HTMLDialogElement>('#workspace-drawer')!
+      const frames = []
+      const trigger = button as HTMLButtonElement
+      trigger.click()
+      const start = performance.now()
+      while (performance.now() - start < 350) {
+        await new Promise(requestAnimationFrame)
+        frames.push({
+          left: drawer.getBoundingClientRect().left,
+          display: getComputedStyle(drawer).display,
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+        })
+      }
+      return frames
+    })
+    expect(frames.some(({ left, display }) => left < 0 && left > -280 && display !== 'none')).toBe(true)
+    expect(frames.every(({ overflow }) => !overflow)).toBe(true)
+    await expect(drawer).toHaveJSProperty('open', action === 'Open sidebar')
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('button', { name: 'Open sidebar' }).click()
+  await expect(drawer).toHaveCSS('transition-duration', '0s')
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.locator('.workspace')).toHaveCSS('transition-duration', '0s')
 })
 
 test('keeps tool history and desktop sidebar state across hash navigation', async ({ page }) => {

@@ -186,7 +186,7 @@ export function Workspace({
 
   return (
     <div className="workspace" data-sidebar-open={desktopOpen}>
-      <aside id="workspace-sidebar" className="workspace-sidebar" aria-label="Workspace sidebar">
+      <aside id="workspace-sidebar" className="workspace-sidebar" aria-label="Workspace sidebar" inert={!desktopOpen}>
         <SidebarContent
           active={active}
           runnerEnabled={runnerEnabled}
