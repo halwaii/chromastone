@@ -494,7 +494,7 @@ Local verification passed Go formatting, tests, vet and build, frontend lint, ty
 - [x] Confirm the public hostname and configure absolute canonical and social URLs. [Live Chromastone website](https://chromastone.site/)
 - [ ] Inspect rendered share cards after deploying the metadata update.
 - [ ] Confirm public route and asset responses, tool navigation, and the production webhook flow.
-- [ ] Verify Railway ingress, logging, and billing safeguards. See the [full launch checklist](../README.md#final-production-launch-checklist).
+- [ ] Verify Railway ingress, logging, and billing safeguards. See the [full launch checklist](DEVELOPMENT.md#final-production-launch-checklist).
 
 PR #16 was merged at `233274e`. The follow-up uses the confirmed Railway hostname for both canonical page URLs and the landing social preview. The existing two public pages are linked from the landing page.
 
@@ -565,3 +565,11 @@ Review the SQL Playground draft and its CI results. Keep the tool unreleased unt
 - Align the tracking origin and public metadata with the custom domain. Count one pageview per rendered view transition and retain separate allowlisted events for available tools. Retain the existing Umami website ID, privacy opt-outs, and exact CSP connection path. Include the nested SQL source in the Docker context and verify the shipped frontend configuration in the container smoke test.
 - Local lint, type checking, 48 frontend unit tests, both Vite production builds, Go tests, vet, build, and the production smoke script passed. Chromium passed 11 targeted regressions with the default Go-served bundle and 51 tests with the SQL-enabled bundle. The live collector returned HTTP 200 and grouped synthetic candidate-bundle events in the same session and visit.
 - Next, review the PR and verify the Docker image in Production CI. After approval and merge, check the Railway deployment SHA and run the browser and authenticated Umami dashboard checks. [Audit and production verification](PRODUCTION_ANALYTICS.md)
+
+## README redesign
+
+Rebuilt the README as a product introduction with the existing cat logo and development workspace screenshot, a release-status tool table, two architecture diagrams, the verified technology stack and a concise quick start. Moved detailed tool behavior, security limits, API examples, configuration and release checks to the [tool guide](TOOLS.md), [webhook API reference](API.md) and [development guide](DEVELOPMENT.md). Updated the outdated Go prerequisite and Hosted Mode setup to reflect the authentication and quota requirements.
+
+Verification: inspected the current main branch, tool registry, flags, backend routes, dependency manifests, Dockerfile and existing documentation. Checked relative links, assets, Markdown fences and both Mermaid diagrams in Chromium with default and dark themes. The live website, privacy page, runner status, issue tracker, badges and external references returned HTTP 200. The runner status reported disabled. Application code and deployment configuration were outside this documentation change.
+
+Pending: review the documentation pull request and its checks before merging. No new application milestone is approved.
